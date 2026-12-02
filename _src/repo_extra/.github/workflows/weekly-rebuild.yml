@@ -1,8 +1,8 @@
-name: weekly-rebuild
-# 매주 월요일 06:47 (KST): 새 카드·한글판 수록·금제·카드 효과를 공개 DB(YAML Yugi)에서 받아 전체 페이지를 다시 만든다
+name: 매일 아침 사이트 전체 갱신
+# 매일 아침 06:47 (KST, 시세 갱신 05:23 다음): 새 카드·한글판 수록·금제·카드 효과를 공개 DB(YAML Yugi)에서 받아 전체 페이지를 다시 만든다
 on:
   schedule:
-    - cron: '47 21 * * 0'
+    - cron: '47 21 * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -52,5 +52,5 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
-          git commit -q -m "주간 자동 갱신: 카드 DB·금제·효과 $(TZ=Asia/Seoul date +%F)"
+          git commit -q -m "아침 자동 갱신: 카드 DB·금제·효과·시세 $(TZ=Asia/Seoul date +%F)"
           for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin main && exit 0; sleep 10; done; exit 1

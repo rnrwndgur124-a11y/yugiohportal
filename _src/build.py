@@ -233,10 +233,15 @@ def card_page(c):
         def prob(K, n, N=40): return 1 - math.comb(N-K, n)/math.comb(N, n)
         rows = ''.join(f'<tr><td>{K}장</td><td>{prob(K,5)*100:.1f}%</td><td>{prob(K,6)*100:.1f}%</td></tr>' for K in range(1, mx+1))
         ptxt = f'<section class="sec"><h2>덱에 넣으면 첫 패에 올 확률</h2><p class="mute">40장 덱 기준, 1장 이상 뽑을 확률이에요. 금제 때문에 {mx}장까지만 계산했어요.</p><table class="tb sm"><thead><tr><th>넣은 장수</th><th>선공 5장</th><th>후공 6장</th></tr></thead><tbody>{rows}</tbody></table><p><a href="/guide/probability/">확률 계산 원리 보기 →</a></p></section>'
-    alt = ' · '.join(x for x in [j, en] if x)
-    desc = f'{k} 카드 정보. ' + (f'한글판 {len(ks)}개 버전(대표 {rep[0]} {rep[1]}), ' if rep else '') + f'OCG 금제 {lim_txt}. 한판·일판 시세 바로 확인.'
+    alt = ' · '.join(x for x in [k.replace(' ','') if ' ' in k else '', j, en] if x)
+    _ns = k.replace(' ', '')
+    _eff = (TEXTS.get(str(i)) or [''])[0].replace(chr(10), ' ')
+    _m = META['cards'].get(str(i)) or {}
+    _use = (f" 대회 상위 덱 채용률 {_m['o'][0]/META['n']['o']*100:.0f}%." if _m.get('o') and META['n'].get('o') else '')
+    _pv = (PRICES.get('p') or {}).get(str(i))
+    desc = (f'유희왕 {k}' + (f'({j})' if j else '') + ' 효과·시세·금제.' + (f' 효과: {_eff[:70]}…' if _eff else '') + (f' 해외 시세 약 {int(_pv[0]):,}원.' if _pv else '') + f' OCG {lim_txt}.' + _use)[:160]
     tk = f'{k} ({en})' if NAMECNT[k] > 1 and en else (f'{k} #{i}' if NAMECNT[k] > 1 else k)
-    title = f'{tk} 시세·수록 팩·금제 | 유희왕 정보포털'
+    title = f'{tk} 효과·시세·금제' + (f' ({_ns})' if _ns != k and NAMECNT[k] == 1 else '') + ' - 유희왕 카드 | 유희왕 정보포털'
     body = f'''<article class="card">
 <header class="ch"><figure class="cimgw"><img class="cimg" src="/img/{i}.jpg" alt="{e(k)} 카드 그림" width="210" height="306" onerror="this.parentNode.classList.add('noimg')"><a class="thumb" href="{e(odb(i))}" target="_blank" rel="noopener" aria-label="{e(k)} 그림 보기 (공식 카드 DB)"><span>그림·효과<br>보기</span></a></figure>
 <div><p class="kick">{e(kind_text(c))}</p><h1>{e(k)}</h1>{f'<p class="alt">{e(alt)}</p>' if alt else ''}<div class="tags">{tags}</div>{stats}</div></header>
@@ -267,7 +272,7 @@ for p, rows in packs.items():
     body = f'''<header class="phead"><p class="kick">팩 코드 {e(p)}{" · 한글판 " + dt + " 발매" if dt else ""}</p><h1>{e(nm)} 수록 카드 목록</h1>
 <p class="lead2">{e(nm)}({e(p)})에 들어 있는 한글판 카드 {uniq}종을 카드 번호 순으로 정리했어요. 카드 이름을 누르면 시세와 금제, 다른 수록 버전을 볼 수 있어요.</p></header>
 <table class="tb"><thead><tr><th>카드 번호</th><th>카드 이름</th><th>레어도</th></tr></thead><tbody>{trs}</tbody></table>'''
-    write(f'/pack/{p}/', page(f'{nm} ({p}) 수록 카드 목록 | 유희왕 정보포털', f'{nm}({p}) 한글판 수록 카드 {uniq}종 목록. 카드 번호, 레어도, 시세 바로가기.', f'/pack/{p}/', body, active='news', crumbs=[('홈','/'),('팩별 카드','/packs/'),(f'{nm}', f'/pack/{p}/')]))
+    write(f'/pack/{p}/', page((f'유희왕 {nm} ({p})' if nm != p else f'유희왕 {p}') + ' 수록 카드 목록·시세·레어도 | 유희왕 정보포털', f'{nm}({p}) 한글판 수록 카드 {uniq}종 목록. 카드 번호, 레어도, 시세 바로가기.', f'/pack/{p}/', body, active='news', crumbs=[('홈','/'),('팩별 카드','/packs/'),(f'{nm}', f'/pack/{p}/')]))
 
 # packs index
 recent = sorted([p for p in packs if p in PDATE], key=lambda p: PDATE[p], reverse=True)
@@ -345,7 +350,7 @@ shutil.copy(os.path.join(A.data,'cards.json'), os.path.join(OUT, 'cards.json'))
 shutil.copy(os.path.join(A.data,'themes.json'), os.path.join(OUT, 'themes.json'))
 # app home
 app = open(os.path.join(A.data,'index.html'), encoding='utf-8').read()
-app_head = head_common('유희왕 정보포털 · 카드 검색·시세·금제·덱 빌더', '유희왕 카드 1만 4천여 장 검색, 한판·일판 시세, 최신 OCG 금제, 덱 빌더와 첫 패 확률, 한글판 팩 발매 정보를 한곳에. 비공식 팬 포털.', '/')
+app_head = head_common('유희왕 카드 시세·효과·금제·덱 레시피 · 티어덱 | 유희왕 정보포털', '유희왕 카드 1만 4천여 장 검색, 한판·일판 시세, 최신 OCG 금제, 덱 빌더와 첫 패 확률, 한글판 팩 발매 정보를 한곳에. 비공식 팬 포털.', '/')
 app = re.sub(r'<meta charset="utf-8">\s*<meta name="viewport"[^>]*>\s*<title>[^<]*</title>\s*<meta name="description"[^>]*>', app_head.replace('\\','\\\\'), app, count=1)
 app = re.sub(r'<meta property="og:title"[^>]*>\s*<meta property="og:description"[^>]*>\s*<meta property="og:type"[^>]*>\s*', '', app, count=1)
 app = app.replace("fetch('cards.json')", "fetch('/cards.json')").replace("fetch('themes.json')", "fetch('/themes.json')")
@@ -373,7 +378,7 @@ for ko, en, sl, ids in THEMES:
     body = f'''<header class="phead"><p class="kick">카드군 · {e(en)}</p><h1>{e(ko)} 카드 목록</h1>
 <p class="lead2">「{e(ko)}」 카드군({e(en)})에 속한 카드 {len(mem)}장을 몬스터·마법·함정으로 나눠 정리했어요. 금제에 걸린 카드는 {nb}장{f", 한글판이 아직 없는 카드는 {nu}장" if nu else ""}이에요. 카드 이름을 누르면 한판·일판 시세와 수록 팩을 볼 수 있어요. 데이터 {DATE_DOT} 기준.</p>
 <p><a href="/#cards">앱에서 카드군 「{e(ko)}」로 검색·덱 짜기 →</a></p></header>{secs}'''
-    write(f'/theme/{sl}/', page(f'{ko} 카드 목록 ({en}) {len(mem)}장 · 금제·시세 | 유희왕 정보포털', f'유희왕 {ko}({en}) 카드군 {len(mem)}장 전체 목록. 금제, 한글판 카드 번호, 한판·일판 시세 바로가기.', f'/theme/{sl}/', body, active='cards', crumbs=[('홈','/'),('카드군','/theme/'),(ko, f'/theme/{sl}/')]))
+    write(f'/theme/{sl}/', page(f'유희왕 {ko} 덱 카드 목록·덱 레시피 ({en}) {len(mem)}장 | 유희왕 정보포털', f'유희왕 {ko}({en}) 카드군 {len(mem)}장 전체 목록. 금제, 한글판 카드 번호, 한판·일판 시세 바로가기.', f'/theme/{sl}/', body, active='cards', crumbs=[('홈','/'),('카드군','/theme/'),(ko, f'/theme/{sl}/')]))
 TH_SORT = sorted(THEMES, key=lambda x: x[0])
 tl = ''.join(f'<li><a href="/theme/{sl}/"><b>{e(ko)}</b> {e(en)}</a><small>{len(ids)}장</small></li>' for ko, en, sl, ids in TH_SORT)
 write('/theme/', page(f'유희왕 카드군(테마) {len(THEMES)}개 전체 목록 | 유희왕 정보포털', f'유희왕 카드군(테마) {len(THEMES)}개의 소속 카드 목록. 섬도희, 하루 우라라 같은 테마별 카드와 금제, 시세를 한눈에.', '/theme/', f'<header class="phead"><h1>카드군(테마) 전체 목록</h1><p class="lead2">유희왕 카드군 {len(THEMES)}개를 가나다순으로 정리했어요. 덱을 짤 테마를 고르거나, 같은 카드군 카드를 한 번에 찾을 때 써보세요.</p></header><ul class="plist2">{tl}</ul>', active='cards', crumbs=[('홈','/'),('카드군','/theme/')]))
@@ -429,7 +434,7 @@ if TDECKS and META.get('cards'):
     def _deck_tbl(f, lim):
         L=sorted([d for d in TDECKS if d['f']==f], key=lambda d:(-int(re.sub(r'[^0-9]','',d['pl']) or 0), _rank(d['place'])))
         return '<table class="tb"><thead><tr><th>대회</th><th>순위</th><th>덱</th><th>플레이어</th><th>리스트</th></tr></thead><tbody>'+''.join(f'<tr><td>{e(d["tn"])} <small>{e(d["date"])} · {e(d["pl"])}명</small></td><td>{_place(d["place"])}</td><td>{e(" ".join(d["arch"][:3]))}</td><td>{e(d["player"])}</td><td><a href="https://ygoprodeck.com/deck/{e(d["slug"])}" rel="noopener nofollow" target="_blank">보기 ↗</a></td></tr>' for d in L[:lim])+'</tbody></table>'
-    write('/meta/', page('유희왕 대회 덱 분포·카드 채용률 순위 (OCG·TCG) | 유희왕 정보포털',
+    write('/meta/', page('유희왕 티어덱·대회 우승 덱·카드 채용률 순위 (2026년 12월 환경) | 유희왕 정보포털',
       f'최근 대회 상위 덱 {META["total"]}개를 분석한 유희왕 환경 덱 분포와 카드 채용률 순위. YCSJ 도쿄 등 OCG 대회와 해외 TCG 대회 입상 덱.','/meta/',
       f"""<header class="phead"><h1>대회 덱 분포 · 카드 채용률</h1><p class="lead2">{e(META["range"])} 열린 대회 상위권 덱 <b>{META["total"]}개</b>(OCG {N["o"]}개 · TCG {N["t"]}개)의 카드 리스트를 직접 집계했어요. 한국은 OCG 금제를 따르니 <b>OCG 표</b>를 먼저 보세요.</p>
 <div class="acts"><a class="btn" href="/#decks">대회 덱 바로 가져오기</a><a class="btn ghost" href="/ban/">현재 금제</a></div></header>

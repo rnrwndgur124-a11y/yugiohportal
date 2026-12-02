@@ -6,7 +6,7 @@ var ch='';if(v[1]&&v[1]!==v[0]){var p=(v[0]-v[1])/v[1]*100;ch=' <span class="cg 
 el.innerHTML='<span class="lab">해외 시세 · TCGplayer·Cardmarket 중 낮은 값 원화 환산</span><b>약 '+W(v[0])+'원'+ch+'</b><small>영문판 기준 · '+j.d+' · 전일 대비</small>'}).catch(function(){});
 // 우리 게시판 실제 거래 글 (한판 실거래 참고가)
 var DB='https://yugiohportal-default-rtdb.asia-southeast1.firebasedatabase.app';
-fetch(DB+'/posts/trade.json?orderBy=%22ts%22&limitToLast=200').then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
+fetch(DB+'/posts/trade.json?orderBy=%22ts%22&limitToLast=200').then(function(r){return r.ok?r.json():false}).then(function(j){if(j===false)return;j=j||{};
 var L=Object.keys(j).map(function(k){var p=j[k];p.id=k;return p}).filter(function(p){return String(p.card)===id&&!p.del&&(p.rp||0)<3}).sort(function(a,b){return b.ts-a.ts});
 var box=document.createElement('div');box.className='tradebox';
 if(!L.length){box.innerHTML='<span class="lab">우리 게시판 거래 글</span><p class="mute">아직 이 카드 거래 글이 없어요. <a href="/#trade">팝니다·삽니다 글 올리기 →</a></p>';el.parentNode.insertBefore(box,el.nextSibling);return}

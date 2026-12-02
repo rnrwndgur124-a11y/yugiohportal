@@ -1,0 +1,27 @@
+name: 매일 해외 시세·카드 그림 갱신
+on:
+  schedule:
+    - cron: '23 20 * * *'   # 한국 시간 새벽 5시 23분
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: site-write
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: python tools/update_prices.py
+      - name: 바뀐 내용 올리기
+        run: |
+          git config user.name "price-bot"
+          git config user.email "price-bot@users.noreply.github.com"
+          git add prices.json img
+          git diff --cached --quiet && exit 0
+          git commit -q -m "시세 갱신 $(TZ=Asia/Seoul date +%F)"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin main && exit 0; sleep 10; done; exit 1

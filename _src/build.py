@@ -1,0 +1,455 @@
+#!/usr/bin/env python3
+"""유희왕 정보포털 정적 사이트 빌더.
+사용: python3 build.py --site https://도메인 [--adsense ca-pub-XXXX] [--gsc 코드] [--naver 코드] [--email 메일]
+"""
+import json, os, re, shutil, argparse, html, math
+from articles import ARTICLES, DATE
+
+ap = argparse.ArgumentParser()
+ap.add_argument('--site', default='https://yugioh-portal.example')
+ap.add_argument('--adsense', default='')      # ca-pub-XXXXXXXXXXXXXXXX
+ap.add_argument('--gsc', default='')          # google-site-verification
+ap.add_argument('--naver', default='')        # naver-site-verification
+ap.add_argument('--email', default='')
+ap.add_argument('--out', default='/home/claude/site_out')
+ap.add_argument('--data', default='/home/claude/duelsise')
+ap.add_argument('--prices', default='')
+A = ap.parse_args()
+SITE = A.site.rstrip('/')
+OUT = A.out
+BUILD = os.path.dirname(os.path.abspath(__file__))
+YT = 'https://www.youtube.com/@%EB%9D%BC%EC%9D%98%EC%9D%B5%EC%8B%A0%EB%A3%A1'
+DATE_DOT = DATE.replace('-', '.')
+e = lambda s: html.escape(str(s if s is not None else ''), quote=True)
+
+cards = json.load(open(os.path.join(A.data,'cards.json')))
+TEXTS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'texts.json')))
+try: META = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'meta.json')))
+except Exception: META = {'cards':{},'n':{}}
+setnames = json.load(open(os.path.join(BUILD, 'setnames.json')))
+BYID = {c['i']: c for c in cards if c.get('i')}
+from collections import Counter as _C
+NAMECNT = _C(c['k'] for c in cards)
+
+PCODE_KO = {'UT01':'유틸리티 셀렉션','BETB':'비욘드 더 브레이브','WPP7':'월드 프리미어 팩 2026','SYP3':'시너지 팩 03 -히어로즈 유니버스-','26LP':'리미티드 팩 WORLD CHAMPIONSHIP 2026','RV01':'레볼루션 부스터 -툰 / 위치크래프트 / 언체인드-','CORI':'카오스 오리진즈','LOCR':'리미트 오버 컬렉션 -더 라이벌즈-','LOCH':'리미트 오버 컬렉션 -더 히어로즈-','LOSP':'리미트 오버 스페셜 팩','BLZD':'블레이징 도미니온','26PP':'프리미엄 팩 2026','TW03':'터미널 월드 3','SYP2':'시너지 팩 02 -더 제너레이션 넥스트-','CH02':'THE CHRONICLES DECK 정령술의 마스터','BPRO':'버스트 프로토콜','DDS1':'디럭스 듀얼 세트 섬도희','AE25':'어드밴스드 이벤트 팩 2026 Vol.2','AE24':'어드밴스드 이벤트 팩 2026 Vol.1','SD48':'스트럭처 덱 -파워 오브 펠로우즈-','WPP6':'월드 프리미어 팩 2025','DBPR':'팬텀 리벤저스','ULSP':'얼티미트 스페셜 팩','DOOD':'둠 오브 디멘션즈','TTP1':'택티컬 트라이 팩 -흑마도 / 히어로 / 미캉코-','25PP':'프리미엄 팩 2025','DUAD':'듀얼리스트 어드밴스','PRTB':'프리즈마틱 트리니티 박스','DBJH':'저스티스 헌터즈'}
+PDATE = {'UT01':'2026.11.12','BETB':'2026.10.13','WPP7':'2026.09.17','SYP3':'2026.09.10','26LP':'2026.08.29','RV01':'2026.08.13','CORI':'2026.07.14','LOCR':'2026.06.23','LOCH':'2026.05.15','BLZD':'2026.04.09','26PP':'2026.03.24','TW03':'2026.03.05','SYP2':'2026.02.11','CH02':'2026.02.05','BPRO':'2026.01.07','DDS1':'2026.10.15','SD48':'2025.12.19','WPP6':'2025.12.12','DBPR':'2025.11.21','ULSP':'2025.10.31','DOOD':'2025.09.26','TTP1':'2025.09.16','DUAD':'2025.07.18','PRTB':'2025.07.18','DBJH':'2025.06.11'}
+# 조사한 시세 (2026.11.25)
+TRACK = {
+ '블랙 매지션': {'kr':('QCAC-KR018',2500,9),'jp':(80,'R','TTP1-JP004')},
+ '블랙 매지션 걸': {'kr':('MFC-KR000',142500,8),'jp':(7980,'QCSE','QCAC-JP019')},
+ '푸른 눈의 백룡': {'kr':('20AP-KR000',50000,21),'jp':(50,'N','SD47-JP001')},
+ '붉은 눈의 흑룡': {'kr':('SDJ-KR001',13500,6),'jp':(80,'UR','QCAC-JP022')},
+ '오시리스의 천공룡': {'kr':('MVP1-KR051',9500,4),'jp':(320,'UR','LPST-JP046')},
+ '라의 익신룡': {'kr':('15AX-KRY59',20000,2),'jp':(680,'UR','LPST-JP048')},
+ '오벨리스크의 거신병': {'kr':('15AX-KRY58',18000,3),'jp':(320,'UR','LPST-JP047')},
+ '봉인된 엑조디아': {'kr':('GS06-KR010',1000,3),'jp':(120,'P-N','20AP-JP011')},
+ '증식의 G': {'kr':('RC03-KR004',2000,3),'jp':(80,'N','TT02-JPA10')},
+ '무한포영': {'kr':('RC03-KR049',3000,3),'jp':(500,'R','TTP1-JP090')},
+ '하루 우라라': {'kr':('RC03-KR010',8500,2),'jp':(220,'N','SD48-JP017')},
+ '무덤의 지명자': {'kr':('RC03-KR040',650,4),'jp':(50,'N','SD48-JP027')},
+ '해피의 깃털': {'kr':('QCAC-KR024',500,2),'jp':(80,'N','TT01-JPB19')},
+ '원시생명체 니비루': {'kr':('QCAC-KR010',1950,2),'jp':(120,'SR','QCAC-JP010')},
+ '궁극의 푸른 눈의 백룡': {'kr':('PP01-KR010',9250,4),'jp':(320,'N','MSC1-JP001')},
+ '스타더스트 드래곤': {'kr':('DP00-KRSE1',25000,7),'jp':(50,'N','SD48-JP036')},
+}
+
+# ---------- pack index ----------
+packs = {}
+for c in cards:
+    for code, rar in c.get('ks', []):
+        if '-' not in code: continue
+        p = code.split('-')[0]
+        packs.setdefault(p, []).append((code, c['i'], c['k'], rar))
+def pname(p):
+    return PCODE_KO.get(p) or setnames.get(p) or p
+def num_key(code):
+    m = re.search(r'(\d+)$', code); return (re.sub(r'\d+$', '', code), int(m.group(1)) if m else 0)
+for p in packs: packs[p].sort(key=lambda x: num_key(x[0]))
+
+# ---------- layout ----------
+ICON = {'home':'<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>','cards':'<rect x="6" y="3" width="12" height="18" rx="1.5"/><circle cx="12" cy="12" r="3"/>','prices':'<path d="M4 19h16M6 15l4-4 3 3 5-6"/>','deck':'<rect x="5" y="7" width="11" height="14" rx="1.5"/><path d="M9 3h9a1.5 1.5 0 0 1 1.5 1.5V17"/>','news':'<rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 10h16M9 3v4M15 3v4"/>','guide':'<path d="M5 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H5zM19 4h-4a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h4z"/>'}
+NAV = [('home','홈','/'),('cards','카드','/#cards'),('prices','시세','/#prices'),('deck','덱','/#deck'),('news','소식','/packs/'),('guide','가이드','/guide/')]
+def head_common(title, desc, path, og_type='website', noindex=False):
+    url = SITE + path
+    h = ['<meta charset="utf-8">','<meta name="viewport" content="width=device-width, initial-scale=1">',
+         f'<title>{e(title)}</title>', f'<meta name="description" content="{e(desc)}">',
+         f'<link rel="canonical" href="{e(url)}">',
+         f'<meta property="og:site_name" content="유희왕 정보포털">', f'<meta property="og:title" content="{e(title)}">',
+         f'<meta property="og:description" content="{e(desc)}">', f'<meta property="og:type" content="{og_type}">',
+         f'<meta property="og:url" content="{e(url)}">', f'<meta property="og:locale" content="ko_KR">',
+         '<meta name="twitter:card" content="summary">', '<meta name="theme-color" content="#0a0a0b">',
+         '<link rel="icon" href="/favicon.svg" type="image/svg+xml">', '<link rel="manifest" href="/manifest.webmanifest">',
+         '<link rel="alternate" type="application/rss+xml" title="유희왕 정보포털" href="/rss.xml">']
+    if noindex: h.append('<meta name="robots" content="noindex">')
+    if A.gsc: h.append(f'<meta name="google-site-verification" content="{e(A.gsc)}">')
+    if A.naver: h.append(f'<meta name="naver-site-verification" content="{e(A.naver)}">')
+    if A.adsense: h.append(f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={e(A.adsense)}" crossorigin="anonymous"></script>')
+    return '\n'.join(h)
+
+def page(title, desc, path, body, active='', jsonld=None, og_type='website', noindex=False, crumbs=None):
+    nav = ''.join(f'<a href="{href}"{" aria-current=\"page\"" if k==active else ""}><svg viewBox="0 0 24 24" aria-hidden="true">{ICON[k]}</svg><span>{l}</span></a>' for k,l,href in NAV)
+    ld = []
+    if crumbs:
+        ld.append({"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":i+1,"name":n,"item":SITE+u} for i,(n,u) in enumerate(crumbs)]})
+    if jsonld: ld.extend(jsonld if isinstance(jsonld, list) else [jsonld])
+    ldh = ''.join(f'<script type="application/ld+json">{json.dumps(x,ensure_ascii=False)}</script>' for x in ld)
+    bc = ''
+    if crumbs:
+        bc = '<nav class="bc" aria-label="현재 위치">' + ' <span>›</span> '.join(f'<a href="{u}">{e(n)}</a>' if i < len(crumbs)-1 else f'<span aria-current="page">{e(n)}</span>' for i,(n,u) in enumerate(crumbs)) + '</nav>'
+    return f'''<!DOCTYPE html>
+<html lang="ko">
+<head>
+{head_common(title, desc, path, og_type, noindex)}
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+{ldh}
+</head>
+<body>
+<div class="topbar"><div class="tin"><a class="brand" href="/">유희왕 <b>정보포털</b><small>비공식 팬 포털</small></a><nav class="mainnav" aria-label="메뉴">{nav}</nav></div></div>
+<main class="wrap pg">{bc}{body}</main>
+<footer><div class="wrap fw">
+<div><a class="fbrand" href="/">유희왕 정보포털</a><p>카드 검색 · 시세 · 금제 · 덱 빌더 · 팩 발매 정보를 모은 비공식 팬 포털이에요.</p></div>
+<div><p class="fl"><a href="/about/">소개</a><a href="/guide/">가이드</a><a href="/ban/">금제 리스트</a><a href="/meta/">대회 채용률</a><a href="/packs/">팩별 카드</a><a href="/unreleased/">한판 미발매 카드</a><a href="/theme/">카드군</a><a href="/#decks">덱 공유</a><a href="/#trade">카드 거래</a><a href="/#talk">토론</a><a href="/updates/">업데이트 기록</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/contact/">문의</a></p>
+<p>이 사이트는 코나미 및 권리자와 관계없는 비공식 팬 사이트예요. 카드 그림은 YGOPRODeck에서 받아 참고용으로 보여주며, 저작권자가 요청하면 바로 내려요. 시세는 조사일 기준 참고 정보이며 실제 거래가와 다를 수 있어요.</p>
+<p>카드 데이터 · <a href="https://github.com/DawnbrandBots/yaml-yugi" rel="noopener">YAML Yugi</a> (AGPL-3.0), 가공 데이터 <a href="/cards.json">cards.json</a> 공개 · 유희왕 관련 명칭의 권리는 ©Studio Dice/SHUEISHA, TV TOKYO, KONAMI에 있어요.</p></div>
+<p class="credit">카드 이름·이미지의 저작권은 ©Studio Dice/SHUEISHA, TV TOKYO, KONAMI에 있어요. 이미지 삭제를 원하시면 <a href="/contact/">문의</a>로 알려주세요.</p></div></footer><script src="/assets/price.js" defer></script><script src="/assets/stats.js" defer></script>
+</body>
+</html>'''
+
+def write(path, content):
+    fp = os.path.join(OUT, path.lstrip('/'))
+    if path.endswith('/'): fp = os.path.join(fp, 'index.html')
+    os.makedirs(os.path.dirname(fp), exist_ok=True)
+    open(fp, 'w', encoding='utf-8').write(content)
+
+# ---------- helpers ----------
+def kind_text(c):
+    f = c.get('f', [])
+    if c.get('t') == 'M':
+        race = f[0] if f else ''
+        frames = f[1] if len(f) > 1 else ''
+        attr = next((x for x in f if x in ('빛','어둠','땅','물','화염','바람','신')), '')
+        lv = next((x for x in f if x.startswith(('레벨','랭크','링크'))), '')
+        s = f'{attr} 속성 {race}족 {frames.replace("·"," ")} 몬스터'.strip()
+        return s + (f'({lv})' if lv else '')
+    prop = f[1] if len(f) > 1 else ''
+    return f'{prop} {"마법" if c.get("t")=="S" else "함정"} 카드'.strip()
+def max_copies(c): return {'금지':0,'제한':1,'준제한':2}.get(c.get('l',''),3)
+def odb(i): return f'https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid={i}&request_locale=ko'
+from urllib.parse import quote as _q
+def qa(i): return f'https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid={i}&request_locale=ja'
+def nv(k): return 'https://search.shopping.naver.com/search/all?query=' + _q('유희왕 ' + k)
+def jn(k): return 'https://web.joongna.com/search/' + _q('유희왕 ' + k)
+THEMES = json.load(open(os.path.join(A.data,'themes.json')))
+THC = {}
+for ko, en, sl, ids in THEMES:
+    for i in ids: THC.setdefault(i, []).append((ko, sl))
+def bj(k): return 'https://m.bunjang.co.kr/search/products?q=' + __import__('urllib.parse',fromlist=['quote']).quote('유희왕 ' + k)
+def yj(j):
+    import unicodedata, urllib.parse
+    return 'https://yuyu-tei.jp/sell/ygo/s/search?search_word=' + urllib.parse.quote(unicodedata.normalize('NFKC', j))
+def won(n): return f'{n:,}원'
+
+# ---------- card pages ----------
+UNOTE = '<p class="unote"><b>한글판 미발매</b> 일본판으로만 나온 카드예요. 한글판 발매 전까지는 일판으로 구하거나 한글판 수록을 기다려야 해요. <a href="/unreleased/">한판 미발매 카드 전체 보기 →</a></p>'
+PRICES = {}
+_pp = A.prices or os.path.join(A.data,'prices.json')
+if os.path.exists(_pp):
+    PRICES = json.load(open(_pp))
+def ovp(i):
+    v = (PRICES.get('p') or {}).get(str(i))
+    if v:
+        return f'<div class="ovp" data-id="{i}"><span class="lab">해외 시세 · TCGplayer·Cardmarket 중 낮은 값 원화 환산</span><b>약 {v[0]:,}원</b><small>영문판 기준 · {e(PRICES.get("d",""))}</small></div>'
+    return f'<div class="ovp" data-id="{i}"><span class="lab">해외 시세</span><small>매일 자동으로 갱신돼요</small></div>'
+NKNOTE = '<p class="unote"><b>한글명 미정</b> 아직 한글판으로 나오지 않아 공식 한국어 이름이 없어요. 일본어 이름으로 표시하고, 한글판이 나오면 한국어 이름으로 바꿔요.</p>'
+def effect_sec(c):
+    t = TEXTS.get(str(c['i']))
+    if not t: return ''
+    h = ''
+    if len(t) > 1 and t[1]:
+        h += f'<h3 class="eh">펜듈럼 효과</h3><p class="eff">{e(t[1]).replace(chr(10),"<br>")}</p><h3 class="eh">몬스터 효과</h3>'
+    h += f'<p class="eff">{e(t[0]).replace(chr(10),"<br>")}</p>'
+    return f'<section class="sec"><h2>카드 효과</h2>{h}<p class="mute">한글판 공식 카드 텍스트 기준이에요. 실제 처리 방법은 아래 「판정 Q&amp;A」에서 확인하세요.</p></section>'
+def meta_sec(c):
+    m = META['cards'].get(str(c['i']))
+    if not m: return ''
+    N = META['n']; rows = ''
+    for key, lab in (('o','일본·아시아 OCG 대회'),('t','미국·유럽 TCG 대회')):
+        v = m.get(key)
+        if v and N.get(key):
+            rows += f'<tr><td>{lab}</td><td><b>{v[0]/N[key]*100:.1f}%</b> <small>({v[0]}/{N[key]}덱)</small></td><td>평균 {v[1]:.1f}장</td><td>{"사이드 " + str(v[2]) + "덱" if len(v)>2 and v[2] else "-"}</td></tr>'
+    if not rows: return ''
+    th = ''.join(f'<span>{e(x)}</span>' for x in m.get('th',[])[:6])
+    wi = ''.join(f'<li><a href="/card/{x}/">{e(BYID[x]["k"])}</a></li>' for x in m.get('w',[]) if x in BYID)[:4000]
+    return (f'<section class="sec"><h2>대회에서 얼마나 쓰이나</h2><p class="mute">최근 대회 상위 덱 {META.get("total",0)}개({e(META.get("range",""))}) 중 메인·엑스트라에 넣은 비율이에요. <a href="/meta/">전체 채용률 순위 보기 →</a></p>'
+            f'<table class="tb"><thead><tr><th>대회</th><th>채용률</th><th>넣은 장수</th><th>사이드 채용</th></tr></thead><tbody>{rows}</tbody></table>'
+            + (f'<p class="mute" style="margin-top:10px">주로 쓰인 덱</p><div class="tags">{th}</div>' if th else '')
+            + (f'<h3 class="eh">같이 자주 쓰이는 카드</h3><ul class="grid2">{wi}</ul>' if wi else '') + '</section>')
+
+def card_page(c):
+    i = c['i']; k = c['k']; j = c.get('j',''); en = c.get('e','')
+    ks = c.get('ks', [])
+    lim = c.get('l') or ''
+    mx = max_copies(c)
+    lim_txt = f'{lim} ({mx}장까지)' if lim else '제한 없음 (3장까지)'
+    if lim == '금지': lim_txt = '금지 (덱에 넣을 수 없음)'
+    rep = ks[0] if ks else None
+    first = f'{e(k)}{"(" + e(j) + ")" if j else ""}은(는) {e(kind_text(c))}이에요. '
+    first += (f'한글판으로 {len(ks)}개 버전이 나왔고, ' if ks else '아직 한글판 수록 정보가 없고, ')
+    first += f'현재 OCG 금제는 <b>{e(lim_txt)}</b>이에요.'
+    stats = ''
+    if c.get('s'):
+        a, d = c['s'][0], (c['s'][1] if len(c['s'])>1 else None)
+        stats = f'<div class="kv"><span>공격력</span><b>{e(a if a is not None else "?")}</b>' + (f'<span>수비력</span><b>{e(d)}</b>' if d is not None else '') + '</div>'
+    tags = ''.join(f'<span>{e(x)}</span>' for x in c.get('f',[])) + (f'<span class="ban">{e(lim)}</span>' if lim else '')
+    vrows = ''.join(f'<tr><td><a href="/pack/{e(code.split("-")[0])}/">{e(code)}</a></td><td>{e(r or "레어도 미상")}</td><td>{e(pname(code.split("-")[0]))}</td></tr>' for code, r in ks)
+    vt = f'<table class="tb"><thead><tr><th>카드 번호</th><th>레어도</th><th>수록 상품</th></tr></thead><tbody>{vrows}</tbody></table>' if ks else '<p class="mute">한글판 수록 정보가 아직 없어요. 일본판·영문판으로만 나온 카드일 수 있어요.</p>'
+    t = TRACK.get(k)
+    price = ''
+    if t:
+        kc, km, kn = t['kr']; jy, jr, jc = t['jp']
+        price = f'<div class="pgrid"><div class="pbox"><span class="lab">한판 · 번개장터 매물 중간값</span><b>{won(km)}</b><small>{e(kc)} · 매물 {kn}개{" (적음)" if kn<5 else ""} · {DATE_DOT} 조사</small></div><div class="pbox"><span class="lab">일판 최저가 · 유유테이 (재고 있음)</span><b>¥{jy:,}</b><small>{e(jr)} · {e(jc)} · {DATE_DOT} 조사</small></div></div>'
+    links = f'<div class="links"><a href="{e(bj(k))}" rel="noopener" target="_blank">한판 시세 보기 · 번개장터 ↗</a>' + (f'<a href="{e(yj(j))}" rel="noopener" target="_blank">일판 시세 보기 · 유유테이 ↗</a>' if j else '') + f'<a href="{e(nv(k))}" rel="noopener" target="_blank">새 상품 가격 · 네이버쇼핑 ↗</a><a href="{e(jn(k))}" rel="noopener" target="_blank">중고 매물 · 중고나라 ↗</a><a href="{e(odb(i))}" rel="noopener" target="_blank">그림·효과 보기 · 공식 카드 DB ↗</a><a href="{e(qa(i))}" rel="noopener" target="_blank">판정 Q&amp;A 보기 · 공식 DB (일본어) ↗</a></div>'
+    # 같은 팩 카드
+    rel = ''
+    if rep:
+        p = rep[0].split('-')[0]
+        sib = [x for x in packs.get(p, []) if x[1] != i]
+        seen=set(); sib2=[]
+        for x in sib:
+            if x[1] in seen: continue
+            seen.add(x[1]); sib2.append(x)
+        sib2 = sib2[:12]
+        if sib2:
+            rel = f'<section class="sec"><h2>{e(pname(p))} 수록 카드</h2><ul class="grid2">' + ''.join(f'<li><a href="/card/{x[1]}/">{e(x[2])}</a><small>{e(x[0])}</small></li>' for x in sib2) + f'</ul><p><a class="more" href="/pack/{e(p)}/">{e(p)} 전체 카드 보기 →</a></p></section>'
+    ptxt = ''
+    if mx > 0:
+        def prob(K, n, N=40): return 1 - math.comb(N-K, n)/math.comb(N, n)
+        rows = ''.join(f'<tr><td>{K}장</td><td>{prob(K,5)*100:.1f}%</td><td>{prob(K,6)*100:.1f}%</td></tr>' for K in range(1, mx+1))
+        ptxt = f'<section class="sec"><h2>덱에 넣으면 첫 패에 올 확률</h2><p class="mute">40장 덱 기준, 1장 이상 뽑을 확률이에요. 금제 때문에 {mx}장까지만 계산했어요.</p><table class="tb sm"><thead><tr><th>넣은 장수</th><th>선공 5장</th><th>후공 6장</th></tr></thead><tbody>{rows}</tbody></table><p><a href="/guide/probability/">확률 계산 원리 보기 →</a></p></section>'
+    alt = ' · '.join(x for x in [j, en] if x)
+    desc = f'{k} 카드 정보. ' + (f'한글판 {len(ks)}개 버전(대표 {rep[0]} {rep[1]}), ' if rep else '') + f'OCG 금제 {lim_txt}. 한판·일판 시세 바로 확인.'
+    tk = f'{k} ({en})' if NAMECNT[k] > 1 and en else (f'{k} #{i}' if NAMECNT[k] > 1 else k)
+    title = f'{tk} 시세·수록 팩·금제 | 유희왕 정보포털'
+    body = f'''<article class="card">
+<header class="ch"><figure class="cimgw"><img class="cimg" src="/img/{i}.jpg" alt="{e(k)} 카드 그림" width="210" height="306" onerror="this.parentNode.classList.add('noimg')"><a class="thumb" href="{e(odb(i))}" target="_blank" rel="noopener" aria-label="{e(k)} 그림 보기 (공식 카드 DB)"><span>그림·효과<br>보기</span></a></figure>
+<div><p class="kick">{e(kind_text(c))}</p><h1>{e(k)}</h1>{f'<p class="alt">{e(alt)}</p>' if alt else ''}<div class="tags">{tags}</div>{stats}</div></header>
+<p class="lead2">{first}</p>{NKNOTE if c.get('nk') else ''}{UNOTE if c.get('u') else ''}{''.join(f'<a class="thl" href="/theme/{sl}/">카드군 · {e(ko)} 전체 보기 →</a>' for ko, sl in THC.get(i, []))}
+<div class="acts"><a class="btn" href="/#c-{i}">덱 빌더에 담기 · 관심 카드</a><a class="btn ghost" href="/ban/">금제 리스트 보기</a></div>
+{effect_sec(c)}{meta_sec(c)}<section class="sec"><h2>시세</h2>{ovp(i)}{price}{links}<p class="mute">시세 보는 법이 궁금하다면 <a href="/guide/price/">한판·일판 시세 보는 법</a>을 읽어보세요.</p></section>
+<section class="sec"><h2>한글판 수록 버전 {len(ks)}개</h2>{vt}<p class="mute">같은 카드도 카드 번호와 레어도에 따라 가격이 달라요. <a href="/guide/card-number/">카드 번호 읽는 법</a></p></section>
+<section class="sec"><h2>금제</h2><p>현재 OCG 기준 <b>{e(lim_txt)}</b>. 메인·엑스트라·사이드 덱을 합쳐 {mx}장까지 넣을 수 있어요. <span class="mute">데이터 {DATE_DOT} 기준</span></p></section>
+{ptxt}{rel}
+<p class="report">정보가 틀렸나요? 카드 이름과 바로잡을 내용을 <a href="/contact/">문의</a>로 보내주시면 확인 후 고칠게요.</p>
+</article>'''
+    crumbs = [('홈','/'),('카드','/#cards'),(k, f'/card/{i}/')]
+    return page(title, desc, f'/card/{i}/', body, active='cards', crumbs=crumbs)
+
+n_cards = 0
+if os.path.exists(OUT): shutil.rmtree(OUT)
+os.makedirs(OUT)
+for c in cards:
+    if not c.get('i'): continue
+    write(f'/card/{c["i"]}/', card_page(c)); n_cards += 1
+
+# ---------- pack pages ----------
+for p, rows in packs.items():
+    nm = pname(p)
+    uniq = len({r[1] for r in rows})
+    trs = ''.join(f'<tr><td>{e(code)}</td><td><a href="/card/{cid}/">{e(k)}</a></td><td>{e(r or "레어도 미상")}</td></tr>' for code, cid, k, r in rows)
+    dt = PDATE.get(p)
+    body = f'''<header class="phead"><p class="kick">팩 코드 {e(p)}{" · 한글판 " + dt + " 발매" if dt else ""}</p><h1>{e(nm)} 수록 카드 목록</h1>
+<p class="lead2">{e(nm)}({e(p)})에 들어 있는 한글판 카드 {uniq}종을 카드 번호 순으로 정리했어요. 카드 이름을 누르면 시세와 금제, 다른 수록 버전을 볼 수 있어요.</p></header>
+<table class="tb"><thead><tr><th>카드 번호</th><th>카드 이름</th><th>레어도</th></tr></thead><tbody>{trs}</tbody></table>'''
+    write(f'/pack/{p}/', page(f'{nm} ({p}) 수록 카드 목록 | 유희왕 정보포털', f'{nm}({p}) 한글판 수록 카드 {uniq}종 목록. 카드 번호, 레어도, 시세 바로가기.', f'/pack/{p}/', body, active='news', crumbs=[('홈','/'),('팩별 카드','/packs/'),(f'{nm}', f'/pack/{p}/')]))
+
+# packs index
+recent = sorted([p for p in packs if p in PDATE], key=lambda p: PDATE[p], reverse=True)
+rec_html = ''.join(f'<tr><td>{PDATE[p]}</td><td><a href="/pack/{p}/">{e(pname(p))}</a></td><td>{e(p)}</td><td>{len({r[1] for r in packs[p]})}종</td></tr>' for p in recent)
+allp = sorted(packs, key=lambda p: p)
+all_html = ''.join(f'<li><a href="/pack/{e(p)}/"><b>{e(p)}</b> {e(pname(p))}</a><small>{len({r[1] for r in packs[p]})}종</small></li>' for p in allp)
+body = f'''<header class="phead"><h1>한글판 팩별 수록 카드</h1><p class="lead2">유희왕 한글판 상품 {len(packs)}개의 수록 카드를 팩 코드별로 정리했어요. 최근 발매 상품은 발매일 순으로, 나머지는 팩 코드 순으로 볼 수 있어요.</p></header>
+<section class="sec"><h2>최근 한글판 발매</h2><table class="tb"><thead><tr><th>발매일</th><th>상품</th><th>코드</th><th>수록</th></tr></thead><tbody>{rec_html}</tbody></table><p class="mute">발매일은 유희왕 공식 카드 데이터베이스 기준이에요.</p></section>
+<section class="sec"><h2>전체 상품 (팩 코드 순)</h2><ul class="plist2">{all_html}</ul></section>'''
+write('/packs/', page('유희왕 한글판 팩별 수록 카드 목록 | 유희왕 정보포털', f'유희왕 한글판 상품 {len(packs)}개의 수록 카드 목록. 최신 팩 발매일과 카드 번호, 레어도를 한눈에.', '/packs/', body, active='news', crumbs=[('홈','/'),('팩별 카드','/packs/')]))
+
+# ---------- ban page ----------
+g = {'금지':[], '제한':[], '준제한':[]}
+for c in cards:
+    if c.get('l') in g: g[c['l']].append(c)
+cols = ''.join(f'<section class="bcol"><h2>{k} <small>{len(v)}장 · {"0장" if k=="금지" else ("1장까지" if k=="제한" else "2장까지")}</small></h2><ul>' + ''.join(f'<li><a href="/card/{c["i"]}/">{e(c["k"])}</a></li>' for c in sorted(v, key=lambda x: x['k'])) + '</ul></section>' for k, v in g.items())
+body = f'''<header class="phead"><h1>유희왕 최신 금제 리스트 (OCG)</h1><p class="lead2">한국과 일본에서 쓰는 OCG 기준 금지 {len(g["금지"])}장, 제한 {len(g["제한"])}장, 준제한 {len(g["준제한"])}장이에요. 카드 이름을 누르면 시세와 수록 버전을 볼 수 있어요. 데이터 {DATE_DOT} 기준이며, 대회 전에는 공식 발표를 꼭 확인하세요.</p>
+<p><a href="/guide/banlist/">금제 읽는 법 보기 →</a> · <a href="/#deck">덱 빌더에서 금제 자동 확인 →</a></p></header>
+<div class="ban3">{cols}</div>'''
+write('/ban/', page(f'유희왕 금제 리스트 {DATE[:7].replace("-",".")} 최신 (금지·제한·준제한) | 유희왕 정보포털', f'유희왕 OCG 최신 금제. 금지 {len(g["금지"])}장, 제한 {len(g["제한"])}장, 준제한 {len(g["준제한"])}장 전체 목록과 카드별 시세.', '/ban/', body, active='deck', crumbs=[('홈','/'),('금제 리스트','/ban/')]))
+
+# ---------- guide ----------
+gl = ''.join(f'<li><a href="/guide/{a["slug"]}/"><b>{e(a["title"])}</b><span>{e(a["desc"])}</span></a></li>' for a in ARTICLES)
+write('/guide/', page('유희왕 가이드: 입문·시세·금제·덱 짜기 | 유희왕 정보포털', '유희왕 입문 규칙, 카드 번호 읽는 법, 레어도, 시세 보는 법, 금제, 첫 패 확률, 중고 거래 안전 수칙까지.', '/guide/', f'<header class="phead"><h1>유희왕 가이드</h1><p class="lead2">처음 시작하는 사람부터 카드를 사고파는 사람까지, 꼭 알아야 할 내용을 직접 정리했어요.</p></header><ul class="alist">{gl}</ul>', active='guide', crumbs=[('홈','/'),('가이드','/guide/')]))
+for idx, a in enumerate(ARTICLES):
+    others = ''.join(f'<li><a href="/guide/{b["slug"]}/">{e(b["title"])}</a></li>' for b in ARTICLES if b is not a)[:4000]
+    ld = {"@context":"https://schema.org","@type":"Article","headline":a['title'],"description":a['desc'],"datePublished":DATE,"dateModified":DATE,"inLanguage":"ko","author":{"@type":"Organization","name":"유희왕 정보포털 편집부"},"publisher":{"@type":"Organization","name":"유희왕 정보포털"},"mainEntityOfPage":SITE+f'/guide/{a["slug"]}/'}
+    body = f'<article class="prose"><p class="kick">가이드 · {DATE_DOT} · 유희왕 정보포털 편집부</p><h1>{e(a["title"])}</h1>{a["body"]}<aside class="sec"><h2>다른 가이드</h2><ul>{others}</ul></aside></article>'
+    write(f'/guide/{a["slug"]}/', page(a['title'] + ' | 유희왕 정보포털', a['desc'], f'/guide/{a["slug"]}/', body, active='guide', jsonld=ld, og_type='article', crumbs=[('홈','/'),('가이드','/guide/'),(a['title'], f'/guide/{a["slug"]}/')]))
+
+# ---------- legal & info ----------
+email = A.email
+contact_mail = f'<p>이메일: <b>{e(email)}</b></p>' if email else '<p>이메일: <b>(운영자 이메일을 여기에 넣어주세요)</b></p>'
+write('/about/', page('소개 | 유희왕 정보포털', '유희왕 정보포털은 카드 검색, 시세, 금제, 덱 빌더, 팩 발매 정보를 한곳에 모은 비공식 팬 포털이에요.', '/about/', f'''<article class="prose"><h1>유희왕 정보포털 소개</h1>
+<p>유희왕 정보포털은 유희왕 OCG를 즐기는 사람들이 여러 사이트를 돌아다니지 않고 필요한 정보를 한곳에서 찾을 수 있도록 만든 비공식 팬 포털이에요.</p>
+<h2>무엇을 볼 수 있나요</h2><ul><li>카드 {n_cards:,}장 검색과 카드별 한글판 수록 버전</li><li>한판(번개장터 매물)·일판(유유테이 판매가) 시세 정리와 시세 바로가기</li><li>최신 OCG 금제 리스트</li><li>금제를 자동으로 확인하는 덱 빌더와 첫 패 확률 계산</li><li>한글판 팩별 수록 카드와 발매 연대표</li><li>입문 규칙, 시세 보는 법 같은 가이드</li></ul>
+<h2>운영자</h2><p>유희왕 플레이어이자 카드 수집가가 직접 만들고 관리해요. 직접 카드를 사고팔며 겪은 불편함에서 출발했어요.</p>
+<h2>정보는 어디서 오나요</h2><ul><li>카드 목록과 한글판 수록 정보: 공개 데이터베이스 YAML Yugi (AGPL-3.0). 이 사이트가 가공한 데이터는 <a href="/cards.json">cards.json</a>으로 공개해요.</li><li>발매일: 유희왕 공식 카드 데이터베이스</li><li>시세: 번개장터 판매 매물과 유유테이 판매가를 조사일 기준으로 요약</li></ul>
+<h2>업데이트</h2><p>새 팩 발매와 금제 개정 때 데이터를 갱신하고, 시세는 조사일을 함께 표시해요. 잘못된 정보를 발견하면 <a href="/contact/">문의</a>로 알려주세요.</p>
+<p class="mute">이 사이트는 코나미 및 권리자와 관계없어요. 카드 그림은 싣지 않아요.</p></article>''', crumbs=[('홈','/'),('소개','/about/')]))
+write('/privacy/', page('개인정보처리방침 | 유희왕 정보포털', '유희왕 정보포털의 개인정보처리방침이에요.', '/privacy/', f'''<article class="prose"><h1>개인정보처리방침</h1><p class="mute">시행일 {DATE_DOT}</p>
+<p>유희왕 정보포털(이하 "사이트")은 이용자의 개인정보를 소중히 여기며, 관련 법령을 지켜요.</p>
+<h2>1. 수집하는 개인정보</h2><p>사이트는 회원가입을 받지 않으며 이름, 연락처 같은 개인정보를 직접 수집하지 않아요. 이용자가 문의를 위해 이메일을 보내는 경우, 답변에 필요한 범위에서 이메일 주소와 문의 내용을 보관하고 답변 후 지체 없이 삭제해요.</p>
+<h2>2. 기기에 저장되는 정보</h2><p>덱 빌더의 덱, 관심 카드, 환율 설정은 이용자의 브라우저(로컬 저장소)에만 저장돼요. 이 정보는 사이트 서버로 전송되지 않으며, 브라우저 설정에서 언제든 지울 수 있어요.</p>
+<h2>3. 쿠키와 광고</h2><p>사이트는 Google 애드센스 등 제3자 광고를 게재할 수 있어요. Google을 포함한 제3자 광고 업체는 쿠키를 사용해 이용자의 이 사이트 및 다른 사이트 방문 기록을 바탕으로 광고를 게재할 수 있어요. 이용자는 <a href="https://adssettings.google.com" rel="noopener">Google 광고 설정</a>에서 맞춤 광고를 끌 수 있고, <a href="https://www.aboutads.info" rel="noopener">www.aboutads.info</a>에서 제3자 업체의 맞춤 광고 쿠키를 거부할 수 있어요. Google의 광고 쿠키 사용에 관한 내용은 <a href="https://policies.google.com/technologies/ads" rel="noopener">Google 광고 정책</a>에서 확인할 수 있어요.</p>
+<h2>4. 방문 통계</h2><p>사이트 개선을 위해 자체 방문 통계를 사용해요. 방문 수, 본 페이지 이름, 들어온 경로(검색·직접 등), 머문 시간 같은 <b>합계 숫자만</b> 저장하고, IP 주소나 기기 정보처럼 개인을 알아볼 수 있는 정보는 저장하지 않아요. 오늘 이미 방문했는지 구분하려고 이용자 브라우저 저장소(localStorage)에 날짜 하나를 기록하며, 브라우저 데이터를 지우면 함께 지워져요.</p>
+<h2>5. 외부 링크</h2><p>사이트에는 번개장터, 유유테이, 공식 카드 데이터베이스 등 외부 사이트 링크가 있어요. 외부 사이트의 개인정보 처리는 해당 사이트의 방침을 따라요.</p>
+<h2>6. 문의</h2><p>개인정보 관련 문의는 <a href="/contact/">문의 페이지</a>로 연락해 주세요.</p>
+<h2>7. 게시판</h2><p>카드 거래·토론 게시판에 글이나 댓글을 쓰면 닉네임, 글 내용, 작성 시각, 그리고 글쓴이 확인용 무작위 익명 ID가 저장돼요(Google Firebase). 이름·전화번호·이메일은 받지 않아요. 글은 작성자가 지우거나 운영자가 규정에 따라 지울 때까지 보관돼요. 내 글 삭제를 원하면 <a href="/contact/">문의</a>로 알려주세요.</p>
+<h2>8. 변경</h2><p>이 방침이 바뀌면 이 페이지에 시행일과 함께 알려드려요.</p></article>''', crumbs=[('홈','/'),('개인정보처리방침','/privacy/')]))
+write('/terms/', page('이용약관 | 유희왕 정보포털', '유희왕 정보포털 이용약관이에요.', '/terms/', f'''<article class="prose"><h1>이용약관</h1><p class="mute">시행일 {DATE_DOT}</p>
+<h2>1. 사이트의 성격</h2><p>유희왕 정보포털은 코나미 및 유희왕 권리자와 관계없는 비공식 팬 사이트예요. 유희왕 관련 명칭과 저작물의 권리는 ©Studio Dice/SHUEISHA, TV TOKYO, KONAMI에 있어요.</p>
+<h2>2. 정보의 정확성</h2><p>카드 정보, 금제, 발매일, 시세는 공개 자료를 바탕으로 정리한 참고 정보예요. 정확하게 유지하려고 노력하지만 오류나 지연이 있을 수 있어요. 대회 규정과 금제는 공식 발표를, 거래 가격은 판매처를 반드시 다시 확인하세요. 사이트 정보를 근거로 한 거래나 판단의 결과에 대해 사이트는 책임지지 않아요.</p>
+<h2>3. 시세 정보</h2><p>한판 시세는 중고 거래 플랫폼의 판매 매물 가격(실거래가 아님)의 중간값, 일판 시세는 일본 카드샵의 판매가를 조사일 기준으로 요약한 값이에요. 개별 판매자 정보는 싣지 않아요.</p>
+<h2>4. 외부 링크와 광고</h2><p>사이트에는 외부 사이트 링크와 광고가 포함될 수 있어요. 일부 링크는 제휴 링크일 수 있으며, 이 경우 해당 페이지에 따로 표시해요.</p>
+<h2>5. 데이터 라이선스</h2><p>카드 목록 데이터는 YAML Yugi(AGPL-3.0)를 바탕으로 하며, 이 사이트가 가공한 카드 데이터 파일은 같은 라이선스로 공개해요.</p>
+<h2>6. 금지 행위</h2><p>사이트를 자동으로 대량 수집하거나 서비스 운영을 방해하는 행위를 금지해요.</p>
+<h2>7. 게시판 이용</h2><p>카드 거래·토론 게시판의 글과 댓글은 쓴 사람에게 책임이 있어요. 사이트는 거래 당사자가 아니며 거래를 중개하거나 보증하지 않아요. 가품·프록시 카드 거래, 욕설·비방, 다른 사람의 개인정보 게시, 광고·도배는 금지예요. 이런 글은 알리지 않고 지울 수 있고, 신고가 3번 쌓인 글은 자동으로 가려져요.</p>
+<h2>8. 카드 이미지</h2><p>카드 이미지는 YGOPRODeck에서 받아 참고용으로 보여줘요. 이미지의 권리는 코나미에 있으며, 권리자가 요청하면 바로 내려요.</p></article>''', crumbs=[('홈','/'),('이용약관','/terms/')]))
+write('/contact/', page('문의 | 유희왕 정보포털', '유희왕 정보포털에 정보 오류 제보, 제휴, 기타 문의를 남겨주세요.', '/contact/', f'''<article class="prose"><h1>문의</h1>
+<p>잘못된 카드 정보, 시세 오류 제보, 추가해 줬으면 하는 기능, 제휴 문의 모두 환영해요.</p>{contact_mail}
+
+<p class="mute">보내주신 이메일 주소와 내용은 답변에만 쓰고, 답변 후 삭제해요. 자세한 내용은 <a href="/privacy/">개인정보처리방침</a>을 확인하세요.</p></article>''', crumbs=[('홈','/'),('문의','/contact/')]))
+write('/404.html', page('페이지를 찾을 수 없어요 | 유희왕 정보포털', '요청한 페이지를 찾을 수 없어요.', '/404.html', '<article class="prose"><h1>페이지를 찾을 수 없어요</h1><p>주소가 바뀌었거나 없는 페이지예요.</p><p><a class="btn" href="/">홈으로</a> <a class="btn ghost" href="/#cards">카드 검색</a></p></article>', noindex=True))
+
+# ---------- assets ----------
+os.makedirs(os.path.join(OUT, 'assets'), exist_ok=True)
+shutil.copy(os.path.join(BUILD, 'site.css'), os.path.join(OUT, 'assets', 'site.css'))
+shutil.copy(os.path.join(BUILD, 'price.js'), os.path.join(OUT, 'assets', 'price.js'))
+shutil.copy(os.path.join(BUILD, 'stats.js'), os.path.join(OUT, 'assets', 'stats.js'))
+if os.path.isdir(os.path.join(BUILD, 'repo_extra')): shutil.copytree(os.path.join(BUILD, 'repo_extra'), OUT, dirs_exist_ok=True)
+open(os.path.join(OUT, 'favicon.svg'), 'w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#0a0a0b"/><rect x="18" y="10" width="28" height="44" rx="3" fill="none" stroke="#e0323d" stroke-width="3"/><path d="M32 22 36 30 44 32 36 34 32 42 28 34 20 32 28 30Z" fill="#e0323d"/></svg>')
+json.dump({"name":"유희왕 정보포털","short_name":"유희왕포털","start_url":"/","display":"standalone","background_color":"#0a0a0b","theme_color":"#0a0a0b","lang":"ko","icons":[{"src":"/favicon.svg","sizes":"any","type":"image/svg+xml"}]}, open(os.path.join(OUT,'manifest.webmanifest'),'w'), ensure_ascii=False)
+shutil.copy(os.path.join(A.data,'cards.json'), os.path.join(OUT, 'cards.json'))
+shutil.copy(os.path.join(A.data,'themes.json'), os.path.join(OUT, 'themes.json'))
+# app home
+app = open(os.path.join(A.data,'index.html'), encoding='utf-8').read()
+app_head = head_common('유희왕 정보포털 · 카드 검색·시세·금제·덱 빌더', '유희왕 카드 1만 4천여 장 검색, 한판·일판 시세, 최신 OCG 금제, 덱 빌더와 첫 패 확률, 한글판 팩 발매 정보를 한곳에. 비공식 팬 포털.', '/')
+app = re.sub(r'<meta charset="utf-8">\s*<meta name="viewport"[^>]*>\s*<title>[^<]*</title>\s*<meta name="description"[^>]*>', app_head.replace('\\','\\\\'), app, count=1)
+app = re.sub(r'<meta property="og:title"[^>]*>\s*<meta property="og:description"[^>]*>\s*<meta property="og:type"[^>]*>\s*', '', app, count=1)
+app = app.replace("fetch('cards.json')", "fetch('/cards.json')").replace("fetch('themes.json')", "fetch('/themes.json')")
+app = app.replace('href="cards.json"', 'href="/cards.json"')
+ld_site = {"@context":"https://schema.org","@type":"WebSite","name":"유희왕 정보포털","url":SITE+'/',"inLanguage":"ko","potentialAction":{"@type":"SearchAction","target":SITE+'/?q={search_term_string}',"query-input":"required name=search_term_string"}}
+app = app.replace('</body>', '<script src="/assets/stats.js" defer></script>\n</body>', 1)
+app = app.replace('</head>', f'<script type="application/ld+json">{json.dumps(ld_site,ensure_ascii=False)}</script>\n</head>', 1)
+open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(app)
+
+# ---------- sitemap / robots / rss / ads.txt ----------
+def urlset(urls):
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + '\n'.join(f'<url><loc>{e(SITE+u)}</loc><lastmod>{DATE}</lastmod></url>' for u in urls) + '\n</urlset>\n'
+# ---------- themes ----------
+BYI = {c['i']: c for c in cards if c.get('i')}
+for ko, en, sl, ids in THEMES:
+    mem = sorted([BYI[i] for i in ids if i in BYI], key=lambda c: (c.get('t','M'), c['k']))
+    grp = {'M':'몬스터','S':'마법','T':'함정'}
+    secs = ''
+    for t in 'MST':
+        L = [c for c in mem if c.get('t') == t]
+        if not L: continue
+        rows = ''.join(f'<tr><td><a href="/card/{c["i"]}/">{e(c["k"])}</a></td><td>{e(" · ".join((c.get("f") or [])[:4]))}</td><td>{e(c.get("l") or "")}</td><td>{e(c["ks"][0][0]) if c.get("ks") else "한판 미발매"}</td></tr>' for c in L)
+        secs += f'<section class="sec"><h2>{grp[t]} {len(L)}장</h2><table class="tb"><thead><tr><th>카드</th><th>정보</th><th>금제</th><th>대표 한글판 번호</th></tr></thead><tbody>{rows}</tbody></table></section>'
+    nb = sum(1 for c in mem if c.get('l')); nu = sum(1 for c in mem if c.get('u'))
+    body = f'''<header class="phead"><p class="kick">카드군 · {e(en)}</p><h1>{e(ko)} 카드 목록</h1>
+<p class="lead2">「{e(ko)}」 카드군({e(en)})에 속한 카드 {len(mem)}장을 몬스터·마법·함정으로 나눠 정리했어요. 금제에 걸린 카드는 {nb}장{f", 한글판이 아직 없는 카드는 {nu}장" if nu else ""}이에요. 카드 이름을 누르면 한판·일판 시세와 수록 팩을 볼 수 있어요. 데이터 {DATE_DOT} 기준.</p>
+<p><a href="/#cards">앱에서 카드군 「{e(ko)}」로 검색·덱 짜기 →</a></p></header>{secs}'''
+    write(f'/theme/{sl}/', page(f'{ko} 카드 목록 ({en}) {len(mem)}장 · 금제·시세 | 유희왕 정보포털', f'유희왕 {ko}({en}) 카드군 {len(mem)}장 전체 목록. 금제, 한글판 카드 번호, 한판·일판 시세 바로가기.', f'/theme/{sl}/', body, active='cards', crumbs=[('홈','/'),('카드군','/theme/'),(ko, f'/theme/{sl}/')]))
+TH_SORT = sorted(THEMES, key=lambda x: x[0])
+tl = ''.join(f'<li><a href="/theme/{sl}/"><b>{e(ko)}</b> {e(en)}</a><small>{len(ids)}장</small></li>' for ko, en, sl, ids in TH_SORT)
+write('/theme/', page(f'유희왕 카드군(테마) {len(THEMES)}개 전체 목록 | 유희왕 정보포털', f'유희왕 카드군(테마) {len(THEMES)}개의 소속 카드 목록. 섬도희, 하루 우라라 같은 테마별 카드와 금제, 시세를 한눈에.', '/theme/', f'<header class="phead"><h1>카드군(테마) 전체 목록</h1><p class="lead2">유희왕 카드군 {len(THEMES)}개를 가나다순으로 정리했어요. 덱을 짤 테마를 고르거나, 같은 카드군 카드를 한 번에 찾을 때 써보세요.</p></header><ul class="plist2">{tl}</ul>', active='cards', crumbs=[('홈','/'),('카드군','/theme/')]))
+
+# ---------- community landing ----------
+write('/community/', page('유희왕 덱 공유·덱 레시피·카드 거래 게시판 | 유희왕 정보포털', '유희왕 덱 레시피를 올리고 추천받고, 버튼 한 번으로 내 덱 빌더에 가져가세요. 덱 가격 자동 계산, 카드 거래·토론 게시판까지.', '/community/',
+ '''<header class="phead"><h1>유희왕 커뮤니티</h1><p class="lead2">카드를 사고팔고, 환경과 덱 이야기를 나누는 곳이에요. 거래 글에는 그 카드의 국내·해외 시세가 같이 떠서 적정 가격인지 바로 알 수 있어요.</p>
+<div class="acts"><a class="btn" href="/#decks">덱 공유 게시판</a><a class="btn ghost" href="/#trade">카드 거래</a><a class="btn ghost" href="/#talk">토론·질문</a></div></header>
+<section class="sec"><h2>덱 공유</h2><p>덱 빌더에서 덱을 만들고 「덱 게시판에 올리기」를 누르면 끝이에요. 올린 덱에는 카드 그림, 덱을 맞추는 데 드는 대략적인 가격, 현재 금제 위반 여부가 자동으로 붙어요. 다른 사람은 추천하고 댓글을 달고, 「내 덱 빌더로 가져오기」 한 번으로 그 덱을 그대로 가져가요. 덱 이미지 저장과 카톡·SNS 공유도 돼요.</p></section>
+<section class="sec"><h2>거래 안전 수칙</h2><ul><li>선입금만 요구하면 거절하세요. 가능하면 안전결제나 직거래를 쓰세요.</li><li>실물 사진은 날짜와 닉네임을 적은 쪽지와 함께 찍어 달라고 하세요.</li><li>시세보다 너무 싼 매물은 사기일 수 있어요. 게시판이 「시세보다 매우 쌈 · 주의」로 표시해 줘요.</li><li>상대 연락처·계좌는 <a href="https://thecheat.co.kr" rel="noopener">더치트</a>에서 먼저 조회하세요.</li><li>전화번호·계좌번호는 게시판에 쓸 수 없어요. 연락은 댓글이나 카카오톡 오픈채팅 링크로 해요.</li><li>가품·프록시 카드 거래는 금지예요. 신고가 3번 쌓이면 글이 가려져요.</li></ul></section>
+<section class="sec"><h2>토론 게시판 말머리</h2><p>환경 토론 · 덱 질문 · 룰 질문 · 정보 · 잡담. 덱 빌더의 「공유 링크 복사」로 덱을 붙여 넣으면 다른 사람이 바로 열어볼 수 있어요.</p></section>''', crumbs=[('홈','/'),('커뮤니티','/community/')]))
+
+# ---------- unreleased ----------
+UN = sorted([c for c in cards if c.get('u')], key=lambda c: -c['i'])
+un_rows = ''.join(f'<tr><td><a href="/card/{c["i"]}/">{e(c["k"])}</a></td><td>{e(c.get("j",""))}</td><td>{e(kind_text(c))}</td><td>{e(c.get("l") or "")}</td></tr>' for c in UN)
+write('/unreleased/', page(f'유희왕 한글판 미발매 카드 {len(UN)}장 (일본판만 발매) | 유희왕 정보포털', f'일본판(OCG)으로만 나오고 한글판은 아직 없는 유희왕 카드 {len(UN)}장 목록. 최신 카드부터, 금제와 일판 시세 바로가기.', '/unreleased/',
+ f'''<header class="phead"><h1>한글판 미발매 카드</h1><p class="lead2">일본판으로는 나왔지만 한글판으로는 아직 나오지 않은 카드 {len(UN)}장이에요. 보통 한글판은 일본보다 몇 달 늦게 나오기 때문에, 대회에 바로 쓰고 싶다면 일판을 사고 아니면 한글판을 기다리는 경우가 많아요. 최신 카드가 위에 있어요. 데이터 {DATE_DOT} 기준.</p>
+<p><a href="/#cards">앱에서 「한판 미발매」 탭으로 검색하기 →</a></p></header>
+<table class="tb"><thead><tr><th>카드 이름</th><th>일본어 이름</th><th>종류</th><th>금제</th></tr></thead><tbody>{un_rows}</tbody></table>''', active='cards', crumbs=[('홈','/'),('한판 미발매 카드','/unreleased/')]))
+
+# ---------- updates ----------
+UPD = [('2026.12.03 (2차)','모든 카드 페이지에 한글판 공식 카드 효과 추가(13,881장). 최근 대회 상위 덱 190개(YCSJ 도쿄 등 OCG 89개 · 해외 TCG 101개)를 분석한 「대회 채용률」 페이지와 카드별 채용률·같이 쓰는 카드 추가. 카드 페이지에 게시판 실제 거래 글과 판매 희망가 표시. 내 글에 새 댓글이 달리면 알림.'),('2026.12.03','정식 오픈. 덱 공유·카드 거래·토론 게시판을 모든 방문자가 함께 쓰도록 연결. 홈과 시세 화면에 카드 그림이 들어간 「지금 비싼 카드」 랭킹 추가.'),('2026.12.02 (4차)','전체 디자인을 데이터 포털 톤으로 정리. 덱 공유에 덱 이름·한 줄 소개·핵심 전개·운영·상성·사이드 전략·대회 성적 항목, 추천순·조회순 정렬, 목록에서 바로 추천, 덱 구성 통계(몬스터·마법·함정, 레벨, 엑스트라) 추가.'),('2026.12.02 (3차)','한글판 이름이 아직 없는 최신 일본판 카드 등 231장을 추가해 전체 14,403장. 이 카드들은 일본어 이름과 「한글명 미정」 표시로 보여줘요.'),('2026.12.02 (2차)','덱 공유 게시판 추가: 덱 올리기, 추천·인기순, 내 덱 빌더로 가져오기, 덱 가격 자동 계산, 금제 위반 표시, 카드 그림이 들어간 덱 이미지 저장, 카톡·SNS 공유.'),('2026.12.02','카드 거래 게시판(팝니다·삽니다·교환, 시세 비교·사기 주의 표시)과 토론·질문 게시판 추가. 필수 정보(환경·공식 대회·공인점·룰·거래 안전) 추가. 유튜버 모음은 내림.'),('2026.12.01','카드 그림 밑에 국내·해외 시세를 보여주는 그림 보기 추가. 모든 카드에 해외 시세(영문판, 원화 환산)를 매일 자동 갱신. 내 컬렉션(총 가치·어제 대비 변동) 추가.'),('2026.11.26 (2차)','카드군(테마) 539개와 테마별 카드 목록 추가. 종족·레벨·랭크·링크·공격력·수비력 조건 검색 추가. 카드마다 판정 Q&A, 네이버쇼핑, 중고나라 바로가기 추가. 금제 리스트와 덱을 이미지 한 장으로 저장하는 기능 추가.'),('2026.11.26','시세 조사 카드 16장으로 확대(하루 우라라, 무덤의 지명자, 해피의 깃털, 원시생명체 니비루, 궁극의 푸른 눈의 백룡, 스타더스트 드래곤 추가). 한판 미발매 카드 목록, 초성 검색, 덱 공유 링크, 최근 본 카드 추가. 12월 일본 발매 일정 반영.'),
+       ('2026.11.25','카드 데이터 14,172장, 한글판 상품 483개, 최신 OCG 금제 반영. 카드별 페이지, 팩별 페이지, 가이드 8편 공개.')]
+write('/updates/', page('업데이트 기록 | 유희왕 정보포털', '유희왕 정보포털의 데이터 갱신과 기능 추가 기록.', '/updates/',
+ '<article class="prose"><h1>업데이트 기록</h1><p>카드 데이터, 금제, 시세 조사, 새 기능을 언제 바꿨는지 기록해요. 새 팩이 발매되거나 금제가 바뀌면 이곳에 먼저 적어요.</p>' + ''.join(f'<h2>{d}</h2><p>{e(t)}</p>' for d,t in UPD) + '</article>', crumbs=[('홈','/'),('업데이트 기록','/updates/')]))
+
+
+# ---------- /meta/ 대회 채용률 ----------
+try: TDECKS = json.load(open(os.path.join(BUILD,'tdecks.json')))
+except Exception: TDECKS = []
+if TDECKS and META.get('cards'):
+    import collections as _co
+    N = META['n']
+    def _bar(n, mx): return f'<span class="mbar" style="width:{max(3,round(n/mx*140))}px"></span>'
+    def _arch_tbl(f):
+        L=[d for d in TDECKS if d['f']==f]; ac=_co.Counter(d['arch'][0] for d in L)
+        win=_co.Counter(d['arch'][0] for d in L if d['place'].startswith('Winner'))
+        mx=max(ac.values()) if ac else 1
+        return '<table class="tb mtb"><thead><tr><th>#</th><th>덱</th><th>상위권 진출</th><th>우승</th></tr></thead><tbody>'+''.join(f'<tr><td>{i+1}</td><td>{e(k)}</td><td>{_bar(n,mx)}{n}덱 <small>({n/len(L)*100:.0f}%)</small></td><td>{win.get(k,0) or "-"}</td></tr>' for i,(k,n) in enumerate(ac.most_common(15)))+'</tbody></table>'
+    def _card_tbl(k, n):
+        rows=sorted(((v[k][0],int(c)) for c,v in META['cards'].items() if k in v and v[k][0]),reverse=True)[:n]
+        mx=rows[0][0] if rows else 1
+        return '<table class="tb mtb"><thead><tr><th>#</th><th>카드</th><th>채용률</th><th>평균</th></tr></thead><tbody>'+''.join(f'<tr><td>{i+1}</td><td><a href="/card/{c}/">{e(BYID[c]["k"])}</a></td><td>{_bar(u,mx)}{u/N[k]*100:.0f}% <small>({u}/{N[k]})</small></td><td>{META["cards"][str(c)][k][1]:.1f}장</td></tr>' for i,(u,c) in enumerate(rows) if c in BYID)+'</tbody></table>'
+    PL={'Winner':'우승','Runner-Up':'준우승','Top 4':'4강','Top 8':'8강','Top 16':'16강','Top 32':'32강','Top 64':'64강','3rd Place':'3위'}
+    def _place(p):
+        for k2,v2 in PL.items():
+            if k2 in p: return v2
+        return p[:12]
+    def _rank(p):
+        for i,k2 in enumerate(['Winner','Runner-Up','3rd','Top 4','Top 8','Top 16','Top 32','Top 64']):
+            if k2 in p: return i
+        return 9
+    def _deck_tbl(f, lim):
+        L=sorted([d for d in TDECKS if d['f']==f], key=lambda d:(-int(re.sub(r'[^0-9]','',d['pl']) or 0), _rank(d['place'])))
+        return '<table class="tb"><thead><tr><th>대회</th><th>순위</th><th>덱</th><th>플레이어</th><th>리스트</th></tr></thead><tbody>'+''.join(f'<tr><td>{e(d["tn"])} <small>{e(d["date"])} · {e(d["pl"])}명</small></td><td>{_place(d["place"])}</td><td>{e(" ".join(d["arch"][:3]))}</td><td>{e(d["player"])}</td><td><a href="https://ygoprodeck.com/deck/{e(d["slug"])}" rel="noopener nofollow" target="_blank">보기 ↗</a></td></tr>' for d in L[:lim])+'</tbody></table>'
+    write('/meta/', page('유희왕 대회 덱 분포·카드 채용률 순위 (OCG·TCG) | 유희왕 정보포털',
+      f'최근 대회 상위 덱 {META["total"]}개를 분석한 유희왕 환경 덱 분포와 카드 채용률 순위. YCSJ 도쿄 등 OCG 대회와 해외 TCG 대회 입상 덱.','/meta/',
+      f"""<header class="phead"><h1>대회 덱 분포 · 카드 채용률</h1><p class="lead2">{e(META["range"])} 열린 대회 상위권 덱 <b>{META["total"]}개</b>(OCG {N["o"]}개 · TCG {N["t"]}개)의 카드 리스트를 직접 집계했어요. 한국은 OCG 금제를 따르니 <b>OCG 표</b>를 먼저 보세요.</p>
+<div class="acts"><a class="btn" href="/#decks">대회 덱 바로 가져오기</a><a class="btn ghost" href="/ban/">현재 금제</a></div></header>
+<section class="sec"><h2>OCG 대회 (일본·아시아) 상위권 덱</h2><p class="mute">YCSJ 도쿄(약 5,033명) 등 {len(set(d["tn"] for d in TDECKS if d["f"]=="O"))}개 대회</p>{_arch_tbl('O')}</section>
+<section class="sec"><h2>OCG 카드 채용률 TOP 40</h2><p class="mute">상위권 덱 중 메인·엑스트라에 넣은 덱의 비율이에요. 카드를 누르면 덱 테마별 채용 정보와 같이 쓰는 카드가 나와요.</p>{_card_tbl('o',40)}</section>
+<section class="sec"><h2>OCG 입상 덱 목록</h2>{_deck_tbl('O',60)}</section>
+<section class="sec"><h2>TCG 대회 (미국·유럽) 상위권 덱</h2><p class="mute">YCS·WCQ 지역 예선 {len(set(d["tn"] for d in TDECKS if d["f"]=="T"))}개 대회. TCG는 금제와 카드 발매 순서가 달라 참고용이에요.</p>{_arch_tbl('T')}</section>
+<section class="sec"><h2>TCG 카드 채용률 TOP 20</h2>{_card_tbl('t',20)}</section>
+<section class="sec"><h2>TCG 입상 덱 목록</h2>{_deck_tbl('T',40)}</section>
+<p class="mute">대회 결과·덱 리스트 출처: <a href="https://ygoprodeck.com/tournaments/" rel="noopener nofollow" target="_blank">YGOPRODeck 대회 기록</a>. 덱 분류와 채용률은 이 사이트가 직접 계산했어요.</p>""",
+      crumbs=[('홈','/'),('대회 채용률','/meta/')]))
+
+main_urls = ['/', '/meta/', '/ban/', '/packs/', '/unreleased/', '/theme/', '/community/', '/updates/', '/guide/'] + [f'/theme/{x[2]}/' for x in THEMES] + [f'/guide/{a["slug"]}/' for a in ARTICLES] + ['/about/', '/contact/', '/privacy/', '/terms/']
+open(os.path.join(OUT,'sitemap-main.xml'),'w').write(urlset(main_urls))
+open(os.path.join(OUT,'sitemap-packs.xml'),'w').write(urlset([f'/pack/{p}/' for p in sorted(packs)]))
+card_urls = [f'/card/{c["i"]}/' for c in cards if c.get('i')]
+open(os.path.join(OUT,'sitemap-cards.xml'),'w').write(urlset(card_urls))
+open(os.path.join(OUT,'sitemap.xml'),'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<sitemap><loc>{SITE}/{n}</loc><lastmod>{DATE}</lastmod></sitemap>\n' for n in ['sitemap-main.xml','sitemap-packs.xml','sitemap-cards.xml']) + '</sitemapindex>\n')
+open(os.path.join(OUT,'robots.txt'),'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
+items = ''.join(f'<item><title>{e(a["title"])}</title><link>{SITE}/guide/{a["slug"]}/</link><guid>{SITE}/guide/{a["slug"]}/</guid><description>{e(a["desc"])}</description><pubDate>Wed, 25 Nov 2026 12:00:00 +0900</pubDate></item>' for a in ARTICLES)
+items += ''.join(f'<item><title>{e(pname(p))} ({p}) 수록 카드 목록</title><link>{SITE}/pack/{p}/</link><guid>{SITE}/pack/{p}/</guid><description>{e(pname(p))} 한글판 수록 카드 목록</description></item>' for p in recent[:10])
+open(os.path.join(OUT,'rss.xml'),'w').write(f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>유희왕 정보포털</title><link>{SITE}/</link><description>유희왕 카드 검색·시세·금제·덱 빌더·가이드</description><language>ko</language>{items}</channel></rss>\n')
+pub = A.adsense.replace('ca-', '') if A.adsense else ''
+open(os.path.join(OUT,'ads.txt'),'w').write(f'google.com, {pub}, DIRECT, f08c47fec0942fa0\n' if pub else '# 애드센스 승인 후 아래 줄의 pub-ID를 바꿔 주석(#)을 지우세요\n# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0\n')
+open(os.path.join(OUT,'_headers'),'w').write('/assets/*\n  Cache-Control: public, max-age=604800\n/cards.json\n  Cache-Control: public, max-age=86400\n')
+
+total = sum(len(fs) for _,_,fs in os.walk(OUT))
+print(f'cards={n_cards} packs={len(packs)} articles={len(ARTICLES)} files={total}')

@@ -126,3 +126,7 @@ h2{font-weight:700!important}
 .btn{border-radius:8px}
 .ovp,.unote,.rab,.ytop{border-radius:12px}
 .cimgw .cimg{border-radius:8px}
+.eff{white-space:normal;line-height:1.8;background:rgba(255,255,255,.03);border-left:3px solid var(--red,#e5484d);padding:12px 14px;margin:8px 0;font-size:15px}
+.eh{font-size:14px;margin:14px 0 4px;color:var(--mute,#aaa)}
+.mtb td,.mtb th{font-variant-numeric:tabular-nums}.mbar{display:inline-block;height:7px;background:var(--red,#e5484d);border-radius:3px;vertical-align:middle;margin-right:6px}
+.tradebox{border:1px solid var(--line,#2a2d35);padding:12px 14px;margin:10px 0}.tradebox .lab{display:block;margin-bottom:6px}.tradel{list-style:none;margin:0;padding:0}.tradel li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line,#2a2d35);font-size:14px}.tcat{font-size:12px;border:1px solid #e0b25a;color:#e0b25a;padding:0 6px}

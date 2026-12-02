@@ -1,0 +1,56 @@
+name: weekly-rebuild
+# 매주 월요일 06:47 (KST): 새 카드·한글판 수록·금제·카드 효과를 공개 DB(YAML Yugi)에서 받아 전체 페이지를 다시 만든다
+on:
+  schedule:
+    - cron: '47 21 * * 0'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: site-write
+  cancel-in-progress: false
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Get card database (YAML Yugi)
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/DawnbrandBots/yaml-yugi /tmp/yy
+          cd /tmp/yy && git sparse-checkout set data/cards
+          python3 - <<'PY'
+          import json,glob
+          out=[json.load(open(f)) for f in sorted(glob.glob('/tmp/yy/data/cards/*.json'))]
+          json.dump(out,open('/tmp/master.json','w'),ensure_ascii=False)
+          print('master',len(out))
+          PY
+      - name: Generate data
+        run: |
+          mkdir -p /tmp/data
+          cp _src/app.html /tmp/data/index.html
+          (cd /tmp/data && python3 "$GITHUB_WORKSPACE/_src/mk.py" /tmp/master.json)
+          python3 _src/flag_u.py /tmp/data/cards.json
+          python3 _src/themes.py /tmp/master.json /tmp/themes_raw.json > /dev/null
+          python3 _src/themes_fix.py /tmp/themes_raw.json themes.json /tmp/data/themes.json
+          python3 _src/texts.py /tmp/master.json _src/texts.json
+          python3 -c "import json,sys;n=len(json.load(open('/tmp/data/cards.json')));print('cards',n);sys.exit(0 if n>=14000 else 1)"
+      - name: Build site
+        run: |
+          python3 _src/build.py --site https://tuzaworld.com --email rnrwndgur124@naver.com --data /tmp/data --prices prices.json --out /tmp/out
+          test -f /tmp/out/index.html && test -f /tmp/out/card/4861/index.html
+          rm -rf /tmp/out/img /tmp/out/prices.json /tmp/out/_src
+          cp -r /tmp/out/. .
+      - name: Commit
+        run: |
+          git config user.name "yugiohportal-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -q -m "주간 자동 갱신: 카드 DB·금제·효과 $(TZ=Asia/Seoul date +%F)"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin main && exit 0; sleep 10; done; exit 1

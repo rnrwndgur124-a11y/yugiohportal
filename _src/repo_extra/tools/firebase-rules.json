@@ -1,0 +1,186 @@
+{
+ "rules": {
+  ".read": false,
+  ".write": false,
+  "posts": {
+   "$b": {
+    ".read": "$b === 'trade' || $b === 'talk' || $b === 'decks'",
+    ".indexOn": [
+     "ts"
+    ],
+    "$pid": {
+     ".write": "auth != null && ($b === 'trade' || $b === 'talk' || $b === 'decks') && (!data.exists() ? (root.child('rl').child(auth.uid).val() == null || root.child('rl').child(auth.uid).val() < now - 30000) : false)",
+     ".validate": "data.exists() || (newData.hasChildren(['nick','title','cat','ts','uid']) && newData.child('uid').val() === auth.uid && newData.child('ts').val() === now && newData.child('nick').isString() && newData.child('nick').val().length >= 1 && newData.child('nick').val().length <= 12 && newData.child('title').isString() && newData.child('title').val().length >= 1 && newData.child('title').val().length <= 60)",
+     "body": {
+      ".validate": "newData.isString() && newData.val().length <= 4000"
+     },
+     "cat": {
+      ".validate": "newData.isString() && newData.val().length <= 10"
+     },
+     "card": {
+      ".validate": "newData.isNumber()"
+     },
+     "ed": {
+      ".validate": "newData.isString() && newData.val().length <= 10"
+     },
+     "rar": {
+      ".validate": "newData.isString() && newData.val().length <= 20"
+     },
+     "cond": {
+      ".validate": "newData.isString() && newData.val().length <= 20"
+     },
+     "qty": {
+      ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 99"
+     },
+     "price": {
+      ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000"
+     },
+     "area": {
+      ".validate": "newData.isString() && newData.val().length <= 20"
+     },
+     "chat": {
+      ".validate": "newData.isString() && (newData.val() === '' || newData.val().beginsWith('https://open.kakao.com/'))"
+     },
+     "how": {
+      "$i": {
+       ".validate": "newData.val() === '택배' || newData.val() === '직거래' || newData.val() === '안전결제'"
+      }
+     },
+     "nick": {},
+     "title": {},
+     "ts": {},
+     "uid": {},
+     "st": {
+      ".write": "auth != null && data.parent().child('uid').val() === auth.uid",
+      ".validate": "newData.val() === '거래중' || newData.val() === '예약중' || newData.val() === '완료'"
+     },
+     "del": {
+      ".write": "auth != null && data.parent().child('uid').val() === auth.uid",
+      ".validate": "newData.val() === 1"
+     },
+     "cc": {
+      ".write": "auth != null",
+      ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1 || (!data.exists() && newData.val() === 0)"
+     },
+     "lk": {
+      ".write": "auth != null",
+      ".validate": "newData.isNumber() && ((!data.exists() && newData.val() === 0) || (newData.val() === data.val() + 1 && !root.child('likes').child($pid).child(auth.uid).exists()))"
+     },
+     "rp": {
+      ".write": "auth != null",
+      ".validate": "newData.isNumber() && ((!data.exists() && newData.val() === 0) || (newData.val() === data.val() + 1 && !root.child('reps').child($pid).child(auth.uid).exists()))"
+     },
+     "$other": {
+      ".validate": false
+     },
+     "dk": {
+      ".validate": "newData.isString() && newData.val().length <= 1500 && newData.val().matches(/^[0-9a-z._~]*$/)"
+     },
+     "key": {
+      ".validate": "newData.isNumber()"
+     },
+     "theme": {
+      ".validate": "newData.isString() && newData.val().length <= 20"
+     },
+     "nm": {
+      ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 60"
+     },
+     "ne": {
+      ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 15"
+     },
+     "ns": {
+      ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 15"
+     },
+     "sum": {
+      ".validate": "newData.isString() && newData.val().length <= 80"
+     },
+     "combo": {
+      ".validate": "newData.isString() && newData.val().length <= 2000"
+     },
+     "play": {
+      ".validate": "newData.isString() && newData.val().length <= 2000"
+     },
+     "mu": {
+      ".validate": "newData.isString() && newData.val().length <= 1000"
+     },
+     "side": {
+      ".validate": "newData.isString() && newData.val().length <= 1000"
+     },
+     "res": {
+      ".validate": "newData.isString() && newData.val().length <= 80"
+     },
+     "vw": {
+      ".write": "auth != null",
+      ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
+     }
+    }
+   }
+  },
+  "cm": {
+   "$pid": {
+    ".read": true,
+    "$cid": {
+     ".write": "auth != null && !data.exists() && (root.child('rl').child(auth.uid).val() == null || root.child('rl').child(auth.uid).val() < now - 10000)",
+     ".validate": "newData.hasChildren(['nick','body','ts','uid']) && newData.child('uid').val() === auth.uid && newData.child('ts').val() === now && newData.child('nick').isString() && newData.child('nick').val().length <= 12 && newData.child('body').isString() && newData.child('body').val().length >= 1 && newData.child('body').val().length <= 500",
+     "nick": {},
+     "body": {},
+     "ts": {},
+     "uid": {},
+     "$other": {
+      ".validate": false
+     }
+    }
+   }
+  },
+  "likes": {
+   "$pid": {
+    "$uid": {
+     ".write": "auth != null && auth.uid === $uid && !data.exists()",
+     ".validate": "newData.val() === true"
+    }
+   }
+  },
+  "reps": {
+   "$pid": {
+    "$uid": {
+     ".write": "auth != null && auth.uid === $uid && !data.exists()",
+     ".validate": "newData.val() === true"
+    }
+   }
+  },
+  "rl": {
+   "$uid": {
+    ".write": "auth != null && auth.uid === $uid",
+    ".validate": "newData.val() === now"
+   }
+  },
+  "stats": {
+   ".read": true,
+   "d": {
+    "$day": {
+     ".validate": "$day.matches(/^20[0-9]{6}$/)",
+     "$k": {
+      ".write": true,
+      ".validate": "$k.matches(/^(pv|uv|ret|dur|durn|s_[a-z]{3,10})$/) && newData.isNumber() && newData.val() > (data.exists() ? data.val() : 0) && newData.val() <= (data.exists() ? data.val() : 0) + 600"
+     }
+    }
+   },
+   "p": {
+    "$day": {
+     ".validate": "$day.matches(/^20[0-9]{6}$/)",
+     "$k": {
+      ".write": true,
+      ".validate": "$k.length <= 40 && newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
+     }
+    }
+   },
+   "on": {
+    ".indexOn": ".value",
+    "$sid": {
+     ".write": true,
+     ".validate": "$sid.length <= 16 && (!newData.exists() || newData.val() === now)"
+    }
+   }
+  }
+ }
+}

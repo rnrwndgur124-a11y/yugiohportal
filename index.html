@@ -538,6 +538,7 @@ input,select,textarea{border-radius:6px}
 .metal li:before{content:counter(m);color:var(--mute,#999);font-size:12px}.metal i{height:8px;background:var(--red,#e5484d);border-radius:4px;opacity:.85}.metal b{text-align:right;font-variant-numeric:tabular-nums}
 .metaw h4{margin:0 0 8px;font-size:14px}.metaw ul{margin:0 0 8px;padding-left:18px;font-size:14px;line-height:1.7}.metaw em{font-style:normal;color:#e0b25a}
 @media(max-width:760px){.meta{grid-template-columns:1fr}.metal li{grid-template-columns:20px 110px 1fr 48px}}
+.mynew{position:fixed;left:14px;bottom:14px;z-index:9998;max-width:340px;background:#14161c;border:1px solid #e0b25a;border-radius:10px;padding:12px 34px 12px 14px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.5)}.mynew b{display:block;color:#e0b25a;margin-bottom:6px}.mynew a{display:block;padding:3px 0;color:inherit}.mynew em{color:#e5484d;font-style:normal}.mynew button{position:absolute;right:8px;top:6px;background:none;border:0;color:#999;font-size:18px;cursor:pointer}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "유희왕 정보포털", "url": "https://tuzaworld.com/", "inLanguage": "ko", "potentialAction": {"@type": "SearchAction", "target": "https://tuzaworld.com/?q={search_term_string}", "query-input": "required name=search_term_string"}}</script>
 </head>
@@ -768,7 +769,7 @@ input,select,textarea{border-radius:6px}
 <li><a href="/theme/power-patron/">감옥신</a><i style="width:47%"></i><b>5.9%</b></li>
 <li><a href="/theme/mitsurugi/">미츠루기</a><i style="width:45%"></i><b>5.6%</b></li>
 </ol>
-<div class="metaw"><h4>최근 대회 우승</h4><ul>
+<div class="metaw"><p style="margin:0 0 10px"><a class="more" href="/meta/">대회 상위 덱 190개로 본 카드 채용률 순위 →</a></p><h4>최근 대회 우승</h4><ul>
 <li><b>일본</b> 제28회 Mogi배 개인전 (11/14, 48명) — <em>하피 아마조네스</em> 우승, 2연속 우승</li>
 <li><b>미국</b> YCS 올랜도 (11/7~8, 1,417명) — <em>앤젤레키</em> 우승, 엘펜노츠 아르스＝마그나 준우승</li>
 <li><b>일본</b> Mogi배 개인전 (10월 하순) — <em>M∀LICE</em> 우승</li>
@@ -1063,7 +1064,7 @@ $('#fview').addEventListener('click',e=>{const b=e.target.closest('button');if(b
 /* ---------- 전체 카드 검색 ---------- */
 function priceBlock(c){
   const tc=tracked(c.k);let pr='<div class="pr">';const o=ovs(c.i);
-  pr+=o?'<div><span class="lab">해외 시세 · TCGplayer 최저가 원화 환산</span><div class="yen">약 '+W(o[0])+'원 '+chgTag(o[0],o[1])+'</div><div class="ver">영문판 기준 · '+esc(PX.d)+'</div></div>':'<div><span class="lab">해외 시세</span><div class="ver">'+(PX?'해외 판매 정보가 없어요':'사이트 공개 후 매일 자동으로 갱신돼요')+'</div></div>';
+  pr+=o?'<div><span class="lab">해외 시세 · TCGplayer·Cardmarket 중 낮은 값 원화 환산</span><div class="yen">약 '+W(o[0])+'원 '+chgTag(o[0],o[1])+'</div><div class="ver">영문판 기준 · '+esc(PX.d)+'</div></div>':'<div><span class="lab">해외 시세</span><div class="ver">'+(PX?'해외 판매 정보가 없어요':'사이트 공개 후 매일 자동으로 갱신돼요')+'</div></div>';
   if(!(tc&&tc.kr))pr+='<div><span class="lab">국내 시세</span><div class="ver">아직 조사 전이에요 · 아래 네이버쇼핑·번개장터에서 확인</div></div>';
   if(tc&&tc.kr)pr+='<div><span class="lab">한판 · 번개장터 매물 중간값</span><div class="yen">'+tc.kr.m.toLocaleString('ko-KR')+'원</div><div class="ver">'+esc(tc.kr.c)+' · 매물 '+tc.kr.n+'개 · '+DATE+'</div></div>';
   if(tc)pr+='<div><span class="lab">일판 최저 · 유유테이</span><div class="yen">'+yen(tc.lo[2])+'</div><div class="ver">≈ '+won(tc.lo[2])+'</div></div>';
@@ -1468,7 +1469,7 @@ document.addEventListener('submit',async e=>{const fm=e.target;if(!fm.matches('.
   if(!fm.querySelector('[name=agree]').checked){toast('이용 수칙에 동의해 주세요');return}
   store.set('yp-nick',p.nick);
   const btn=fm.querySelector('button[type=submit]');btn.disabled=true;
-  try{const id=await BDB.put(b,p);fm.reset();WCARD=null;toast('글을 올렸어요');location.hash='p-'+b+'-'+id}
+  try{const id=await BDB.put(b,p);myAdd(b,id);fm.reset();WCARD=null;toast('글을 올렸어요');location.hash='p-'+b+'-'+id}
   catch(err){toast(String(err.message)==='perm'?'글은 30초에 한 번 올릴 수 있어요':'글을 올리지 못했어요. 잠시 뒤 다시 해주세요')}
   btn.disabled=false});
 
@@ -1580,6 +1581,16 @@ document.addEventListener('click',e=>{if(!BOPEN||BOPEN.b!=='decks')return;
 const _postOpen=postOpen;postOpen=function(b,id){return b==='decks'?deckOpen(id):_postOpen(b,id)};
 
 
+/* ---- 내 글 새 댓글 알림 ---- */
+function myAdd(b,id){const L=store.get('yp-my',[]);L.unshift({b,id,cc:0});store.set('yp-my',L.slice(0,30))}
+async function myCheck(){if(!LIVE)return;const L=store.get('yp-my',[]);if(!L.length)return;const news=[];
+  for(const m of L.slice(0,15)){try{const p=await BDB.get(m.b,m.id);if(!p||p.del)continue;const n=(p.cc||0)-(m.cc||0);if(n>0)news.push({m,p,n})}catch(e){}}
+  if(!news.length)return;const bar=document.createElement('div');bar.className='mynew';
+  bar.innerHTML='<b>내 글에 새 댓글 '+news.reduce((a,x)=>a+x.n,0)+'개</b>'+news.map(x=>'<a href="#p-'+x.m.b+'-'+x.m.id+'" data-myseen="'+x.m.id+'">'+esc(x.p.title)+' <em>+'+x.n+'</em></a>').join('')+'<button type="button" aria-label="닫기" data-myclose>×</button>';
+  document.body.appendChild(bar);
+  const seen=id=>{const L2=store.get('yp-my',[]);const it=L2.find(z=>z.id===id);const x=news.find(z=>z.m.id===id);if(it&&x)it.cc=x.p.cc||0;store.set('yp-my',L2)};
+  bar.addEventListener('click',e=>{const a=e.target.closest('[data-myseen]');if(a)seen(a.dataset.myseen);if(e.target.closest('[data-myclose]')){news.forEach(x=>seen(x.m.id));bar.remove()}})}
+setTimeout(myCheck,2500);
 homeFill();route();homeDecks();
 ['#gq','#fq','#dq'].forEach(i=>{const el=$(i);if(el)el.addEventListener('focus',loadData,{once:true})});
 if(!ALL.length){const idle=window.requestIdleCallback||(f=>setTimeout(f,1500));idle(()=>loadData(),{timeout:2500})}

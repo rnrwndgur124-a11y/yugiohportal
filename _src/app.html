@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>유희왕 정보포털</title>
+<meta name="description" content="유희왕 카드 1만 4천여 장 검색, 한판·일판 시세, 최신 OCG 금제 리스트, 덱 빌더와 첫 패 확률 계산, 한글판 팩 발매 연대표, 입문 가이드. 비공식 팬 포털.">
+<meta property="og:title" content="유희왕 정보포털">
+<meta property="og:description" content="유희왕 카드 1만 4천여 장 검색, 한판·일판 시세, 최신 금제, 덱 빌더와 첫 패 확률, 팩 발매 연대표. 비공식 팬 포털.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 경매 도록처럼 조용하고 단단하게. 숫자는 정확히, 장식은 절제.
+   IDEA: 어둠 속 진열장 — 크림슨 조명 아래 놓인 카드 한 장, 그 위에 새겨진 이름.
+   PICTURE: 히어로 중앙 뒤로 판화처럼 가는 선으로 새긴 카드 윤곽과 길로셰 원무늬, 위에서 떨어지는 크림슨 빛.
+   COLOUR and TYPE: 블랙 #0a0a0b, 크림슨 #c1121f 한 색, 아이보리 글자 #ece7e4, 가는 헤어라인. 제목 Noto Serif KR, 본문 Noto Sans KR 300/400.
+   LAYOUT: 중앙 정렬 히어로 → 얇은 고정 메뉴 → 시세 도록 → 팩 연대표 → 카드 종류 → 애니 → 일정 → 구매처 → 커뮤니티 → 안내. */
+:root{color-scheme:dark;--bg:#0a0a0b;--bg2:#0f0e10;--panel:#131214;--ink:#ece7e4;--mute:#8f8885;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);--red:#c1121f;--red2:#e0323d;--deep:#3d070c}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.75 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding:clamp(64px,9vw,128px) max(5vw,20px)}
+.serif{font-family:"Inter","Noto Sans KR",sans-serif}
+/* hero */
+.hero{position:relative;min-height:0;padding-top:clamp(48px,7vw,88px)!important;padding-bottom:clamp(40px,5vw,64px)!important;display:grid;place-items:center;text-align:center;overflow:hidden;background:radial-gradient(70% 60% at 50% -8%,rgba(193,18,31,.42) 0%,rgba(61,7,12,.5) 38%,transparent 72%),var(--bg)}
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:90px;background:linear-gradient(transparent,var(--bg))}
+.hero svg.art{position:absolute;left:50%;top:50%;width:min(720px,140vw);height:auto;transform:translate(-50%,-50%);pointer-events:none;opacity:.9}
+.hero .in{position:relative;z-index:1;max-width:760px}
+.kicker{font-size:13px;color:var(--mute);display:inline-flex;align-items:center;gap:14px}
+.kicker::before,.kicker::after{content:"";width:40px;height:1px;background:var(--red)}
+.hero h1{font:700 clamp(56px,10vw,112px)/1 "Inter","Noto Sans KR",sans-serif;margin:22px 0 6px;letter-spacing:-.01em;background:linear-gradient(180deg,#fff 30%,#c9c1bd 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero h2{font:500 clamp(20px,2.6vw,28px)/1.3 "Inter","Noto Sans KR",sans-serif;margin:0;color:var(--red2);letter-spacing:.3em;padding-left:.3em}
+.lead{color:#bdb5b1;max-width:40ch;margin:22px auto 34px;font-size:17px;text-wrap:balance}
+.gsearch{display:flex;max-width:560px;margin:0 auto;border-bottom:1px solid var(--line2);transition:border-color .3s}
+.gsearch:focus-within{border-color:var(--red2)}
+.gsearch input{flex:1;height:54px;border:0;background:transparent;color:var(--ink);font:300 17px "Noto Sans KR",sans-serif;padding:0 4px;outline:none}
+.gsearch input::placeholder{color:#6f6865}
+.gsearch button{border:0;background:transparent;color:var(--red2);font:500 15px "Noto Sans KR",sans-serif;padding:0 6px 0 16px;cursor:pointer;min-height:44px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:620px;margin:48px auto 0;border-top:1px solid var(--line)}
+.stats div{padding:18px 8px 0}
+.stats div+div{border-left:1px solid var(--line)}
+.stats b{display:block;font:600 26px/1.2 "Inter","Noto Sans KR",sans-serif;color:#fff}
+.stats span{font-size:13px;color:var(--mute)}
+/* top bar & nav */
+.topbar{position:sticky;top:0;z-index:8;background:rgba(10,10,11,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.tin{max-width:1180px;margin:0 auto;padding:0 max(5vw,20px);display:flex;align-items:center;justify-content:space-between;gap:20px;height:60px}
+.brand{font:700 19px "Inter","Noto Sans KR",sans-serif;color:#fff;white-space:nowrap;display:flex;align-items:baseline;gap:6px}
+.brand b{color:var(--red2);font-weight:700}
+.brand small{font:300 12px "Noto Sans KR",sans-serif;color:var(--mute);margin-left:6px}
+.mainnav{display:flex;gap:clamp(6px,1.6vw,22px)}
+.mainnav a{display:flex;align-items:center;gap:7px;font-size:15px;color:var(--mute);padding:18px 4px;border-bottom:2px solid transparent;transition:color .2s}
+.mainnav a svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.mainnav a:hover{color:#fff}
+.mainnav a[aria-current=page]{color:#fff;border-color:var(--red)}
+.subnav{position:sticky;top:60px;z-index:5;display:flex;justify-content:center;gap:clamp(14px,3vw,36px);background:rgba(15,14,16,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:0 16px;overflow-x:auto;scrollbar-width:none}
+.subnav a{flex:none;font-size:15px;color:var(--mute);padding:15px 2px;border-bottom:2px solid transparent;white-space:nowrap}
+.subnav a:hover{color:#fff}.subnav a[aria-selected=true]{color:#fff;border-color:var(--red)}
+.pv[hidden],.pv section[hidden]{display:none}
+.pv .head{margin-bottom:clamp(24px,3vw,36px)}.pv .head .orn{display:none}.pv .head h2{font-size:clamp(26px,3.2vw,36px)}.pv .head p{font-size:15px}
+.pv>section.band{padding-top:clamp(40px,6vw,72px);border-top:0}
+.pv section:nth-of-type(even){background:transparent}
+/* home */
+.home{padding-top:clamp(32px,4vw,56px)!important}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line)}
+.tile{display:flex;flex-direction:column;gap:6px;padding:28px 26px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0;transition:background .25s;position:relative}
+.tile::after{content:"→";position:absolute;right:24px;top:26px;color:var(--red2);transition:transform .25s}
+.tile:hover{background:rgba(193,18,31,.07)}.tile:hover::after{transform:translateX(4px)}
+.tile .tk{font-size:13.5px;color:var(--red2)}
+.tile b{font:600 26px/1.25 "Inter","Noto Sans KR",sans-serif;color:#fff}
+.tile .td{font-size:14px;color:var(--mute)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:40px}
+.hbox{border-top:1px solid var(--line2)}
+.hh{display:flex;justify-content:space-between;align-items:baseline;padding:18px 0 6px}
+.hh h2{font:600 20px "Inter","Noto Sans KR",sans-serif;margin:0;color:#fff}
+.hh a{font-size:13.5px;color:var(--red2)}
+.hl{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+.hl time{font:500 14px "Inter","Noto Sans KR",sans-serif;color:#cfc7c3}
+.hl .r{font:600 16px "Inter","Noto Sans KR",sans-serif;color:var(--red2);white-space:nowrap}
+.hl .m{font-size:12.5px;color:var(--mute);white-space:nowrap}
+.hch{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;margin-top:40px;padding:20px 24px;border:1px solid rgba(193,18,31,.4);background:radial-gradient(90% 160% at 0% 0%,rgba(193,18,31,.2),transparent 60%),var(--panel)}
+.hch .seal{width:56px;height:56px;font-size:22px}
+.hch small{display:block;color:var(--mute);font-size:12.5px}.hch b{font:700 19px "Inter","Noto Sans KR",sans-serif;color:#fff;margin-right:8px}
+.hch .go{color:var(--red2);font-size:14px;white-space:nowrap}
+@media(max-width:900px){.tiles{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+ .topbar{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(10,10,11,.97)}
+ .tin{height:52px;justify-content:center}.brand small{display:none}
+ .mainnav{position:fixed;left:0;right:0;bottom:0;z-index:9;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;background:rgba(10,10,11,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line2);padding-bottom:env(safe-area-inset-bottom)}
+ .mainnav a{flex-direction:column;gap:3px;font-size:11.5px;padding:9px 0 8px;border-bottom:0;border-top:2px solid transparent;justify-content:center}
+ .mainnav a svg{width:21px;height:21px}
+ .mainnav a[aria-current=page]{border-color:var(--red);color:#fff}
+ .subnav{top:52px;justify-content:flex-start}
+ .tile{padding:20px 18px}.tile b{font-size:20px}.tile::after{right:16px;top:18px}
+ .hch{grid-template-columns:auto minmax(0,1fr)}.hch .go{display:none}
+}
+/* section heads */
+section{border-top:1px solid var(--line)}
+section:nth-of-type(even){background:var(--bg2)}
+.head{text-align:center;margin-bottom:clamp(36px,5vw,60px)}
+.head .orn{display:inline-block;width:7px;height:7px;background:var(--red);transform:rotate(45deg);margin-bottom:18px}
+.head h2{font:600 clamp(30px,4vw,44px)/1.2 "Inter","Noto Sans KR",sans-serif;margin:0 0 12px;color:#fff}
+.head p{margin:0 auto;color:var(--mute);max-width:56ch}
+.note{font-size:13px;color:var(--mute);margin:14px 0 0}
+input,button{font:inherit}
+:focus-visible{outline:1px solid var(--red2);outline-offset:4px}
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 26px;margin-bottom:30px}
+.tabs button{background:none;border:0;border-bottom:1px solid transparent;color:var(--mute);font-size:15px;padding:8px 2px;min-height:44px;cursor:pointer}
+.tabs button[aria-pressed=true]{color:#fff;border-color:var(--red)}
+/* price catalog */
+.pctl{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end;justify-content:space-between;margin-bottom:22px}
+.pctl label{display:block;font-size:12px;color:var(--mute);margin-bottom:2px}
+.line{height:46px;border:0;border-bottom:1px solid var(--line2);background:transparent;color:var(--ink);font-size:16px;padding:0 2px;outline:none;width:100%}
+.line:focus{border-color:var(--red2)}
+.pctl .q{flex:1 1 280px}.pctl .r{flex:0 0 160px}
+.cat{border-top:1px solid var(--line2)}
+.it{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.1fr) minmax(0,.9fr) minmax(0,1.1fr) 110px;gap:24px;align-items:center;padding:24px 4px;border-bottom:1px solid var(--line);transition:background .25s}
+.it:hover{background:rgba(193,18,31,.05)}
+.it .t{display:grid;grid-template-columns:58px minmax(0,1fr);gap:16px;align-items:center}
+.thumb{width:58px;height:84px;border:1px solid rgba(224,50,61,.55);border-radius:3px;display:grid;place-items:center;text-align:center;font-size:11px;line-height:1.3;color:#cfc7c3;background:repeating-linear-gradient(135deg,rgba(193,18,31,.10) 0 6px,transparent 6px 12px),linear-gradient(160deg,#1c0a0d,#0a0a0b);box-shadow:inset 0 0 0 4px #0a0a0b,inset 0 0 0 5px rgba(224,50,61,.3);transition:transform .25s,border-color .25s}
+.thumb:hover{transform:translateY(-3px);border-color:#e0323d;color:#fff}
+.view{display:table;margin-top:6px;font-size:12.5px;color:var(--red2);border-bottom:1px solid rgba(224,50,61,.4)}
+.view:hover{color:#fff}
+.it h3{font:600 21px/1.3 "Inter","Noto Sans KR",sans-serif;margin:0;color:#fff}
+.it .jp{font-size:13px;color:var(--mute)}
+.lab{font-size:12px;color:var(--mute);display:block}
+.yen{font:600 22px/1.25 "Inter","Noto Sans KR",sans-serif;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.won{font-size:14px;color:#c8c0bc;white-space:nowrap;font-variant-numeric:tabular-nums}
+.won::before{content:"≈ "}
+.ver{font-size:12.5px;color:var(--mute);margin-top:2px}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:middle;background:#5f8f6a}
+.dot.out{background:#6b6461}
+.hi .yen{color:var(--red2)}
+.krc{border-left:1px solid rgba(193,18,31,.5);padding-left:16px}.krc .yen{color:#fff}.few{color:#c9a46a}.same{font-size:12.5px;color:#d8d0cc;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line2)}
+.src{justify-self:end;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line2);padding-bottom:2px;white-space:nowrap}
+.src:hover{color:#fff;border-color:var(--red2)}
+.empty{padding:40px 0;text-align:center;color:var(--mute);border-bottom:1px solid var(--line)}
+.empty a{color:var(--red2);border-bottom:1px solid}
+.rank{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;margin-top:56px;border:1px solid var(--line)}
+.rank>div{padding:22px 20px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0}
+.rank .n{font:600 13px "Inter","Noto Sans KR",sans-serif;color:var(--red2)}
+.rank h4{font:600 17px/1.35 "Inter","Noto Sans KR",sans-serif;margin:6px 0 8px;color:#fff}
+.rank .yen{font-size:24px}
+.rtitle{font:600 22px "Inter","Noto Sans KR",sans-serif;margin:72px 0 0;text-align:center;color:#fff}
+.rsub{text-align:center;color:var(--mute);font-size:14px;margin:6px 0 0}
+/* full search */
+.big{position:relative;max-width:820px;margin:0 auto 18px}
+.big input{width:100%;height:64px;border:0;border-bottom:1px solid var(--line2);background:transparent;color:#fff;font:400 22px "Inter","Noto Sans KR",sans-serif;padding:0 4px;outline:none}
+.big input:focus{border-color:var(--red2)}
+.meta2{text-align:center;color:var(--mute);font-size:13.5px;margin:0 0 26px}
+.rs{border-top:1px solid var(--line2)}
+.rc{display:grid;grid-template-columns:58px minmax(0,1.3fr) minmax(0,1.2fr) minmax(0,1fr);gap:22px;align-items:start;padding:22px 4px;border-bottom:1px solid var(--line)}
+.rc h3{font:600 20px/1.3 "Inter","Noto Sans KR",sans-serif;margin:0;color:#fff}
+.rc .alt{font-size:13px;color:var(--mute)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tags span{font-size:12px;color:#cfc7c3;border:1px solid var(--line2);padding:1px 8px}
+.tags .ban{border-color:var(--red);color:var(--red2)}
+.atk{font:500 14px "Inter","Noto Sans KR",sans-serif;color:#cfc7c3;margin-top:8px}
+.vers{font-size:13px;color:#bdb5b1;line-height:1.9}
+.vers b{font-weight:500;color:#fff;font-variant-numeric:tabular-nums}
+.vers button{background:none;border:0;color:var(--red2);font-size:13px;padding:0;cursor:pointer;min-height:32px}
+.pr{display:grid;gap:8px}
+.pr .yen{font-size:19px}
+.pl{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;border-bottom:1px solid var(--line2);padding:6px 0;color:#e6e0dd}
+.pl:hover{color:#fff;border-color:var(--red2)}.pl::after{content:"↗";color:var(--red2)}
+.credit{font-size:12.5px;color:#6f6865;text-align:center;margin-top:22px}
+.credit a{border-bottom:1px solid #3a3436}
+@media(max-width:960px){.rc{grid-template-columns:58px minmax(0,1fr)}.rc .vers,.rc .pr{grid-column:1/-1}}
+/* filters, modal, ban, deck, guide */
+.flt{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 18px;margin:-8px 0 26px}
+.sel{height:44px;background:var(--panel);color:var(--ink);border:1px solid var(--line2);padding:0 12px;font-size:14.5px;min-width:130px}
+.sel:focus{border-color:var(--red2);outline:none}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mini{min-height:36px;padding:0 12px;background:none;border:1px solid var(--line2);color:#e6e0dd;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.mini:hover{border-color:var(--red2);color:#fff}
+.mini.on{border-color:var(--red);background:rgba(193,18,31,.18);color:#fff}
+.rc h3 button{all:unset;cursor:pointer}.rc h3 button:hover{color:var(--red2)}.rc h3 button:focus-visible{outline:1px solid var(--red2)}
+dialog{max-width:min(880px,94vw);width:100%;max-height:90vh;padding:0;border:1px solid rgba(224,50,61,.45);background:#0e0d0f;color:var(--ink);overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(3px)}
+.md{padding:clamp(22px,4vw,40px);position:relative}
+.md .x{position:absolute;right:14px;top:10px;background:none;border:0;color:var(--mute);font-size:28px;cursor:pointer;min-width:44px;min-height:44px}
+.md h2{font:700 clamp(26px,4vw,38px)/1.2 "Inter","Noto Sans KR",sans-serif;margin:0 0 4px;color:#fff;padding-right:40px}
+.md .grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;margin-top:22px}
+.md .vtab{width:100%;border-collapse:collapse;font-size:13.5px}
+.md .vtab td{padding:7px 4px;border-bottom:1px solid var(--line);color:#cfc7c3}
+.md .vtab td:first-child{color:#fff;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;background:#1b1214;border:1px solid var(--red);color:#fff;padding:12px 20px;font-size:14px;z-index:20;transition:.3s;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.ban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line)}
+.bcol{border-right:1px solid var(--line);padding:26px 22px}.bcol:last-child{border-right:0}
+.bcol h3{font:600 20px "Inter","Noto Sans KR",sans-serif;margin:0 0 4px;color:#fff;display:flex;justify-content:space-between;align-items:baseline}
+.bcol h3 small{font:300 13px "Noto Sans KR",sans-serif;color:var(--mute)}
+.bcol .rule{font-size:13px;color:var(--mute);margin:0 0 14px}
+.bcol ul{list-style:none;margin:0;padding:0;max-height:520px;overflow:auto;scrollbar-width:thin}
+.bcol li button{all:unset;display:block;width:100%;padding:7px 2px;border-bottom:1px solid var(--line);font-size:14.5px;color:#e2dcd9;cursor:pointer;box-sizing:border-box}
+.bcol li button:hover{color:#fff;background:rgba(193,18,31,.08)}
+.bcol li button:focus-visible{outline:1px solid var(--red2)}
+.bcol:first-child h3{color:var(--red2)}
+.deck{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:36px}
+.dz{border:1px solid var(--line);margin-bottom:18px}
+.dz h3{display:flex;justify-content:space-between;align-items:baseline;margin:0;padding:14px 18px;border-bottom:1px solid var(--line);font:600 18px "Inter","Noto Sans KR",sans-serif;color:#fff}
+.dz h3 small{font:400 13px "Noto Sans KR",sans-serif;color:var(--mute)}
+.dz h3 small.bad{color:var(--red2)}
+.dl{list-style:none;margin:0;padding:0}
+.dl li{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid var(--line);font-size:14.5px}
+.dl li:last-child{border-bottom:0}
+.dl .q{font:600 16px "Inter","Noto Sans KR",sans-serif;color:var(--red2)}
+.dl .pp{font-size:12.5px;color:var(--mute);white-space:nowrap}
+.dl .bb{display:flex;gap:4px}.dl .bb button{width:34px;height:34px;background:none;border:1px solid var(--line2);color:#fff;cursor:pointer}
+.dl .bb button:hover{border-color:var(--red2)}
+.dl .warnr{color:var(--red2)}
+.dl li.dempty{display:block;padding:18px;color:var(--mute);font-size:14px}
+.side{display:grid;gap:18px;align-content:start}
+.box{border:1px solid var(--line2);padding:22px;background:var(--panel)}
+.box h3{font:600 18px "Inter","Noto Sans KR",sans-serif;margin:0 0 12px;color:#fff}
+.calc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.calc label{font-size:12px;color:var(--mute)}
+.res{font:700 44px/1.1 "Inter","Noto Sans KR",sans-serif;color:#fff;margin-top:14px}
+.res small{display:block;font:300 13px "Noto Sans KR",sans-serif;color:var(--mute);margin-top:6px}
+.dsearch{position:relative}
+.sug{position:absolute;left:0;right:0;top:100%;z-index:4;background:#141215;border:1px solid var(--line2);max-height:320px;overflow:auto}
+.sug button{all:unset;display:block;box-sizing:border-box;width:100%;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14.5px}
+.sug button:hover,.sug button:focus-visible{background:rgba(193,18,31,.15)}
+.sug small{color:var(--mute);margin-left:8px}
+.row2{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.guide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-bottom:56px}
+.gb{border:1px solid var(--line);padding:28px}
+.gb h3{font:600 21px "Inter","Noto Sans KR",sans-serif;margin:0 0 16px;color:#fff}
+.gb ol,.gb ul{margin:0;padding-left:20px;color:#cfc7c3}
+.gb li{margin-bottom:10px}.gb li b{color:#fff;font-weight:500}
+.pk .codeb{background:none;border:0;color:var(--red2);font-size:12.5px;cursor:pointer;padding:0 0 0 10px;min-height:32px;white-space:nowrap}
+.pk .codeb:hover{color:#fff}
+@media(max-width:900px){.ban{grid-template-columns:minmax(0,1fr)}.bcol{border-right:0;border-bottom:1px solid var(--line)}.deck,.guide,.md .grid{grid-template-columns:minmax(0,1fr)}}
+/* packs */
+.ym{display:grid;grid-template-columns:150px minmax(0,1fr);gap:28px;padding:28px 0;border-top:1px solid var(--line)}
+.ym h3{font:600 26px/1.1 "Inter","Noto Sans KR",sans-serif;margin:0;color:#fff}
+.ym h3 small{display:block;font:300 13px "Noto Sans KR",sans-serif;color:var(--mute);margin-top:6px}
+.pk{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:18px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}
+.pk:last-child{border-bottom:0}
+.pk time{font:500 15px "Inter","Noto Sans KR",sans-serif;color:#cfc7c3;font-variant-numeric:tabular-nums}
+.pk .nm{color:#e9e3e0}
+.pk .c{font-size:12.5px;color:var(--mute);white-space:nowrap}
+.pk .c::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:middle}
+.more{display:block;margin:30px auto 0;background:none;border:1px solid var(--line2);color:var(--ink);min-height:48px;padding:0 30px;cursor:pointer;transition:border-color .2s}
+.more:hover{border-color:var(--red2)}
+/* types */
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));border:1px solid var(--line)}
+.tg{padding:28px 26px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0}
+.tg h3{font:600 19px "Inter","Noto Sans KR",sans-serif;margin:0 0 18px;color:#fff}
+.tg ul{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.tg li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:14px;font-size:14.5px;color:#bdb5b1}
+.tg li b{display:block;font-weight:500;color:var(--ink);font-size:15.5px}
+.sw{width:14px;height:20px;margin-top:5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+/* anime */
+.series{border-top:1px solid var(--line2)}
+.se{display:grid;grid-template-columns:120px minmax(0,1fr) minmax(0,1.6fr);gap:24px;align-items:baseline;padding:20px 4px;border-bottom:1px solid var(--line)}
+.se .y{font:500 15px "Inter","Noto Sans KR",sans-serif;color:var(--red2);white-space:nowrap}
+.se h3{font:600 20px "Inter","Noto Sans KR",sans-serif;margin:0;color:#fff}
+.se p{margin:0;color:#aaa29e;font-size:15px}
+.se.ex h3{color:#bdb5b1}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:48px;margin-top:72px}
+.subh{font:600 22px "Inter","Noto Sans KR",sans-serif;margin:0 0 18px;color:#fff}
+.mvi{display:grid;grid-template-columns:70px minmax(0,1fr);gap:18px;padding:16px 0;border-bottom:1px solid var(--line)}
+.mvi .y{font:600 20px "Inter","Noto Sans KR",sans-serif;color:var(--red2)}
+.mvi b{font-weight:500;color:#fff}
+.mvi span.d{display:block;font-size:14px;color:var(--mute)}
+.tip{border:1px solid var(--line2);padding:30px;background:linear-gradient(180deg,rgba(193,18,31,.08),transparent)}
+.tip p{margin:0 0 14px;color:#cfc7c3}
+.tip p b{display:block;font-weight:500;color:#fff;font-size:14px}
+/* events */
+.evl{border-top:1px solid var(--line2)}
+.evi{display:grid;grid-template-columns:180px minmax(0,1fr) auto;gap:24px;align-items:baseline;padding:18px 4px;border-bottom:1px solid var(--line)}
+.evi time{font:500 15px "Inter","Noto Sans KR",sans-serif;color:#cfc7c3;white-space:nowrap}
+.st{font-size:12.5px;color:var(--mute);white-space:nowrap}.st.soon{color:var(--red2)}
+.cta{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:44px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 28px;background:var(--red);color:#fff;font-weight:400;font-size:15px;border:1px solid var(--red);transition:background .2s}
+.btn:hover{background:var(--red2)}
+.btn.ghost{background:transparent;border-color:var(--line2)}.btn.ghost:hover{border-color:var(--red2);background:transparent}
+/* shops & community */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));border:1px solid var(--line)}
+.sh{display:flex;flex-direction:column;gap:8px;padding:28px 26px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0;transition:background .25s}
+.sh:hover{background:rgba(193,18,31,.06)}
+.sh .k{font-size:12.5px;color:var(--red2)}
+.sh h3{font:600 19px "Inter","Noto Sans KR",sans-serif;margin:0;color:#fff}
+.sh p{margin:0;font-size:14.5px;color:#aaa29e}
+.sh .go{margin-top:auto;padding-top:14px;font-size:13.5px;color:var(--ink)}
+.sh .go::after{content:" →";color:var(--red2)}
+.warn{margin-top:36px;padding:24px 28px;border-left:1px solid var(--red);background:var(--panel)}
+.warn b{font:600 17px "Inter","Noto Sans KR",sans-serif;color:#fff}
+.warn ul{margin:10px 0 0;padding-left:18px;color:#bdb5b1}
+.feature{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center;padding:34px;margin-bottom:40px;border:1px solid rgba(193,18,31,.45);background:radial-gradient(90% 140% at 0% 0%,rgba(193,18,31,.25),transparent 60%),var(--panel)}
+.seal{width:84px;height:84px;border-radius:50%;border:1px solid var(--red2);display:grid;place-items:center;font:700 34px "Inter","Noto Sans KR",sans-serif;color:#fff;box-shadow:inset 0 0 0 5px var(--bg),inset 0 0 0 6px rgba(224,50,61,.5)}
+.feature small{color:var(--mute);font-size:13px}
+.feature h3{font:700 30px/1.2 "Inter","Noto Sans KR",sans-serif;margin:2px 0 4px;color:#fff}
+.feature p{margin:0;color:#bdb5b1}
+.apply{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;margin-top:40px;padding:28px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.apply h3{font:600 20px "Inter","Noto Sans KR",sans-serif;margin:0 0 4px;color:#fff}
+.apply p{margin:0;color:var(--mute);font-size:14.5px}
+footer{background:#060607;border-top:1px solid var(--line);color:#7d7673;font-size:13.5px}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:40px}
+footer .brand{display:block;font:700 26px "Inter","Noto Sans KR",sans-serif;color:#fff}
+footer .brand span{display:block;font:300 13px "Noto Sans KR",sans-serif;color:var(--red2);margin-top:6px}
+footer p{margin:0 0 10px}
+@media(max-width:960px){.it{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 20px}.krc{grid-column:1/-1}.it .t{grid-column:1/-1}.src{justify-self:start}.two{grid-template-columns:minmax(0,1fr)}footer .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.stats b{font-size:20px}.ym{grid-template-columns:minmax(0,1fr);gap:12px}.pk{grid-template-columns:52px minmax(0,1fr)}.pk .c{grid-column:2}
+ .se{grid-template-columns:minmax(0,1fr);gap:4px}.evi{grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}.evi time{grid-column:1/-1}
+ .feature{grid-template-columns:auto minmax(0,1fr);padding:24px;gap:18px}.feature .btn{grid-column:1/-1}.seal{width:64px;height:64px;font-size:26px}.apply{grid-template-columns:minmax(0,1fr)}.yen{font-size:19px}nav .scroll{justify-content:flex-start}}
+@media(prefers-reduced-motion:no-preference){.art .spin{transform-origin:360px 360px;animation:spin 120s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
+
+.why{margin:64px 0 8px}.whyg{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line2);border:1px solid var(--line2);margin-top:14px}
+.wy{background:var(--bg);padding:26px 24px 24px;position:relative}.wy .wn{font-family:'Inter','Noto Sans KR',sans-serif;color:var(--red2);font-size:13px;letter-spacing:.12em}
+.wy h3{font-family:'Inter','Noto Sans KR',sans-serif;font-size:19px;margin:8px 0 8px;font-weight:600}.wy p{margin:0;color:var(--mute);font-size:14.5px;line-height:1.7}.wy a{display:inline-block;margin-top:10px;color:var(--red2);font-size:14px}
+@media (max-width:900px){.whyg{grid-template-columns:1fr 1fr}}@media (max-width:560px){.whyg{grid-template-columns:1fr}}
+.hrecent{margin-top:34px}.chips{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0 4px}.chip{background:transparent;border:1px solid var(--line2);color:inherit;padding:7px 13px;font:inherit;font-size:14px;cursor:pointer}.chip:hover{border-color:var(--red2);color:var(--red2)}
+.lnk{background:none;border:0;color:var(--mute);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline}
+.tags .un{border-color:#b8862b!important;color:#e0b25a!important}
+.dimp{border:1px solid var(--red);background:rgba(193,18,31,.1);padding:10px 14px;margin:0 0 12px;font-size:14.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dimp[hidden]{display:none}
+.sel.num{width:128px}#fth{min-width:200px}
+.pl2{display:flex;gap:0;border-bottom:1px solid var(--line)}.pl2 a{flex:1;padding:11px 2px;font-size:14px;color:var(--ink)}.pl2 a+a{border-left:1px solid var(--line);padding-left:12px}.pl2 a:hover{color:var(--red2)}
+.thc{display:inline-block;margin:10px 8px 0 0;background:none;border:1px solid var(--red);color:var(--red2);padding:6px 12px;font:inherit;font-size:13.5px;cursor:pointer}.thc:hover{background:rgba(193,18,31,.12)}
+
+.ra{position:relative;display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px;align-items:center;margin-top:56px;padding:48px 52px;border:1px solid var(--red);background:radial-gradient(70% 140% at 0% 50%,rgba(193,18,31,.38),transparent 65%),linear-gradient(180deg,#151012,#0d0b0c);overflow:hidden}
+.ra::after{content:"";position:absolute;inset:8px;border:1px solid rgba(224,50,61,.18);pointer-events:none}
+.ra-art{display:grid;place-items:center}.seal.xl{width:180px;height:180px;font-size:76px;box-shadow:inset 0 0 0 8px var(--bg),inset 0 0 0 9px rgba(224,50,61,.6),0 0 80px rgba(193,18,31,.35)}
+.ra h2{font:800 clamp(40px,6vw,64px)/1.05 "Inter","Noto Sans KR",sans-serif;color:#fff;margin:10px 0 14px;letter-spacing:-.01em}
+.ra p{margin:0 0 22px;color:#cfc6c2;font-size:16px;line-height:1.75;max-width:620px}.ra-b{display:flex;gap:12px;flex-wrap:wrap}
+@media(max-width:760px){.ra{grid-template-columns:1fr;text-align:center;padding:36px 22px;gap:18px}.seal.xl{width:120px;height:120px;font-size:50px}.ra p{margin-left:auto;margin-right:auto}.ra-b{justify-content:center}}
+.ytsec{margin-top:40px}.ytg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.yc{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;padding:16px;border:1px solid var(--line2);background:var(--panel);color:inherit}.yc:hover{border-color:var(--red2)}
+.yc .ya{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#1d1517;border:1px solid rgba(224,50,61,.5);font:700 18px "Inter","Noto Sans KR",sans-serif;color:#fff}
+.yc .k{display:block;color:var(--red2);font-size:12px}.yc b{display:block;font-size:16px;color:#fff;margin:1px 0 3px}.yc small{display:block;color:var(--mute);font-size:13px;line-height:1.5}
+@media(max-width:900px){.ytg{grid-template-columns:1fr 1fr}}@media(max-width:560px){.ytg{grid-template-columns:1fr}}
+
+.vtog{display:flex;justify-content:flex-end;gap:0;margin:6px 0 14px}.vtog button{background:none;border:1px solid var(--line2);color:var(--mute);font:inherit;font-size:13.5px;padding:8px 14px;cursor:pointer}.vtog button+button{border-left:0}.vtog button[aria-pressed=true]{color:#fff;border-color:var(--red);background:rgba(193,18,31,.14)}
+.rs.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:22px 16px}
+.gc{display:flex;flex-direction:column;min-width:0}
+.gi{position:relative;display:block;padding:0;border:0;background:none;cursor:pointer;aspect-ratio:421/614;width:100%}
+.cimg,.mimg,.cth{display:block;width:100%;height:100%;object-fit:cover;border-radius:4px;background:#141214}
+.gi:hover .cimg{outline:2px solid var(--red2);outline-offset:2px}
+.ph{display:flex!important;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:6px;padding:12px;border:1px solid var(--line2);background:linear-gradient(160deg,#2a1f12,#120f0c)}
+.ph b{font:700 15px/1.35 "Inter","Noto Sans KR",sans-serif;color:#f1e6d6;word-break:keep-all}.ph small{font-size:11.5px;color:#b9a58a}
+.ph-S{background:linear-gradient(160deg,#0f2a26,#0b1413)}.ph-T{background:linear-gradient(160deg,#2a1027,#140b13)}.ph-X{background:linear-gradient(160deg,#241634,#110c18)}
+.gb{position:absolute;top:6px;left:6px;background:var(--red);color:#fff;font-size:11.5px;padding:2px 7px;border-radius:2px}
+.gn{background:none;border:0;padding:0;margin:10px 0 4px;color:#fff;font:600 15px/1.35 "Noto Sans KR",sans-serif;text-align:left;cursor:pointer;word-break:keep-all}.gn:hover{color:var(--red2)}
+.gp .gpk{font-size:14px;color:var(--mute)}.gp .gpk b{font:700 17px "Inter","Noto Sans KR",sans-serif;color:#fff}.gp .gpo{font-size:13px;color:var(--mute);margin-top:2px}.gp .none{color:#6f6865;font-size:12.5px}
+.cg{font-size:12px;margin-left:4px;color:var(--mute)}.cg.up{color:#e0323d}.cg.dn{color:#4a9eff}
+.ga{display:flex;gap:6px;margin-top:8px}.ga button{background:none;border:1px solid var(--line2);color:var(--ink);font:inherit;font-size:12.5px;padding:6px 9px;cursor:pointer}.ga button:first-child{flex:1}.ga button:hover{border-color:var(--red2);color:var(--red2)}
+@media(max-width:560px){.rs.gg{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}}
+.mtop{display:grid;grid-template-columns:180px minmax(0,1fr);gap:26px;align-items:start}.mtop .mimg{aspect-ratio:421/614;height:auto}
+@media(max-width:600px){.mtop{grid-template-columns:110px minmax(0,1fr);gap:16px}}
+.colsum .cs{border:1px solid var(--red);background:radial-gradient(70% 140% at 0% 0%,rgba(193,18,31,.25),transparent 65%),var(--panel);padding:26px 28px;margin-bottom:18px}
+.cv{font:800 44px/1.1 "Inter","Noto Sans KR",sans-serif;color:#fff;margin:6px 0}.cv small{font-size:20px;margin-left:4px}.cd{font-size:15px;color:var(--mute)}.cd.up{color:#e0323d}.cd.dn{color:#4a9eff}
+.coladd{position:relative;margin:6px 0 18px}#cq{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line2);color:#fff;font:inherit;font-size:17px;padding:12px 2px}#cq:focus{outline:none;border-color:var(--red2)}
+.cqr button{display:grid;grid-template-columns:1fr auto auto;gap:12px;width:100%;text-align:left;background:var(--panel);border:0;border-bottom:1px solid var(--line);color:inherit;font:inherit;padding:11px 12px;cursor:pointer}.cqr button:hover{background:#1b1719}.cqr small{color:var(--mute)}.cqr em{font-style:normal;color:var(--red2)}
+.cr{display:grid;grid-template-columns:52px minmax(0,1fr) auto 100px;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.cr .cth{width:52px;height:76px}.cr .ph b{font-size:9px}.cr .ph small{display:none}
+.cn{background:none;border:0;padding:0;color:#fff;font:inherit;font-size:15.5px;cursor:pointer;text-align:left}.cn:hover{color:var(--red2)}
+.qty{display:flex;align-items:center;gap:8px}.qty button{width:30px;height:30px;background:none;border:1px solid var(--line2);color:#fff;cursor:pointer;font-size:16px}.qty b{min-width:20px;text-align:center}
+.cr .sub{text-align:right;font:600 15px "Inter","Noto Sans KR",sans-serif;color:#fff}
+@media(max-width:560px){.cr{grid-template-columns:44px minmax(0,1fr) auto}.cr .sub{grid-column:2/-1;text-align:left}.cr .cth{width:44px;height:64px}}
+.colcta{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-top:40px;padding:24px 28px;border:1px solid var(--line2);background:linear-gradient(90deg,rgba(193,18,31,.16),transparent 70%),var(--panel);color:inherit}.colcta:hover{border-color:var(--red2)}.colcta small{display:block;color:var(--red2);font-size:12.5px}.colcta b{display:block;font:700 24px "Inter","Noto Sans KR",sans-serif;color:#fff;margin:3px 0}.colcta em{font-style:normal;color:var(--mute);font-size:14.5px}.colcta .go{color:var(--red2);white-space:nowrap}
+
+.btop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.btop .vtog{margin:0;flex-wrap:wrap}
+.bmode{border:1px dashed var(--line2);padding:10px 14px;color:var(--mute);font-size:14px;margin:0 0 16px}
+.safe{border-left:3px solid #e0b25a;background:rgba(224,178,90,.07);padding:12px 16px;font-size:14px;color:#d9cfc4;margin:0 0 18px;line-height:1.7}.safe b{color:#e0b25a;margin-right:8px}.safe a{color:var(--red2)}
+.blist{border-top:1px solid var(--line2)}
+.bt{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);color:inherit}.bt:hover,.bq:hover{background:rgba(255,255,255,.03)}
+.bth{width:56px;height:82px;object-fit:cover;border-radius:3px;display:block}.bth.ph b{font-size:9px}.bth.ph small{display:none}
+.bm{display:flex;flex-direction:column;gap:3px;min-width:0}.bh{display:flex;gap:7px;align-items:center;min-width:0}.bh b{font-size:16px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bs{font-size:13px;color:var(--mute)}
+.cat{flex:none;font-size:12px;padding:2px 8px;border:1px solid var(--line2);color:var(--ink);white-space:nowrap}.cat.c-팝니다{border-color:var(--red);color:var(--red2)}.cat.c-삽니다{border-color:#4a9eff;color:#7ab8ff}.cat.c-교환{border-color:#e0b25a;color:#e0b25a}
+.st2{font-size:12px;padding:2px 8px;background:#2a2627;color:#cfc6c2}
+.bp{text-align:right;font:700 17px "Inter","Noto Sans KR",sans-serif;color:#fff;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.ft{font:500 11.5px "Noto Sans KR",sans-serif;padding:2px 7px;border-radius:2px}.ft.ok{background:rgba(74,158,255,.15);color:#7ab8ff}.ft.hi{background:rgba(224,50,61,.15);color:#ff8a92}.ft.low{background:rgba(224,178,90,.18);color:#e0b25a}
+.bq{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 4px;border-bottom:1px solid var(--line);color:inherit}.bq b{color:#fff;font-size:16px}.bq em{font-style:normal;color:var(--red2);font-size:14px}.bq .bs{margin-left:auto}
+.bt.hid,.bq.hid{opacity:.45}
+.bempty{padding:46px 0;text-align:center;color:var(--mute)}.bempty b{display:block;color:#fff;font-size:18px;margin-bottom:6px}
+.bwf{display:flex;flex-direction:column;gap:14px;max-width:760px}.bwf label{display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--mute);flex:1;position:relative}
+.bwf input:not([type=checkbox]),.bwf textarea,.bwf select{background:var(--panel);border:1px solid var(--line2);color:#fff;font:inherit;font-size:15px;padding:10px 12px}.bwf input:focus,.bwf textarea:focus{outline:none;border-color:var(--red2)}
+.bwf .fr{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}.bwf .how{align-items:center;color:var(--mute);font-size:13.5px}
+.bwf .ck{flex-direction:row;align-items:center;gap:7px;flex:none;color:var(--ink);font-size:14.5px}.bwf .agree{color:var(--mute)}
+.wcsel{display:flex;align-items:center;gap:12px}.wcsel:empty{display:none}.wcsel b{color:#fff;font-size:16px}
+#wcres button{display:block;width:100%;text-align:left;background:var(--panel);border:0;border-bottom:1px solid var(--line);color:#fff;font:inherit;padding:10px 12px;cursor:pointer}#wcres small{color:var(--mute)}
+.pref{display:inline-block;font-size:13px;color:#7ab8ff;margin-top:4px}
+.back{display:inline-block;margin-bottom:14px;color:var(--mute)}
+.bpost{border:1px solid var(--line2);background:var(--panel);padding:26px 28px}.bph h2{font:700 26px/1.35 "Inter","Noto Sans KR",sans-serif;color:#fff;margin:10px 0 6px}
+.btgrid{display:grid;grid-template-columns:160px minmax(0,1fr);gap:24px;margin:20px 0}.btgrid .gi{aspect-ratio:421/614}
+.tinfo{display:grid;grid-template-columns:90px 1fr;gap:9px 14px;margin:0}.tinfo dt{color:var(--mute);font-size:14px}.tinfo dd{margin:0;color:#fff}.bigp{font:800 24px "Inter","Noto Sans KR",sans-serif}
+.bbody{margin:18px 0;line-height:1.85;font-size:15.5px;white-space:normal;word-break:break-word}
+.bact{display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:16px}
+.bcm{margin-top:28px}.bcm h3{font-size:18px}.bc{padding:12px 0;border-bottom:1px solid var(--line)}.bc b{color:#fff;margin-right:8px}.bc p{margin:5px 0 0;line-height:1.7}.op{font-size:11px;color:var(--red2);border:1px solid var(--red);padding:0 5px;font-weight:400}
+.bcf{display:grid;grid-template-columns:140px 1fr auto;gap:10px;margin-top:14px}.bcf input,.bcf textarea{background:var(--panel);border:1px solid var(--line2);color:#fff;font:inherit;padding:10px}
+@media(max-width:640px){.bt{grid-template-columns:48px minmax(0,1fr)}.bt .bp{grid-column:2;align-items:flex-start;text-align:left}.bth{width:48px;height:70px}.btgrid{grid-template-columns:110px minmax(0,1fr);gap:14px}.tinfo{grid-template-columns:70px 1fr}.bcf{grid-template-columns:1fr}.bpost{padding:18px}}
+.ess{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line2);border:1px solid var(--line2)}
+.es{background:var(--bg);padding:24px}.es .k{font-size:12.5px;color:var(--red2)}.es h3{font:700 19px "Inter","Noto Sans KR",sans-serif;color:#fff;margin:6px 0 8px}.es p{color:var(--mute);font-size:14.5px;line-height:1.75;margin:0 0 10px}.es a{display:block;color:var(--red2);font-size:14px;margin-top:4px}.es.warn{background:linear-gradient(180deg,rgba(224,178,90,.07),transparent)}
+@media(max-width:900px){.ess{grid-template-columns:1fr 1fr}}@media(max-width:560px){.ess{grid-template-columns:1fr}}
+.cmcta{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}.cmcta a{padding:20px 22px;border:1px solid var(--line2);background:var(--panel);color:inherit}.cmcta a:hover{border-color:var(--red2)}.cmcta small{display:block;color:var(--red2);font-size:12px}.cmcta b{display:block;font:700 20px "Inter","Noto Sans KR",sans-serif;color:#fff;margin:3px 0}.cmcta em{font-style:normal;color:var(--mute);font-size:14px}
+@media(max-width:700px){.cmcta{grid-template-columns:1fr}}
+@media(max-width:760px){.mainnav a span{font-size:10.5px}}
+
+.dshare{border-color:var(--red)!important;background:radial-gradient(80% 140% at 0% 0%,rgba(193,18,31,.2),transparent 65%),var(--panel)}.dsp{color:var(--mute);font-size:14px;margin:0 0 12px;line-height:1.6}.dshare .btn{width:100%;text-align:center;margin-bottom:10px}
+.dprice{margin:0 0 12px}.dprice:empty{display:none}.dprice .lab{display:block;color:var(--mute);font-size:12.5px}.dprice b{font:800 26px "Inter","Noto Sans KR",sans-serif;color:#fff}.dprice small{display:block;color:var(--mute);font-size:12px}
+.dsort{display:flex;gap:0;align-items:center}.dsort button{background:none;border:1px solid var(--line2);color:var(--mute);font:inherit;font-size:13.5px;padding:8px 12px;cursor:pointer}.dsort button+button{border-left:0}.dsort button[aria-pressed=true]{color:#fff;border-color:var(--red)}
+#dthq{margin-left:8px;background:var(--panel);border:1px solid var(--line2);color:#fff;font:inherit;font-size:13.5px;padding:8px 10px;width:150px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:22px 16px}
+.dt{display:flex;flex-direction:column;gap:4px;color:inherit}.dtimg{position:relative;display:block;aspect-ratio:421/400;overflow:hidden;border-radius:4px;background:#141214}.dtimg .cimg{width:100%;height:auto;aspect-ratio:421/614;object-position:top}
+.dt:hover .dtimg{outline:2px solid var(--red2);outline-offset:2px}.dtc{position:absolute;left:8px;top:8px;background:rgba(10,10,11,.85);border:1px solid var(--red);color:#fff;font-size:12px;padding:2px 8px}
+.dtt{color:#fff;font-size:16px;margin-top:6px;line-height:1.35}.dtf{display:flex;justify-content:space-between;font-size:13.5px;color:#fff}.dtf span:first-child{font:700 15px "Inter","Noto Sans KR",sans-serif}
+.dt.hid{opacity:.45}
+.hdecks{margin-top:46px}.hdecks[hidden]{display:none}
+.dwprev{border:1px solid var(--line2);padding:14px;background:var(--panel)}.dwp{display:flex;gap:6px;flex-wrap:wrap}.dmi{position:relative;width:52px}.dmi .cimg{width:52px;height:76px}.dmi em{position:absolute;right:2px;bottom:2px;background:#c1121f;color:#fff;font-style:normal;font-size:11px;padding:0 4px}
+.dact{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:18px 0}
+.dstat{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line2);border:1px solid var(--line2);margin:6px 0 10px}.dstat>div{background:var(--bg);padding:14px 16px}.dstat .lab{display:block;color:var(--mute);font-size:12.5px}.dstat b{font:800 22px "Inter","Noto Sans KR",sans-serif;color:#fff}.dstat b.bad{color:var(--red2)}.dstat b.ok{color:#8fc59b}.dstat small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.dzh{margin:26px 0 10px;font-size:18px}.dzh small{color:var(--mute);font-weight:400}
+.dview{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.dvc{position:relative;display:flex;flex-direction:column;gap:4px;background:none;border:0;padding:0;cursor:pointer;color:var(--ink);text-align:left}.dvc .cimg{aspect-ratio:421/614;height:auto}.dvc:hover .cimg{outline:2px solid var(--red2)}
+.dvc em{position:absolute;right:4px;top:4px;background:#c1121f;color:#fff;font-style:normal;font-size:13px;font-weight:700;padding:1px 6px}.dvc span{font-size:11.5px;line-height:1.3;word-break:keep-all}
+.dvc .ph b{font-size:10px}.dvc .ph small{display:none}
+@media(max-width:640px){.dstat{grid-template-columns:1fr}.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.dview{grid-template-columns:repeat(4,minmax(0,1fr))}#dthq{width:120px}}
+
+/* ================= PRO THEME (전문가 톤) ================= */
+:root{--bg:#0b0c0f;--bg2:#101217;--panel:#14161b;--panel2:#1a1d24;--ink:#e6e8eb;--mute:#8d939d;--line:#22262e;--line2:#2c313b;--red:#d93a3f;--red2:#ef5357;--deep:#2a0c0e;--ok:#3fb37f;--blue:#4c8dff}
+body{font:400 15px/1.65 "Noto Sans KR",system-ui,-apple-system,sans-serif;font-feature-settings:"tnum"}
+.band{padding:clamp(36px,5vw,64px) max(4vw,20px)}
+.wrap{max-width:1240px}
+.head,.pv .head{text-align:left;margin-bottom:22px;border-bottom:1px solid var(--line);padding-bottom:16px}
+.head .orn{display:none}
+.head h2,.pv .head h2{font:700 24px/1.3 "Noto Sans KR",sans-serif;letter-spacing:-.01em;margin:0 0 6px;color:#fff}
+.head p,.pv .head p{margin:0;max-width:none;font-size:14px;color:var(--mute)}
+.kicker{font-size:12px;letter-spacing:.02em}.kicker::before,.kicker::after{display:none}
+/* hero */
+.hero{display:block;text-align:left;padding-top:44px!important;padding-bottom:34px!important;background:linear-gradient(180deg,#121419 0%,var(--bg) 100%);border-bottom:1px solid var(--line)}
+.hero::after{display:none}
+.hero .in{max-width:1240px;width:100%;margin:0 auto;text-align:left}.hero{place-items:initial}
+.hl1{display:flex;align-items:center;gap:16px}
+.emb svg{width:52px;height:52px;fill:none;stroke:var(--red2);stroke-width:2}.emb svg .i{stroke:rgba(239,83,87,.45);stroke-width:1.2}.emb svg .s{fill:var(--red2);stroke:none}
+.emb.sm svg{width:24px;height:24px;vertical-align:-6px;margin-right:6px;stroke-width:2.6}
+.eyebrow{margin:0;color:var(--mute);font-size:13px}
+.hero h1{font:800 clamp(30px,4vw,40px)/1.15 "Noto Sans KR",sans-serif;margin:2px 0 0;color:#fff;background:none;-webkit-background-clip:initial;background-clip:initial;letter-spacing:-.02em}
+.hero h2{display:none}
+.lead{margin:14px 0 20px;max-width:none;color:#b3b8c0;font-size:15.5px;text-wrap:pretty}
+.gsearch{max-width:760px;margin:0;border:1px solid var(--line2);border-radius:10px;background:var(--panel);align-items:center;padding-left:14px}
+.gsearch:focus-within{border-color:var(--red2);box-shadow:0 0 0 3px rgba(239,83,87,.15)}
+.gsearch svg{width:20px;height:20px;fill:none;stroke:var(--mute);stroke-width:1.8;flex:none}
+.gsearch input{height:52px;font:400 16px "Noto Sans KR",sans-serif;padding:0 12px}
+.gsearch button{background:var(--red);color:#fff;border-radius:8px;margin:6px;padding:0 20px;font-weight:500;min-height:40px}
+.qlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.qlinks a{font-size:13px;color:#c5cad1;border:1px solid var(--line2);border-radius:999px;padding:5px 12px;background:var(--panel)}.qlinks a:hover{border-color:var(--red2);color:#fff}
+/* nav */
+.topbar{background:rgba(11,12,15,.94)}
+.brand{font:700 17px "Noto Sans KR",sans-serif;align-items:center;letter-spacing:-.01em}.brand small{font-size:11px;border:1px solid var(--line2);border-radius:4px;padding:0 5px;margin-left:8px}
+.mainnav a{font-size:14px;font-weight:500}
+.subnav{background:rgba(16,18,23,.96)}.subnav a{font-size:14px;font-weight:500}
+/* components */
+.btn{min-height:42px;padding:0 18px;border-radius:8px;font-weight:500;font-size:14.5px}
+.mini{border-radius:6px;min-height:34px;color:#d5d9df}
+.box,.bpost,.cs,.es,.dstat>div,.dwprev,.colsum .cs{border-radius:10px}
+.box{background:var(--panel);border-color:var(--line2)}
+.bpost{border-radius:12px}
+.ess,.whyg,.dstat{border-radius:12px;overflow:hidden}
+.cmcta a,.colcta,.wy,.es{border-radius:10px}
+.cmcta a{background:var(--panel)}
+.colcta{background:linear-gradient(90deg,rgba(217,58,63,.12),transparent 60%),var(--panel);border-radius:12px}
+.whyg{gap:1px}
+.wy h3,.es h3{font-weight:700;font-size:17px}
+.vtog button{border-radius:0}.vtog button:first-child{border-radius:6px 0 0 6px}.vtog button:last-child{border-radius:0 6px 6px 0}
+.dsort button:first-child{border-radius:6px 0 0 6px}.dsort button:nth-child(2){border-radius:0 6px 6px 0}#dthq{border-radius:6px}
+.cimg,.mimg,.cth,.bth{border-radius:6px}
+.gc .gn{font-weight:500}
+.gp .gpk b,.cv,.bigp,.dprice b,.dstat b,.stats b,.ovp b,.yen,.dtf span:first-child{font-family:"Inter","Noto Sans KR",sans-serif;font-weight:700;letter-spacing:-.01em}
+.tags span{border-radius:4px}
+.cat,.st2,.ft,.dtc{border-radius:4px}
+.ra{border-radius:14px}.ra h2{font:800 clamp(30px,4vw,44px)/1.1 "Noto Sans KR",sans-serif}
+footer .brand{font:800 22px "Noto Sans KR",sans-serif}
+input,select,textarea{border-radius:6px}
+.bwf input:not([type=checkbox]),.bwf textarea,.bwf select{border-radius:8px}
+.safe{border-radius:0 8px 8px 0}
+.hgrid .hbox h2,.hh h2{font-size:17px;font-weight:700}
+@media(max-width:760px){.hero{padding-top:26px!important}.emb svg{width:40px;height:40px}.gsearch button{padding:0 14px}}
+
+.dsort button:nth-child(2){border-radius:0}.dsort button:nth-child(3){border-radius:0 6px 6px 0;border-left:0}
+.dlist{border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:var(--panel)}
+.drhead,.dr{display:grid;grid-template-columns:34px minmax(0,1fr) 110px 64px 74px 110px;gap:14px;align-items:center;padding:12px 16px}
+.drhead{font-size:12px;color:var(--mute);border-bottom:1px solid var(--line2);background:var(--panel2);padding-top:9px;padding-bottom:9px}
+.dr{border-bottom:1px solid var(--line)}.dr:last-child{border-bottom:0}.dr:hover{background:#181b21}.dr.hid{opacity:.45}
+.drk{font:700 15px "Inter",sans-serif;color:var(--mute);text-align:center}
+#h-decks .dr,.dlist .dr{grid-template-columns:34px minmax(0,1fr) 110px 64px 74px 110px}
+.drm{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:center;color:inherit}
+.drimg{width:48px;height:70px;object-fit:cover;border-radius:5px;display:block}.drimg.ph b{font-size:9px}
+.drt{display:flex;flex-direction:column;gap:4px;min-width:0}.drh{display:flex;gap:6px;align-items:center;min-width:0}.drh b{font-size:15.5px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tg{font-size:12px;padding:1px 7px;border-radius:4px;background:#22262e;color:#c5cad1;white-space:nowrap}
+.drs{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drc{display:flex;gap:4px}.drmini{width:22px;height:32px;object-fit:cover;border-radius:2px;display:block}.drc .ph{width:22px;height:32px}.drc .ph b,.drc .ph small{display:none}
+.drp,.drv,.dra{display:flex;flex-direction:column;font-size:14px;color:#fff}.drp b,.drv b{font:600 14.5px "Inter","Noto Sans KR",sans-serif}.drp small,.drv small,.dra small{font-size:11.5px;color:var(--mute)}
+.dlk{display:inline-flex;align-items:center;gap:6px;justify-content:center;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;color:#d5d9df;padding:7px 10px;cursor:pointer;font:inherit}
+.dlk svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8}.dlk b{font:700 14px "Inter",sans-serif}
+.dlk:hover{border-color:var(--red2);color:#fff}.dlk.on{color:var(--red2);border-color:var(--red)}.dlk.on svg{fill:var(--red2)}
+.dlk.big{width:100%;padding:14px;font-size:16px;gap:10px}.dlk.big svg{width:22px;height:22px}.dlk.big b{font-size:20px}
+@media(max-width:760px){.drhead{display:none}.dr,#h-decks .dr,.dlist .dr{grid-template-columns:minmax(0,1fr) auto;gap:10px}.drk{display:none}.drm{grid-column:1/-1}.drp,.drv{display:none}.dra{flex-direction:row;gap:8px;align-items:center}}
+.ddet{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
+.dside{position:sticky;top:130px;display:flex;flex-direction:column;gap:12px}
+.dvote{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line2);border-radius:12px;padding:16px;background:var(--panel)}.dvote .btn{width:100%}.dvote .row2{display:flex;gap:6px}.dvote .row2 .mini{flex:1;justify-content:center}
+.dpan{border:1px solid var(--line2);border-radius:12px;padding:16px;background:var(--panel)}.dpan .lab{display:block;color:var(--mute);font-size:12.5px;margin-bottom:4px}.dpan b{font:700 20px "Inter","Noto Sans KR",sans-serif;color:#fff}.dpan b.ok{color:var(--ok)}.dpan b.bad{color:var(--red2)}.dpan small{display:block;color:var(--mute);font-size:12.5px;margin-top:3px;line-height:1.5}
+.dbig{font-size:26px!important}
+.dexp{margin:10px 0 0;padding:0;list-style:none;counter-reset:x}.dexp li{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;padding:5px 0;border-top:1px solid var(--line)}.dexp li span{color:#fff;font-family:"Inter",sans-serif}
+.sb{display:grid;grid-template-columns:64px 1fr 28px;gap:8px;align-items:center;font-size:12.5px;color:#c5cad1;margin-top:5px}.sb i{height:6px;background:#22262e;border-radius:3px;overflow:hidden}.sb em{display:block;height:100%;background:#8d939d;border-radius:3px}.sb em.m{background:#c98a3d}.sb em.s{background:#2fa37e}.sb em.t{background:#b3478f}.sb b{font:600 12.5px "Inter",sans-serif;text-align:right;color:#fff}
+.dhd{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:6px}.dhd h2{font:800 28px/1.3 "Noto Sans KR",sans-serif;color:#fff;margin:10px 0 6px;letter-spacing:-.01em}.dsum{color:#c5cad1;margin:0 0 6px;font-size:15.5px}
+.dtabs{display:flex;gap:4px;border-bottom:1px solid var(--line2);margin:18px 0 6px}.dtabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);font:500 14.5px "Noto Sans KR",sans-serif;padding:10px 14px;cursor:pointer}.dtabs button[aria-selected=true]{color:#fff;border-color:var(--red2)}
+.dsec{border:1px solid var(--line2);border-radius:10px;padding:16px 18px;margin-top:12px;background:var(--panel)}.dsec h3{margin:0 0 8px;font-size:15px;color:var(--red2)}.dsec p{margin:0;line-height:1.8;color:#d5d9df}
+.dvc .lim{position:absolute;left:4px;top:4px;background:rgba(11,12,15,.85);color:#ffb4b6;font-style:normal;font-size:10.5px;padding:0 5px;border-radius:3px;border:1px solid var(--red)}
+.bwf.wide{max-width:980px}.fh{margin:0;font-size:20px;color:#fff}.bwf em{color:var(--red2);font-style:normal}
+@media(max-width:980px){.ddet{grid-template-columns:1fr}.dside{position:static;order:-1}}
+
+.hhot{margin-top:40px}.hsub{margin:-4px 0 14px;color:var(--mute);font-size:13.5px}
+.hrk{position:absolute;z-index:2;margin:6px 0 0 6px;min-width:26px;height:26px;padding:0 6px;border-radius:6px;background:rgba(11,12,15,.88);border:1px solid var(--line2);color:#fff;font:700 13px "Inter",sans-serif;display:grid;place-items:center}
+.hrk.top{background:var(--red);border-color:var(--red)}
+.gc{position:relative}
+.pimg{display:block;width:84px;flex:none;padding:0;border:0;background:none;cursor:pointer}.pimg .cimg{width:84px;height:auto;aspect-ratio:421/614}
+.it .t{display:flex;gap:16px;align-items:flex-start}
+.rkimg{display:block;width:100%;max-width:140px;margin:8px 0 10px;padding:0;border:0;background:none;cursor:pointer}.rkimg .cimg{aspect-ratio:421/614;height:auto}
+.hli{grid-template-columns:44px 40px minmax(0,1fr) auto!important;align-items:center}
+.hlimg{width:36px;padding:0;border:0;background:none;cursor:pointer}.hlimg .cimg{width:36px;height:52px;border-radius:3px}.hlimg .ph b{font-size:7px}.hlimg .ph small{display:none}
+@media(max-width:560px){.pimg,.pimg .cimg{width:64px}}
+.cat.trophy{border-color:#e0b25a;color:#e0b25a}.drres{color:#e0b25a!important}.dres{color:#e0b25a;font-weight:600;margin:4px 0}
+.meta{border:1px solid var(--line);background:var(--bg2,rgba(255,255,255,.02));padding:18px 20px;margin:0 0 18px;display:grid;grid-template-columns:1fr 1fr;gap:18px 28px}
+.metah{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}.metah h3{margin:0;font-size:17px}.metah small,.metaw small{color:var(--mute,#999);font-size:12px}
+.metal{list-style:none;margin:0;padding:0;counter-reset:m}.metal li{display:grid;grid-template-columns:22px 130px 1fr 52px;align-items:center;gap:8px;padding:5px 0;counter-increment:m;font-size:14px}
+.metal li:before{content:counter(m);color:var(--mute,#999);font-size:12px}.metal i{height:8px;background:var(--red,#e5484d);border-radius:4px;opacity:.85}.metal b{text-align:right;font-variant-numeric:tabular-nums}
+.metaw h4{margin:0 0 8px;font-size:14px}.metaw ul{margin:0 0 8px;padding-left:18px;font-size:14px;line-height:1.7}.metaw em{font-style:normal;color:#e0b25a}
+@media(max-width:760px){.meta{grid-template-columns:1fr}.metal li{grid-template-columns:20px 110px 1fr 48px}}
+.mynew{position:fixed;left:14px;bottom:14px;z-index:9998;max-width:340px;background:#14161c;border:1px solid #e0b25a;border-radius:10px;padding:12px 34px 12px 14px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.5)}.mynew b{display:block;color:#e0b25a;margin-bottom:6px}.mynew a{display:block;padding:3px 0;color:inherit}.mynew em{color:#e5484d;font-style:normal}.mynew button{position:absolute;right:8px;top:6px;background:none;border:0;color:#999;font-size:18px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="tin"><a class="brand" href="#home"><span class="emb sm" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="12" y="5" width="24" height="38" rx="3"/><rect x="16" y="9" width="16" height="30" rx="1.5" class="i"/><path d="M24 15 26.6 21.4 33 24 26.6 26.6 24 33 21.4 26.6 15 24 21.4 21.4Z" class="s"/></svg></span>유희왕 <b>정보포털</b><small>비공식</small></a><nav class="mainnav" id="nav" aria-label="메뉴"><a href="#home" data-v="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>홈</span></a><a href="#cards" data-v="cards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="1.5"/><circle cx="12" cy="12" r="3"/></svg><span>카드</span></a><a href="#prices" data-v="prices"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M6 15l4-4 3 3 5-6"/></svg><span>시세</span></a><a href="#deck" data-v="deck"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="11" height="14" rx="1.5"/><path d="M9 3h9a1.5 1.5 0 0 1 1.5 1.5V17"/></svg><span>덱</span></a><a href="#news" data-v="news"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>소식</span></a><a href="#decks" data-v="board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z"/></svg><span>커뮤니티</span></a><a href="#guide" data-v="guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H5zM19 4h-4a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h4z"/></svg><span>가이드</span></a></nav></div></div>
+
+
+
+
+
+<main>
+<div class="pv" id="v-home"><header class="hero band">
+  <div class="in">
+    <div class="hl1"><span class="emb" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="12" y="5" width="24" height="38" rx="3"/><rect x="16" y="9" width="16" height="30" rx="1.5" class="i"/><path d="M24 15 26.6 21.4 33 24 26.6 26.6 24 33 21.4 26.6 15 24 21.4 21.4Z" class="s"/></svg></span>
+      <div><p class="eyebrow">한국 듀얼리스트를 위한 데이터 포털</p><h1>유희왕 정보포털</h1></div></div>
+    <p class="lead">카드 14,000여 장의 그림·시세·금제, 덱 빌더와 덱 공유, 카드 거래까지 한곳에서.</p>
+    <form class="gsearch" id="gform" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input id="gq" type="search" placeholder="카드 이름, 초성, 카드 번호, 팩 이름으로 검색" aria-label="통합 검색" autocomplete="off">
+      <button type="submit">검색</button>
+    </form>
+    <div class="qlinks"><a href="#decks">덱 공유</a><a href="#ban">금제 리스트</a><a href="#price">카드 시세</a><a href="#deck">덱 빌더</a><a href="#trade">카드 거래</a><a href="#essentials">대회·공인점</a></div>
+  </div>
+</header>
+<section class="band home"><div class="wrap">
+  <div class="tiles">
+    <a class="tile" href="#cards"><span class="tk">카드 검색</span><b id="t-cards">14,172장</b><span class="td">이름·카드 번호·팩 코드로 모든 카드 찾기</span></a>
+    <a class="tile" href="#ban"><span class="tk">금제 리스트</span><b id="t-ban">최신 OCG</b><span class="td">금지·제한·준제한 한눈에</span></a>
+    <a class="tile" href="#deck"><span class="tk">덱 빌더</span><b id="t-deck">첫 패 확률</b><span class="td">금제 자동 확인, 덱 리스트 복사</span></a>
+    <a class="tile" href="#price"><span class="tk">카드 시세</span><b>한판·일판</b><span class="td">번개장터·유유테이 가격 비교</span></a>
+    <a class="tile" href="#packs"><span class="tk">팩 발매</span><b id="t-pack">최근 발매</b><span class="td" id="t-packd">한글판 발매 연대표</span></a>
+    <a class="tile" href="/guide/"><span class="tk">가이드</span><b>입문·시세·금제</b><span class="td">처음 시작부터 시세 보는 법까지 8편</span></a>
+  </div>
+  <div class="hbox hrecent" id="h-recent-box" hidden><div class="hh"><h2>최근 본 카드</h2><button type="button" class="lnk" id="h-recent-clr">기록 지우기</button></div><div class="chips" id="h-recent"></div></div>
+  <div class="hgrid">
+    <div class="hbox"><div class="hh"><h2>최근 한글판 발매</h2><a href="#packs">전체 보기 →</a></div><div id="h-packs"></div></div>
+    <div class="hbox"><div class="hh"><h2>가장 비싼 일판 버전</h2><a href="#price">시세 보기 →</a></div><div id="h-rank"></div></div>
+  </div>
+  <section class="hhot"><div class="hh"><h2>인기 카드 시세</h2><a href="#price">시세 전체 보기 →</a></div><p class="hsub">대회 필수 카드와 레전드 카드의 한글판 시세(번개장터 매물 중간값) 순서예요. 카드를 누르면 버전별 가격과 구매처가 나와요.</p><div class="rs gg" id="h-hot"><p class="note">시세를 불러오는 중…</p></div></section>
+  <a class="colcta" href="#mycol"><span><small>매일 확인하는 내 카드 가치</small><b>내 카드, 지금 얼마일까?</b><em>가진 카드를 담아두면 총 가치와 어제 대비 변동을 매일 보여드려요</em></span><span class="go">내 컬렉션 →</span></a>
+  <section class="hdecks"><div class="hh"><h2>인기 덱</h2><a href="#decks">덱 공유 전체 보기 →</a></div><div class="dlist" id="h-decks"></div></section>
+  <div class="cmcta"><a href="#decks"><small>커뮤니티</small><b>덱 공유</b><em>남의 덱 보고, 내 덱 올리고, 그대로 가져가기</em></a><a href="#trade"><small>커뮤니티</small><b>카드 거래</b><em>팝니다·삽니다·교환, 시세와 바로 비교</em></a><a href="#talk"><small>커뮤니티</small><b>토론·질문</b><em>환경 토론, 덱·룰 질문</em></a></div>
+  <section class="why" aria-labelledby="why-h">
+    <div class="hh"><h2 id="why-h">왜 유희왕 정보포털인가요</h2></div>
+    <div class="whyg">
+      <div class="wy"><span class="wn">01</span><h3>탭 다섯 개를 하나로</h3><p>공식 DB, 위키, 번개장터, 유유테이, 카페를 오가던 일을 카드 한 장 페이지에서 끝내요. 수록 버전, 금제, 한판·일판 시세 링크가 같이 붙어 있어요.</p></div>
+      <div class="wy"><span class="wn">02</span><h3>한글판 기준</h3><p>카드 번호(예: QCAC-KR018)와 한글판 레어도까지 정리했어요. 한판을 살 때 어떤 버전이 있는지 바로 보여요.</p></div>
+      <div class="wy"><span class="wn">03</span><h3>한판에 아직 없는 카드</h3><p>일본에서만 나온 카드 <b id="w-u">285</b>장을 따로 모았어요. 일판을 먼저 살지, 한판을 기다릴지 고를 때 써보세요.</p><a href="#cards" data-ft="U">미발매 카드 보기 →</a></div>
+      <div class="wy"><span class="wn">04</span><h3>덱 짜고 바로 공유</h3><p>금제 위반과 첫 패 확률을 자동 계산하고, 덱 게시판에 올리면 다른 듀얼리스트가 추천하고 그대로 가져가요. 덱 가격과 카드 그림 이미지도 자동이에요.</p></div>
+      <div class="wy"><span class="wn">05</span><h3>초성·카드군·능력치로 찾기</h3><p>「ㅎㄹㅇㄹㄹ」만 쳐도 하루 우라라가 나와요. 카드군 539개, 종족·레벨·공격력 조건으로도 찾을 수 있어요.</p></div>
+      <div class="wy"><span class="wn">06</span><h3>판정·구매처까지 한 번에</h3><p>카드마다 공식 판정 Q&amp;A, 번개장터·중고나라·네이버쇼핑·유유테이 바로가기가 붙어 있어요. 금제와 덱은 이미지 한 장으로 저장돼요. 가입 없이 무료예요.</p></div>
+    </div>
+  </section>
+  
+
+</div></section></div>
+<div class="pv" id="v-cards" hidden><section id="search" class="band"><div class="wrap">
+  <div class="head"><span class="orn"></span><h2>전체 카드 검색</h2><p>한국어·일본어·영어 이름, 카드 번호, 팩 코드로 찾아보세요. 카드 이름을 누르면 상세 정보와 시세, 공유 링크가 열려요.</p></div>
+  <div class="big"><input id="fq" type="search" placeholder="예: 하루 우라라, ㅎㄹㅇㄹㄹ, 青眼の白龍, BETB-KR" autocomplete="off" aria-label="전체 카드 검색"></div>
+  <div class="tabs" id="ftabs"><button type="button" data-t="" aria-pressed="true">전체</button><button type="button" data-t="M" aria-pressed="false">몬스터</button><button type="button" data-t="S" aria-pressed="false">마법</button><button type="button" data-t="T" aria-pressed="false">함정</button><button type="button" data-t="U" aria-pressed="false">한판 미발매</button><button type="button" data-t="FAV" aria-pressed="false">★ 관심 카드</button></div>
+  <div class="flt">
+    <select class="sel" id="fkind" aria-label="몬스터 종류"><option value="">모든 종류</option><option>일반</option><option>효과</option><option>의식</option><option>융합</option><option>싱크로</option><option>엑시즈</option><option>링크</option><option>펜듈럼</option><option>튜너</option></select>
+    <select class="sel" id="fattr" aria-label="속성"><option value="">모든 속성</option><option>빛</option><option>어둠</option><option>땅</option><option>물</option><option>화염</option><option>바람</option><option>신</option></select>
+    <select class="sel" id="fban" aria-label="금제"><option value="">금제 전체</option><option>금지</option><option>제한</option><option>준제한</option></select>
+    <select class="sel" id="frace" aria-label="종족"><option value="">모든 종족</option></select>
+    <select class="sel" id="flv" aria-label="레벨·랭크·링크"><option value="">레벨·랭크·링크</option></select>
+    <input class="sel num" id="fatk" type="number" min="0" step="100" placeholder="공격력 이상" aria-label="공격력 이상">
+    <input class="sel num" id="fdef" type="number" min="0" step="100" placeholder="수비력 이상" aria-label="수비력 이상">
+    <input class="sel" id="fth" list="thlist" placeholder="카드군(테마) 예: 섬도희" aria-label="카드군" autocomplete="off"><datalist id="thlist"></datalist>
+    <button type="button" class="mini" id="freset">조건 초기화</button>
+  </div>
+  <p class="meta2" id="fmeta">카드 데이터를 불러오는 중이에요…</p>
+  <div class="vtog" id="fview" role="group" aria-label="보기 방식"><button type="button" data-v="grid">그림으로 보기</button><button type="button" data-v="list">자세히 보기</button></div>
+  <div class="rs" id="fres"></div>
+  <button type="button" class="more" id="fmore" style="display:none">결과 더 보기</button>
+  <p class="credit">카드 데이터 2026.11.25 기준 · <a href="https://github.com/DawnbrandBots/yaml-yugi" target="_blank" rel="noopener">YAML Yugi</a> (AGPL-3.0) · 이 사이트가 가공한 데이터 파일은 <a href="cards.json" target="_blank" rel="noopener">여기</a>에서 그대로 받을 수 있어요.</p>
+</div></section></div>
+<div class="pv" id="v-prices" hidden><div class="subnav" role="tablist"><a href="#price" data-sub="price" role="tab">카드 시세</a><a href="#mycol" data-sub="mycol" role="tab">내 컬렉션</a><a href="#shops" data-sub="shops" role="tab">구매처·중고거래</a></div><section id="price" class="band"><div class="wrap">
+  <div class="head"><span class="orn"></span><h2>인기 카드 시세</h2><p>한판은 번개장터에 올라온 판매 매물의 중간값, 일판은 일본 카드샵 유유테이 판매가예요. 같은 카드도 레어도와 수록 팩에 따라 가격이 크게 달라서, 카드 번호를 함께 적어뒀어요.</p></div>
+  <div class="pctl">
+    <div class="q"><label for="q">카드 이름</label><input class="line" id="q" type="search" placeholder="예: 푸른 눈의 백룡" autocomplete="off"></div>
+    <div class="r"><label for="rate">환율 · 100엔당 원</label><input class="line" id="rate" type="number" min="100" max="2000" step="1" inputmode="decimal"></div>
+  </div>
+  <div class="tabs" id="tabs" style="justify-content:flex-start">
+    <button type="button" data-f="all" aria-pressed="true">전체</button><button type="button" data-f="신·레전드" aria-pressed="false">신·레전드</button><button type="button" data-f="대회 필수" aria-pressed="false">대회 필수</button>
+  </div>
+  <div class="cat" id="rows"></div>
+  <p class="note" id="count"></p>
+  <h3 class="rtitle">가장 비싼 버전</h3>
+  <p class="rsub">조사한 카드 중 최고가 버전 순위</p>
+  <div class="rank" id="rank"></div>
+  <h3 class="rtitle" style="margin-top:48px">시세 랭킹 · 전체 카드</h3>
+  <p class="rsub">한글판이 나온 카드를 해외 판매 최저가(원화 환산) 순으로 줄 세웠어요. 매일 새벽 자동 갱신돼요.</p>
+  <div class="vtog" id="hotf" role="group" aria-label="카드 종류" style="justify-content:flex-start"><button type="button" data-ht="" aria-pressed="true">전체</button><button type="button" data-ht="M" aria-pressed="false">몬스터</button><button type="button" data-ht="S" aria-pressed="false">마법</button><button type="button" data-ht="T" aria-pressed="false">함정</button><button type="button" data-ht="L" aria-pressed="false">금제 카드</button></div>
+  <div class="rs gg" id="hotall"></div>
+  <div style="text-align:center;margin-top:18px"><button type="button" class="mini" id="hotmore">더 보기</button></div>
+</div></section><section id="mycol" class="band"><div class="wrap">
+  <div class="head"><span class="orn"></span><h2>내 컬렉션</h2><p>가진 카드를 담으면 지금 총 가치와 어제 대비 변동을 보여줘요. 가입 없이 내 브라우저에만 저장돼요.</p></div>
+  <div class="colsum" id="colsum"></div>
+  <div class="coladd"><input id="cq" type="search" placeholder="가진 카드 이름·초성·카드 번호로 찾아서 담기" autocomplete="off" aria-label="컬렉션에 담을 카드 찾기"><div class="cqr" id="cqr"></div></div>
+  <div id="coll"></div>
+  <p class="note" style="text-align:left;margin-top:18px">가치 계산: 국내 시세가 있는 카드는 국내 시세로, 없는 카드는 해외 시세(원화 환산)로 계산해요. 실제로 팔 수 있는 가격과 다를 수 있어요.</p>
+</div></section><section id="shops" class="band"><div class="wrap">
+  <div class="head"><span class="orn"></span><h2>구매처·중고거래</h2><p>새 상품, 싱글 카드, 고가 카드, 직거래. 목적에 맞는 곳을 골라 쓰세요.</p></div>
+  <div class="cards" id="shopgrid"></div>
+  <div class="warn"><b>중고 거래 전 확인할 것</b>
+    <ul><li>고가 카드는 정품 검수가 되는 곳이나 직접 보고 사는 직거래를 이용하세요.</li><li>시세보다 지나치게 싼 매물, 선입금 요구는 의심부터 하세요.</li><li>휨, 스크래치, 모서리 상태는 사진을 여러 장 받아 확인하세요.</li></ul>
+  </div>
+</div></section></div>
+<div class="pv" id="v-deck" hidden><div class="subnav" role="tablist"><a href="#deck" data-sub="deck" role="tab">덱 빌더</a><a href="#ban" data-sub="ban" role="tab">금제 리스트</a></div><section id="deck" class="band"><div class="wrap">
+  <div class="head"><span class="orn"></span><h2>덱 빌더</h2><p>카드를 담으면 금제와 장수 규칙을 자동으로 확인하고, 카드마다 첫 패에 들어올 확률을 계산해 드려요. 이 기기에 자동 저장돼요.</p></div>
+  <div class="deck">
+    <div>
+      <div class="dsearch"><input class="line" id="dq" type="search" placeholder="덱에 넣을 카드 이름" autocomplete="off" aria-label="덱에 넣을 카드 검색"><div class="sug" id="dsug" hidden></div></div>
+      <div class="row2"><label class="mini"><input type="checkbox" id="dside"> 사이드 덱에 넣기</label></div>
+      <div style="margin-top:20px">
+        <div class="dz"><h3>메인 덱 <small id="cm"></small></h3><ul class="dl" id="lm"></ul></div>
+        <div class="dz"><h3>엑스트라 덱 <small id="ce"></small></h3><ul class="dl" id="le"></ul></div>
+        <div class="dz"><h3>사이드 덱 <small id="cs"></small></h3><ul class="dl" id="ls"></ul></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="box dshare"><h3>덱 공유</h3><p class="dsp">완성한 덱을 게시판에 올리면 다른 듀얼리스트가 보고, 추천하고, 그대로 가져가 쓸 수 있어요.</p>
+        <div class="dprice" id="dprice"></div>
+        <button type="button" class="btn" id="dpost">덱 게시판에 올리기</button>
+        <div class="row2"><button type="button" class="mini" id="dshare">링크 복사</button><button type="button" class="mini" id="dsns">카톡·SNS 공유</button><button type="button" class="mini" id="dimg">이미지 저장</button></div></div>
+      <div class="box"><h3>덱 점검</h3><div id="dchk" style="font-size:14.5px;color:#cfc7c3"></div>
+        <div class="dimp" id="dimp" hidden>공유받은 덱을 불러왔어요. <button type="button" class="mini" id="dkeep">이 덱 쓰기</button><button type="button" class="mini" id="dundo">원래 덱으로</button></div>
+        <div class="row2"><button type="button" class="mini" id="dcopy">덱 리스트 복사</button><button type="button" class="mini" id="dfirst">선공 5장 기준</button><button type="button" class="mini" id="dclear">덱 비우기</button></div>
+        <div id="dclr" hidden style="margin-top:10px;font-size:14px">정말 비울까요? <button type="button" class="mini" id="dclrY">비우기</button> <button type="button" class="mini" id="dclrN">취소</button></div>
+      </div>
+      <div class="box"><h3>초동 확률 계산기</h3>
+        <div class="calc"><div><label for="pN">덱 장수</label><input class="line" id="pN" type="number" min="1" max="60" value="40"></div><div><label for="pK">넣은 장수</label><input class="line" id="pK" type="number" min="0" max="60" value="3"></div><div><label for="pn">뽑는 장수</label><input class="line" id="pn" type="number" min="1" max="60" value="5"></div></div>
+        <div class="res" id="pres"></div>
+      </div>
+    </div>
+  </div>
+</div></section><section id="ban" class="band"><div class="wrap">
+  <div class="head"><span class="orn"></span><h2>최신 금제 리스트</h2><p>한국·일본에서 쓰는 OCG 기준이에요. 카드를 누르면 상세 정보가 열려요.</p></div>
+  <p style="text-align:center;margin:-12px 0 22px"><a href="/ban/" style="color:var(--red2)">금제 리스트 단독 페이지 →</a> · <a href="/guide/banlist/" style="color:var(--red2)">금제 읽는 법 →</a> · <button type="button" class="lnk" id="banimg" style="color:var(--red2);text-decoration:none;font-size:inherit">금제 1장 이미지로 저장 ↓</button></p>
+  <div class="ban" id="banl"><p class="note" style="padding:20px">불러오는 중…</p></div>
+  <p class="note" style="text-align:center">데이터 기준 2026.11.25 · 대회 전에는 공식 홈페이지의 리미트 레귤레이션을 꼭 확인하세요.</p>
+</div></section></div>
+<div class="pv" id="v-news" hidden><div class="subnav" role="tablist"><a href="#packs" data-sub="packs" role="tab">팩 발매 연대표</a><a href="#events" data-sub="events" role="tab">대회·일정</a></div><section id="packs" class="band"><div class="wrap">
+  <div class="head"><span class="orn"></span><h2>한글판 발매 연대표</h2><p>공식 카드 데이터베이스에 등록된 한글판 상품을 최신순으로 정리했어요.</p></div>
+  <div class="tabs" id="pchips"></div>
+  <div id="tl"></div>
+  <button type="button" class="more" id="pmore">이전 기록 더 보기</button>
+  <p style="text-align:center;margin-top:18px"><a class="btn ghost" href="/packs/">한글판 전체 상품 수록 카드 보기 →</a></p>
+  <p class="note" style="text-align:center">출처 · 유희왕 공식 카드 데이터베이스(한국어). 2025년 6월 이후 상품부터 수록했고, 이전 상품은 차례로 추가할게요.</p>
+</div></section><section id="events" class="band"><div class="wrap">
+  <div class="head"><span class="orn"></span><h2>대회·일정</h2><p>날짜는 공식 카드 데이터베이스의 대회 상품 기준이에요. 참가 신청은 꼭 공식 공지를 확인하세요.</p></div>
+  <div class="evl" id="ev"></div>
+  <h3 class="subh" style="margin-top:56px">일본 선발매 · 한글판 대기</h3>
+  <div class="evl" id="ev2"></div>
+  <p class="note">2027년 한국 대회 일정이 발표되면 바로 올릴게요.</p>
+  <div class="cta">
+    <a class="btn" href="https://x.com/Yugioh_Korea" target="_blank" rel="noopener">공식 X에서 소식 받기</a>
+    <a class="btn ghost" href="https://www.youtube.com/@%EB%9D%BC%EC%9D%98%EC%9D%B5%EC%8B%A0%EB%A3%A1" target="_blank" rel="noopener">유튜브에서 새 소식 받기</a>
+  </div>
+</div></section></div>
+<div class="pv" id="v-guide" hidden><div class="subnav" role="tablist"><a href="#basics" data-sub="basics" role="tab">입문 가이드</a><a href="#anime" data-sub="anime" role="tab">애니·극장판</a><a href="#essentials" data-sub="essentials" role="tab">필수 정보</a><a href="#community" data-sub="community" role="tab">공식·링크</a></div><section id="basics" class="band"><div class="wrap">
+  <div class="hbox" style="border:1px solid var(--line2);padding:18px 22px;margin-bottom:34px;background:var(--panel)"><div class="hh" style="padding-top:0"><h2>읽을거리</h2><a href="/guide/">가이드 전체 →</a></div><div style="display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14.5px"><a href="/guide/beginner/">입문 규칙</a><a href="/guide/card-number/">카드 번호 읽는 법</a><a href="/guide/rarity/">레어도 총정리</a><a href="/guide/price/">시세 보는 법</a><a href="/guide/banlist/">금제 읽는 법</a><a href="/guide/probability/">첫 패 확률</a><a href="/guide/safe-trade/">중고 거래 안전 수칙</a><a href="/guide/condition/">카드 상태·감정</a></div></div>
+  <div class="head"><span class="orn"></span><h2>입문 가이드</h2><p>처음 시작하는 분을 위한 기본만 모았어요. 덱은 메인 40~60장, 엑스트라 최대 15장, 사이드 최대 15장이고, 같은 카드는 3장까지 넣을 수 있어요.</p></div>
+  <div class="guide">
+    <div class="gb"><h3>한 턴의 흐름</h3><ol>
+      <li><b>드로우 페이즈</b> 덱에서 1장 뽑아요. 선공의 첫 턴은 뽑지 않아요.</li>
+      <li><b>스탠바이 페이즈</b> 이때 발동하는 효과를 처리해요.</li>
+      <li><b>메인 페이즈 1</b> 소환, 마법·함정 세트와 발동을 해요.</li>
+      <li><b>배틀 페이즈</b> 몬스터로 공격해요. 선공의 첫 턴은 공격할 수 없어요.</li>
+      <li><b>메인 페이즈 2</b> 배틀 후 한 번 더 소환과 세트를 할 수 있어요.</li>
+      <li><b>엔드 페이즈</b> 턴을 마쳐요.</li></ol>
+      <p class="note">시작할 때 라이프 포인트는 8000, 패는 5장이에요.</p></div>
+    <div class="gb"><h3>소환 방법</h3><ul>
+      <li><b>일반 소환</b> 한 턴에 한 번. 레벨 4 이하는 그냥, 5·6은 1장, 7 이상은 2장을 릴리스해요.</li>
+      <li><b>융합</b> 융합 마법 등으로 소재를 묶어 엑스트라 덱에서 꺼내요.</li>
+      <li><b>싱크로</b> 튜너와 다른 몬스터의 레벨 합이 맞으면 소환해요.</li>
+      <li><b>엑시즈</b> 같은 레벨 몬스터를 겹쳐 소환해요. 겹친 카드는 소재로 써요.</li>
+      <li><b>링크</b> 몬스터를 링크 수만큼 묘지로 보내 소환해요.</li>
+      <li><b>펜듈럼</b> 양쪽 펜듈럼 존의 스케일 사이 레벨 몬스터를 한꺼번에 소환해요.</li>
+      <li><b>의식</b> 의식 마법과 레벨 합이 맞는 릴리스로 소환해요.</li></ul></div>
+  </div>
+  <h3 class="subh" style="text-align:center;margin-bottom:22px">카드 종류</h3>
+  <div class="types" id="types"></div>
+</div></section><section id="anime" class="band"><div class="wrap">
+  <div class="head"><span class="orn"></span><h2>애니 시리즈 순서</h2><p>시리즈마다 주인공과 이야기가 새로 시작해요. 방영 순서대로 봐도, 마음에 드는 작품부터 봐도 좋아요.</p></div>
+  <div class="series" id="series"></div>
+  <div class="two">
+    <div><h3 class="subh">극장판</h3><div id="movies"></div></div>
+    <div class="tip">
+      <h3 class="subh">처음이라면 이렇게</h3>
+      <p><b>원작의 감성 그대로</b>듀얼몬스터즈, 이어서 더 다크 사이드 오브 디멘션즈</p>
+      <p><b>학원물을 좋아한다면</b>GX부터</p>
+      <p><b>세대별 주인공을 한 번에</b>극장판 시공을 초월한 우정</p>
+      <p style="font-size:13px;color:var(--mute);margin:0">일본에서는 2026년 GX 20주년 리마스터판이 TV 도쿄에서 방영 중이에요.</p>
+    </div>
+  </div>
+</div></section><section id="essentials" class="band"><div class="wrap">
+  <div class="head"><span class="orn"></span><h2>유희왕 필수 정보</h2><p>대회 나가기 전, 카드 사고팔기 전에 꼭 알아둘 것만 모았어요.</p></div>
+  <div class="ess">
+    <div class="es"><span class="k">지금 환경 · 2026년 10~12월</span><h3>요즘 강한 덱</h3><p>10월 금제로 1티어였던 엘펜노츠·킬러튠·툰이 제재를 받았고, 그 뒤로 삼환마가 1티어로 올라섰다는 평가가 많아요. 환경은 매주 바뀌니 최신 의견은 토론 게시판에서 확인하세요.</p><a href="#talk">환경 토론 보러 가기 →</a></div>
+    <div class="es"><span class="k">공식 대회</span><h3>대회 일정·참가 방법</h3><p>한국 최강을 가리는 KCS, 세계대회 한국 대표 선발전, 카드샵 대회가 열려요. 대회 예약은 공식 앱 「유희왕 뉴런」으로 해요. 덱은 대회 날짜의 금제 기준으로 맞춰야 해요.</p><a href="https://yugioh.co.kr/site/event_region.php?code=region" target="_blank" rel="noopener">공식 대회 일정 ↗</a><a href="https://yugioh.co.kr/site/event_rule.php?code=rule" target="_blank" rel="noopener">대회 규정·벌칙 ↗</a></div>
+    <div class="es"><span class="k">가까운 매장</span><h3>공인 카드샵 찾기</h3><p>공식 대회와 신규 팩 이벤트는 공인 카드샵에서 열려요. 지역별 공인점 목록은 공식 홈페이지에서 볼 수 있어요.</p><a href="https://yugioh.co.kr/site/event_store.php?code=store" target="_blank" rel="noopener">공인점포 리스트 ↗</a></div>
+    <div class="es"><span class="k">룰</span><h3>룰·금제 공식 자료</h3><p>게임 진행 순서, 마스터 룰, 금제는 공식 자료가 기준이에요. 헷갈리는 판정은 카드 창의 「판정 Q&amp;A」 버튼으로 확인하세요.</p><a href="https://yugioh.co.kr/site/game_method.php" target="_blank" rel="noopener">게임하는 방법 ↗</a><a href="https://yugioh.co.kr/site/master_rule.php" target="_blank" rel="noopener">마스터 룰 개요 ↗</a><a href="#ban">금제 리스트 →</a></div>
+    <div class="es warn"><span class="k">거래 안전</span><h3>사기 안 당하는 법</h3><p>선입금만 요구하면 거절하세요. 안전결제나 직거래를 쓰고, 실물 사진은 날짜·닉네임 쪽지와 함께 받으세요. 너무 싼 매물은 의심부터 하고, 상대 연락처·계좌는 미리 조회하세요.</p><a href="https://thecheat.co.kr" target="_blank" rel="noopener">더치트 사기 조회 ↗</a><a href="https://ecrm.police.go.kr" target="_blank" rel="noopener">경찰청 사이버범죄 신고 ↗</a></div>
+    <div class="es"><span class="k">카드 관리</span><h3>가격 지키는 보관법</h3><p>슬리브 두 겹, 직사광선과 습기 피하기. 비싼 카드는 상태(미개봉·S급·A급)에 따라 값이 크게 달라져요.</p><a href="/guide/condition/">카드 상태 보는 법 →</a><a href="/guide/price/">한판·일판 시세 보는 법 →</a></div>
+  </div>
+</div></section><section id="community" class="band"><div class="wrap">
+  <div class="head"><span class="orn"></span><h2>공식·링크</h2><p>운영자 채널과 공식 사이트, 카페 바로가기.</p></div>
+  
+
+  <div class="hh" style="margin-top:46px"><h2>공식·커뮤니티</h2></div>
+  <div class="cards" id="comm"></div>
+</div></section></div>
+<div class="pv" id="v-board" hidden><div class="subnav" role="tablist"><a href="#decks" data-sub="decks" role="tab">덱 공유</a><a href="#trade" data-sub="trade" role="tab">카드 거래</a><a href="#talk" data-sub="talk" role="tab">토론·질문</a></div>
+<section id="decks" class="band"><div class="wrap">
+  <div class="head"><span class="orn"></span><h2>덱 공유</h2><p>듀얼리스트들이 올린 덱 레시피. 마음에 들면 추천하고, 버튼 한 번으로 내 덱 빌더에 가져가세요.</p></div>
+  <div id="bx-decks"><div class="btop"><div class="vtog" role="group" aria-label="덱 종류"><button type="button" data-bf="decks" data-v="" aria-pressed="true">전체</button><button type="button" data-bf="decks" data-v="__res">대회 결과</button><button type="button" data-bf="decks" data-v="대회용">대회용</button><button type="button" data-bf="decks" data-v="엔조이">엔조이</button><button type="button" data-bf="decks" data-v="저예산">저예산</button><button type="button" data-bf="decks" data-v="입문">입문</button></div>
+    <div class="dsort"><button type="button" data-dsort="new" aria-pressed="true">최신</button><button type="button" data-dsort="hot" aria-pressed="false">추천순</button><button type="button" data-dsort="view" aria-pressed="false">조회순</button><input id="dthq" list="thlist" placeholder="덱 이름·카드군 검색" autocomplete="off"></div>
+    <a class="btn" href="#deck">덱 만들어서 올리기</a></div>
+    <div class="meta"><div class="metah"><h3>이번 달 환경 한눈에</h3><small>일본 OCG 대회 1,207덱 집계 (2026.11.1~12.1) · 출처 <a href="https://tcg-portal.jp/yugioh/meta-analysis" target="_blank" rel="noopener">tcg-portal.jp</a></small></div>
+<ol class="metal">
+<li><a href="/theme/elfnote/">엘펜노츠</a><i style="width:100%"></i><b>12.5%</b></li>
+<li><a href="/theme/dark-magician/">빛과 어둠의 의식</a><i style="width:98%"></i><b>12.3%</b></li>
+<li><a href="/theme/amazoness/">아마조네스</a><i style="width:94%"></i><b>11.7%</b></li>
+<li><a href="/theme/harpie/">하피</a><i style="width:93%"></i><b>11.6%</b></li>
+<li><a href="/theme/ars-magna/">아르스＝마그나</a><i style="width:64%"></i><b>8.0%</b></li>
+<li><a href="/theme/power-patron/">감옥신</a><i style="width:47%"></i><b>5.9%</b></li>
+<li><a href="/theme/mitsurugi/">미츠루기</a><i style="width:45%"></i><b>5.6%</b></li>
+</ol>
+<div class="metaw"><p style="margin:0 0 10px"><a class="more" href="/meta/">대회 상위 덱 190개로 본 카드 채용률 순위 →</a></p><h4>최근 대회 우승</h4><ul>
+<li><b>일본</b> 제28회 Mogi배 개인전 (11/14, 48명) — <em>하피 아마조네스</em> 우승, 2연속 우승</li>
+<li><b>미국</b> YCS 올랜도 (11/7~8, 1,417명) — <em>앤젤레키</em> 우승, 엘펜노츠 아르스＝마그나 준우승</li>
+<li><b>일본</b> Mogi배 개인전 (10월 하순) — <em>M∀LICE</em> 우승</li>
+<li><b>미국</b> YCS 휴스턴 (10/17, 1,074명) — <em>빛과 어둠의 의식 블랙 매지션</em> 우승</li>
+<li><b>일본</b> Mogi배 3인 팀전 (10/11) — <em>삼환마 · 위치크래프트 · M∀LICE</em> 팀 우승</li>
+</ul><small>일본 대회 출처 <a href="https://gachi-matome.com/trend-yg/" target="_blank" rel="noopener">gachi-matome.com</a> · 아래 「대회 결과」 덱은 덱 리스트 전체가 공개된 대회 덱이에요 (해외 TCG 금제 기준).</small></div></div>
+<div id="bl-decks" class="dlist"></div></div>
+  <div id="bw-decks" hidden><form class="bwf wide" data-b="decks" autocomplete="off">
+      <h3 class="fh">덱 올리기</h3>
+      <div id="dwprev" class="dwprev"></div>
+      <label>덱 이름 <em>*</em><input name="title" maxlength="60" required placeholder="예: 3만원으로 만드는 섬도희 / KCS 4강 삼환마"></label>
+      <label>한 줄 소개<input name="sum" maxlength="80" placeholder="이 덱을 한 줄로 설명해 주세요"></label>
+      <div class="fr"><label>종류<select class="sel" name="cat"><option>대회용</option><option>엔조이</option><option>저예산</option><option>입문</option></select></label><label>카드군(테마)<input name="theme" list="thlist" maxlength="20" placeholder="예: 섬도희"></label><label>대표 카드<select class="sel" name="key" id="dwkey"></select></label><label>닉네임 <em>*</em><input name="nick" maxlength="12" required></label></div>
+      <label>핵심 전개·콤보<textarea name="combo" rows="4" maxlength="2000" placeholder="초동 카드, 기본 전개 루트, 최종 필드"></textarea></label>
+      <label>운영 방법<textarea name="play" rows="4" maxlength="2000" placeholder="선공·후공일 때 각각 어떻게 굴리는지, 패트랩 대처"></textarea></label>
+      <div class="fr"><label>상성 (유리한 덱 / 불리한 덱)<textarea name="mu" rows="3" maxlength="1000" placeholder="예: 유리 — 스네이크아이 / 불리 — 삼환마"></textarea></label><label>사이드 덱 전략<textarea name="side" rows="3" maxlength="1000" placeholder="어떤 상대에게 무엇을 넣고 빼는지"></textarea></label></div>
+      <label>대회 성적 (선택)<input name="res" maxlength="80" placeholder="예: 2026.11 ○○카드샵 대회 우승"></label>
+      <label class="ck agree"><input type="checkbox" name="agree">욕설·비방·개인정보를 올리지 않는다는 데 동의해요</label>
+      <div class="fr"><button class="btn" type="submit">덱 올리기</button><button class="btn ghost" type="button" data-wclose="decks">취소</button></div>
+    </form></div>
+  <div id="bd-decks" hidden></div>
+</div></section>
+<section id="trade" class="band"><div class="wrap">
+  <div class="head"><span class="orn"></span><h2>카드 거래</h2><p>팝니다·삽니다·교환. 올린 가격 옆에 시세가 같이 떠서, 비싸게 사거나 싸게 팔 일이 줄어요.</p></div>
+  <div id="bx-trade"><div class="btop"><div class="vtog" role="group" aria-label="거래 종류"><button type="button" data-bf="trade" data-v="" aria-pressed="true">전체</button><button type="button" data-bf="trade" data-v="팝니다">팝니다</button><button type="button" data-bf="trade" data-v="삽니다">삽니다</button><button type="button" data-bf="trade" data-v="교환">교환</button><button type="button" data-bf="trade" data-v="open">거래중만</button></div><button type="button" class="btn" data-write="trade">거래 글쓰기</button></div>
+    <div class="safe"><b>안전 수칙</b> 선입금만 요구하면 거절 · 안전결제나 직거래 이용 · 실물 사진은 날짜·닉네임 쪽지와 함께 · 너무 싼 매물은 의심부터. <a href="#essentials">자세히 →</a></div>
+    <div id="bl-trade" class="blist"></div></div>
+  <div id="bw-trade" hidden><form class="bwf" data-b="trade" autocomplete="off">
+      <div class="fr"><label>종류<select class="sel" name="cat"><option>팝니다</option><option>삽니다</option><option>교환</option></select></label><label>닉네임<input name="nick" maxlength="12" required></label></div>
+      <label>카드<input id="wcq" placeholder="카드 이름·초성·카드 번호로 찾기"><div class="cqr" id="wcres"></div><div class="wcsel" id="wcsel"></div><div id="wcref"></div></label>
+      <div class="fr"><label>판본<select class="sel" name="ed"><option>한글판</option><option>일본판</option><option>영문판</option><option>기타</option></select></label><label>레어도<input name="rar" maxlength="20" placeholder="예: 시크릿, 쿼센"></label><label>상태<select class="sel" name="cond"><option>미개봉</option><option>S급 (흠 없음)</option><option>A급 (미세한 흠)</option><option>B급 이하</option></select></label></div>
+      <div class="fr"><label>가격(원)<input name="price" inputmode="numeric" placeholder="비우면 가격 제안"></label><label>수량<input name="qty" type="number" min="1" max="99" value="1"></label><label>지역<input name="area" maxlength="20" placeholder="예: 서울 강남, 택배만"></label></div>
+      <div class="fr how"><span>거래 방법</span><label class="ck"><input type="checkbox" name="how" value="택배" checked>택배</label><label class="ck"><input type="checkbox" name="how" value="직거래">직거래</label><label class="ck"><input type="checkbox" name="how" value="안전결제">안전결제</label></div>
+      <label>제목<input name="title" maxlength="60" required></label>
+      <label>설명<textarea name="body" rows="5" maxlength="2000" placeholder="카드 상태, 구성, 거래 조건을 적어주세요. 전화번호·계좌번호는 쓸 수 없어요."></textarea></label>
+      <label>오픈채팅 링크 (선택)<input name="chat" placeholder="https://open.kakao.com/o/..."></label>
+      <label class="ck agree"><input type="checkbox" name="agree">가품·프록시 카드를 팔지 않고, 거래 책임은 당사자에게 있다는 데 동의해요</label>
+      <div class="fr"><button class="btn" type="submit">글 올리기</button><button class="btn ghost" type="button" data-wclose="trade">취소</button></div>
+    </form></div>
+  <div id="bd-trade" hidden></div>
+</div></section>
+<section id="talk" class="band"><div class="wrap">
+  <div class="head"><span class="orn"></span><h2>토론·질문</h2><p>환경 토론, 덱 질문, 룰 질문. 덱은 공유 링크로 붙여 넣으면 바로 열려요.</p></div>
+  <div id="bx-talk"><div class="btop"><div class="vtog" role="group" aria-label="말머리"><button type="button" data-bf="talk" data-v="" aria-pressed="true">전체</button><button type="button" data-bf="talk" data-v="환경 토론">환경 토론</button><button type="button" data-bf="talk" data-v="덱 질문">덱 질문</button><button type="button" data-bf="talk" data-v="룰 질문">룰 질문</button><button type="button" data-bf="talk" data-v="정보">정보</button><button type="button" data-bf="talk" data-v="잡담">잡담</button></div><button type="button" class="btn" data-write="talk">글쓰기</button></div>
+    <div id="bl-talk" class="blist"></div></div>
+  <div id="bw-talk" hidden><form class="bwf" data-b="talk" autocomplete="off">
+      <div class="fr"><label>말머리<select class="sel" name="cat"><option>환경 토론</option><option>덱 질문</option><option>룰 질문</option><option>정보</option><option>잡담</option></select></label><label>닉네임<input name="nick" maxlength="12" required></label></div>
+      <label>제목<input name="title" maxlength="60" required></label>
+      <label>내용<textarea name="body" rows="8" maxlength="4000" placeholder="덱 리스트는 덱 빌더의 「공유 링크 복사」로 붙여 넣으면 다른 사람이 바로 열어볼 수 있어요."></textarea></label>
+      <label class="ck agree"><input type="checkbox" name="agree">욕설·비방·개인정보를 올리지 않는다는 데 동의해요</label>
+      <div class="fr"><button class="btn" type="submit">글 올리기</button><button class="btn ghost" type="button" data-wclose="talk">취소</button></div>
+    </form></div>
+  <div id="bd-talk" hidden></div>
+</div></section></div>
+</main>
+
+<dialog id="dlg" aria-label="카드 상세"><div class="md" id="mdb"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<footer class="band"><div class="wrap">
+  <div class="brand">유희왕 정보포털<span>비공식 팬 포털</span><p style="margin-top:16px;display:flex;flex-wrap:wrap;gap:6px 16px;font:400 13.5px 'Noto Sans KR',sans-serif"><a href="/about/">소개</a><a href="/guide/">가이드</a><a href="/ban/">금제 리스트</a><a href="/packs/">팩별 카드</a><a href="/unreleased/">한판 미발매 카드</a><a href="/theme/">카드군</a><a href="/#decks">덱 공유</a><a href="/#trade">카드 거래</a><a href="/#talk">토론</a><a href="/updates/">업데이트 기록</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/contact/">문의</a></p></div>
+  <div>
+    <p>이 사이트는 코나미 및 권리자와 관계없는 비공식 팬 사이트예요. 카드 그림은 YGOPRODeck에서 받아 참고용으로 보여주며, 저작권자가 요청하면 바로 내려요.</p>
+    <p>한판 시세는 번개장터 판매 매물 가격의 중간값, 일판 시세는 일본 카드샵 유유테이의 판매가를 조사일 기준으로 요약한 참고 정보예요. 매물 가격은 실제 거래가와 다를 수 있어요. 카드 상태, 판매처, 시점에 따라 실제 거래가는 달라요. 원화는 입력한 환율로 계산한 값이에요.</p>
+    <p>구매처 링크 중 일부는 앞으로 제휴 링크가 될 수 있으며, 이 경우 운영자가 수수료를 받을 수 있어요.</p>
+    <p>유희왕 관련 명칭의 권리는 ©Studio Dice/SHUEISHA, TV TOKYO, KONAMI에 있어요.</p>
+  </div>
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const yen=v=>'¥'+v.toLocaleString('ko-KR');
+const YT='https://www.youtube.com/@%EB%9D%BC%EC%9D%98%EC%9D%B5%EC%8B%A0%EB%A3%A1';
+const DATE='2026.11.25';
+
+/* ---------- 일판 시세 (유유테이 판매가, 2026.11.25 조사) ----------
+   lo: 재고 있는 최저가 [레어도, 수록코드, 엔]
+   hi: 최고가 버전 [레어도, 수록코드, 엔, 재고여부] */
+const CARDS=[
+ {n:'블랙 매지션',j:'ブラック・マジシャン',t:'신·레전드',cnt:63,lo:['R','TTP1-JP004',80],hi:['20thSE','2018-JPP02',39800,false],kr:{c:'QCAC-KR018',r:'레어도 섞임',m:2500,n:9,lo:500,hi:52000,tot:28}},
+ {n:'블랙 매지션 걸',j:'ブラック・マジシャン・ガール',t:'신·레전드',cnt:null,lo:['QCSE','QCAC-JP019',7980],hi:['QCSE 일러스트 버전','QCAC-JP019',698000,null],part:true,kr:{c:'MFC-KR000',r:'',m:142500,n:8,lo:65000,hi:3800000,tot:43}},
+ {n:'푸른 눈의 백룡',j:'青眼の白龍',t:'신·레전드',cnt:58,lo:['N','SD47-JP001',50],hi:['QCSE','QCCP-JP001',79800,true],kr:{c:'20AP-KR000',r:'',m:50000,n:21,lo:25000,hi:150000,tot:21}},
+ {n:'붉은 눈의 흑룡',j:'真紅眼の黒竜',t:'신·레전드',cnt:42,lo:['UR','QCAC-JP022',80],hi:['UL','301-056',148000,false],kr:{c:'SDJ-KR001',r:'',m:13500,n:6,lo:7000,hi:55000,tot:23}},
+ {n:'오시리스의 천공룡',j:'オシリスの天空竜',t:'신·레전드',cnt:18,lo:['UR','LPST-JP046',320],hi:['UR','AW02-JPM01',24800,false],kr:{c:'MVP1-KR051',r:'',m:9500,n:4,lo:9000,hi:12000,tot:14}},
+ {n:'라의 익신룡',j:'ラーの翼神竜',t:'신·레전드',cnt:20,lo:['UR','LPST-JP048',680],hi:['UR','AW02-JPM03',19800,false],kr:{c:'15AX-KRY59',r:'시크릿',m:20000,n:2,lo:20000,hi:20000,tot:9,same:['SE','15AX-JPY59',2980,true]}},
+ {n:'오벨리스크의 거신병',j:'オベリスクの巨神兵',t:'신·레전드',cnt:20,lo:['UR','LPST-JP047',320],hi:['UR','AW02-JPM02',19800,true],kr:{c:'15AX-KRY58',r:'시크릿',m:18000,n:3,lo:12990,hi:25000,tot:11,same:['SE','15AX-JPY58',1980,false]}},
+ {n:'봉인된 엑조디아',j:'封印されしエクゾディア',t:'신·레전드',cnt:22,lo:['P-N','20AP-JP011',120],hi:['SE','25LP-JP000',69800,false],kr:{c:'GS06-KR010',r:'골드',m:1000,n:3,lo:500,hi:2500,tot:6}},
+ {n:'증식의 G',j:'増殖するG',t:'대회 필수',cnt:35,lo:['N','TT02-JPA10',80],hi:['20thSE','20TH-JPC82',34800,true],kr:{c:'RC03-KR004',r:'슈퍼',m:2000,n:3,lo:2000,hi:2000,tot:14}},
+ {n:'무한포영',j:'無限泡影',t:'대회 필수',cnt:29,lo:['R','TTP1-JP090',500],hi:['20thSE','20TH-JPC99',49800,true],kr:{c:'RC03-KR049',r:'울트라',m:3000,n:3,lo:3000,hi:5000,tot:10}},
+ {n:'하루 우라라',j:'灰流うらら',t:'대회 필수',cnt:39,lo:['N','SD48-JP017',220],hi:['20thSE','20TH-JPC85',99800,true],kr:{c:'RC03-KR010',r:'시크릿',m:8500,n:2,lo:7500,hi:9500,tot:18}},
+ {n:'무덤의 지명자',j:'墓穴の指名者',t:'대회 필수',cnt:32,lo:['N','SD48-JP027',50],hi:['20thSE','20CP-JPS10',3980,true],kr:{c:'RC03-KR040',r:'슈퍼',m:650,n:4,lo:650,hi:650,tot:15}},
+ {n:'해피의 깃털',j:'ハーピィの羽根帚',t:'대회 필수',cnt:33,lo:['N','TT01-JPB19',80],hi:['QCSE 일러스트 버전','QCCP-JP127',17800,true],kr:{c:'QCAC-KR024',r:'슈퍼',m:500,n:2,lo:500,hi:500,tot:11}},
+ {n:'원시생명체 니비루',j:'原始生命態ニビル',t:'대회 필수',cnt:24,lo:['SR','QCAC-JP010',120],hi:['QCSE','RC04-JP016',3480,true],kr:{c:'QCAC-KR010',r:'시크릿',m:1950,n:2,lo:1900,hi:2000,tot:15}},
+ {n:'궁극의 푸른 눈의 백룡',j:'青眼の究極竜',t:'신·레전드',cnt:17,lo:['N','MSC1-JP001',320],hi:['SE','2026-JPP01',39800,false],kr:{c:'PP01-KR010',r:'',m:9250,n:4,lo:3500,hi:12000,tot:12}},
+ {n:'스타더스트 드래곤',j:'スターダスト・ドラゴン',t:'신·레전드',cnt:30,lo:['N','SD48-JP036',50],hi:['UL','TDGS-JP040',49800,true],kr:{c:'DP00-KRSE1',r:'시크릿',m:25000,n:7,lo:8480,hi:50000,tot:36}}
+];
+let rate=930,filter='all';
+try{const s=localStorage.getItem('yp-rate');if(s)rate=+s}catch(e){}
+$('#rate').value=rate;
+const won=y=>Math.round(y*rate/100).toLocaleString('ko-KR')+'원';
+const ysrc=j=>'https://yuyu-tei.jp/sell/ygo/s/search?search_word='+encodeURIComponent(j);
+const bsrc=c=>'https://m.bunjang.co.kr/search/products?q='+encodeURIComponent(c.kr?c.kr.c:'유희왕 '+c.n);
+const dbl=n=>'https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&sess=1&rp=10&keyword='+encodeURIComponent(n)+'&request_locale=ko';
+function stock(v){return v===true?'<span class="dot"></span>재고 있음':v===false?'<span class="dot out"></span>품절':'재고 미확인'}
+function krCell(c){const k=c.kr;if(!k)return '<div class="krc"><span class="lab">한판</span><div class="ver">조사 예정</div></div>';
+  let h='<div class="krc"><span class="lab">한판 · 번개장터 매물 중간값</span><div class="yen">'+k.m.toLocaleString('ko-KR')+'원</div><div class="ver">'+esc(k.c)+(k.r?' · '+esc(k.r):'')+' · <span class="'+(k.n<5?'few':'')+'">매물 '+k.n+'개'+(k.n<5?' (적음)':'')+'</span></div><div class="ver">범위 '+k.lo.toLocaleString('ko-KR')+'~'+k.hi.toLocaleString('ko-KR')+'원</div>';
+  if(k.same)h+='<div class="same">같은 버전 일판 '+esc(k.same[1])+' '+yen(k.same[2])+' ≈ '+won(k.same[2])+(k.same[3]===false?' · 품절':'')+'</div>';
+  return h+'</div>'}
+function rows(){
+  const q=$('#q').value.trim();
+  const list=CARDS.filter(c=>(filter==='all'||c.t===filter)&&(!q||c.n.includes(q)||c.j.includes(q)));
+  if(!list.length){$('#rows').innerHTML='<div class="empty">아직 시세를 조사하지 않은 카드예요. <a href="'+dbl(q)+'" target="_blank" rel="noopener">공식 카드 DB에서 찾아보기</a></div>';$('#count').textContent='';return}
+  $('#rows').innerHTML=list.map(c=>'<div class="it">'+
+    '<div class="t">'+(byName(c.n)?'<button type="button" class="pimg" data-open="'+byName(c.n).i+'">'+imgTag(byName(c.n),'cimg')+'</button>':'<a class="thumb" href="'+dbl(c.n)+'" target="_blank" rel="noopener" aria-label="'+esc(c.n)+' 그림 보기 (공식 카드 DB)"><span>그림<br>보기</span></a>')+'<div><h3>'+esc(c.n)+'</h3><span class="jp">'+esc(c.j)+(c.cnt?' · '+c.cnt+'개 버전':'')+'</span><a class="view" href="'+dbl(c.n)+'" target="_blank" rel="noopener">공식 DB에서 그림 보기 ↗</a></div></div>'+
+    krCell(c)+'<div><span class="lab">일판 가장 싸게 · '+(c.part?'확인된 버전 중':'재고 있음')+'</span><div class="yen">'+yen(c.lo[2])+'</div><div class="won">'+won(c.lo[2])+'</div><div class="ver">'+esc(c.lo[0])+' · '+esc(c.lo[1])+'</div></div>'+
+    '<div class="hi"><span class="lab">일판 최고가 버전</span><div class="yen">'+yen(c.hi[2])+'</div><div class="won">'+won(c.hi[2])+'</div><div class="ver">'+esc(c.hi[0])+' · '+esc(c.hi[1])+' · '+stock(c.hi[3])+'</div></div>'+
+    '<span style="display:grid;gap:8px;justify-self:end"><a class="src" href="'+bsrc(c)+'" target="_blank" rel="noopener">번개장터 ↗</a><a class="src" href="'+ysrc(c.j)+'" target="_blank" rel="noopener">유유테이 ↗</a></span></div>').join('');
+  $('#count').textContent='조사 카드 '+CARDS.length+'장 · 한판: 번개장터 판매 매물 가격(실거래가 아님) · 일판: 유유테이 판매가 · '+DATE+' 조사 · 일판 원화는 100엔 = '+rate.toLocaleString('ko-KR')+'원 기준';
+}
+function rank(){
+  $('#rank').innerHTML=[...CARDS].sort((a,b)=>b.hi[2]-a.hi[2]).slice(0,4).map((c,i)=>'<div><span class="n">'+(i+1)+'위</span>'+(byName(c.n)?'<button type="button" class="rkimg" data-open="'+byName(c.n).i+'">'+imgTag(byName(c.n),'cimg')+'</button>':'')+'<h4>'+esc(c.n)+'</h4><div class="yen">'+yen(c.hi[2])+'</div><div class="won">'+won(c.hi[2])+'</div><div class="ver">'+esc(c.hi[0])+' · '+esc(c.hi[1])+'</div></div>').join('');
+}
+
+/* ---------- 팩 (공식 카드 DB) ---------- */
+const CATC={'정규 부스터 팩':'#e0323d','기타 부스터 팩':'#cfc7c3','스트럭처 덱':'#7f97a8','프로모션':'#b0646c','대회':'#b99a6a','동봉':'#6f6865','기타':'#6f6865'};
+const PACKS=[
+['2026/11/13','대회','KCS2026 파이널 스테이지'],['2026/11/12','기타 부스터 팩','유틸리티 셀렉션'],['2026/11/01','대회','KCS2026 최종전 토너먼트 16강 진출자 경품'],
+['2026/10/15','동봉','디럭스 듀얼 세트 섬도희'],['2026/10/15','프로모션','IPARK MALL POP-UP 특별 팩 A'],['2026/10/15','프로모션','IPARK MALL POP-UP 특별 팩 B'],['2026/10/13','정규 부스터 팩','비욘드 더 브레이브'],['2026/10/13','정규 부스터 팩','비욘드 더 브레이브 +1 익스팬션 팩'],
+['2026/09/19','대회','어드밴스드 이벤트 팩 2026 Vol.2 Version.1'],['2026/09/17','기타 부스터 팩','월드 프리미어 팩 2026'],['2026/09/10','기타 부스터 팩','시너지 팩 03 -히어로즈 유니버스-'],
+['2026/08/29','기타 부스터 팩','리미티드 팩 WORLD CHAMPIONSHIP 2026'],['2026/08/13','기타 부스터 팩','레볼루션 부스터 -툰 / 위치크래프트 / 언체인드-'],
+['2026/07/14','정규 부스터 팩','카오스 오리진즈'],['2026/07/14','정규 부스터 팩','카오스 오리진즈 +1 익스팬션 팩'],['2026/07/11','대회','유희왕 WCQ2026 한국대표선발전 최종전'],
+['2026/06/23','프로모션','리미트 오버 스페셜 팩 Vol.2'],['2026/06/23','기타 부스터 팩','리미트 오버 컬렉션 -더 라이벌즈-'],['2026/06/06','프로모션','더 로스트 아트 프로모션 Vol.4'],['2026/06/06','프로모션','어드밴스드 이벤트 팩 2026 Vol.1 Version.2'],['2026/06/06','프로모션','스페셜 팩 -스탬프 에디션-'],['2026/06/06','동봉','라뷰린스 듀얼 세트 특전 카드'],
+['2026/05/15','기타 부스터 팩','리미트 오버 컬렉션 -더 히어로즈-'],['2026/05/15','프로모션','리미트 오버 스페셜 팩 Vol.1'],
+['2026/04/11','대회','어드밴스드 이벤트 팩 2026 Vol.1 Version.1'],['2026/04/11','대회','유희왕 월드챔피언십 2026 한국대표선발전 카드샵예선 상위상'],['2026/04/11','대회','유희왕 월드챔피언십 2026 한국대표선발전 지역예선 상위상'],['2026/04/09','정규 부스터 팩','블레이징 도미니온'],['2026/04/09','정규 부스터 팩','블레이징 도미니온 +1 어시스트 팩'],
+['2026/03/24','기타 부스터 팩','프리미엄 팩 2026'],['2026/03/05','기타 부스터 팩','터미널 월드 3'],
+['2026/02/11','기타 부스터 팩','시너지 팩 02 -더 제너레이션 넥스트-'],['2026/02/07','동봉','령사 듀얼 세트 특전 카드'],['2026/02/05','스트럭처 덱','THE CHRONICLES DECK 정령술의 마스터'],
+['2026/01/14','기타 부스터 팩','리미티드 팩 -스탬프 에디션-'],['2026/01/07','정규 부스터 팩','버스트 프로토콜'],['2026/01/07','정규 부스터 팩','버스트 프로토콜 +1 어시스트 팩'],
+['2025/12/24','프로모션','어드밴스드 이벤트 팩 2025 Vol.2 Version2'],['2025/12/19','스트럭처 덱','스트럭처 덱 -파워 오브 펠로우즈- 스페셜 세트'],['2025/12/19','스트럭처 덱','스트럭처 덱 -파워 오브 펠로우즈- 스페셜 세트 하나된 별의 빛 팩'],['2025/12/12','기타 부스터 팩','월드 프리미어 팩 2025'],
+['2025/11/21','기타 부스터 팩','팬텀 리벤저스'],['2025/11/16','대회','KCS2025 파이널 스테이지'],['2025/11/02','대회','KCS2025 최종전 토너먼트 16강 진출자 경품'],
+['2025/10/31','정규 부스터 팩','얼티미트 스페셜 팩'],['2025/10/28','기타','THE CHRONICLES DECK 순백의 이야기'],['2025/10/18','프로모션','어드밴스드 이벤트 팩 2025 Vol.2 Version1'],
+['2025/09/26','정규 부스터 팩','둠 오브 디멘션즈'],['2025/09/26','정규 부스터 팩','둠 오브 디멘션즈 +1 어시스트 팩'],['2025/09/16','기타 부스터 팩','택티컬 트라이 팩 -흑마도 / 히어로 / 미캉코-'],
+['2025/08/14','기타 부스터 팩','프리미엄 팩 2025 2nd WAVE'],
+['2025/07/18','정규 부스터 팩','듀얼리스트 어드밴스'],['2025/07/18','정규 부스터 팩','듀얼리스트 어드밴스 +1 어시스트 팩'],['2025/07/18','기타 부스터 팩','프리즈마틱 트리니티 박스'],['2025/07/18','동봉','M∀LICE 듀얼 세트 특전 카드'],['2025/07/18','동봉','섬도희 듀얼 세트 특전 카드'],['2025/07/18','프로모션','THE HYUNDAI SEOUL POP-UP 특별 팩 A'],['2025/07/18','프로모션','THE HYUNDAI SEOUL POP-UP 특별 팩 B'],['2025/07/18','프로모션','THE HYUNDAI SEOUL POP-UP 특별 팩 C'],
+['2025/06/29','대회','유희왕 WCQ2025 한국대표선발전 최종전'],['2025/06/11','기타 부스터 팩','저스티스 헌터즈']
+];
+const PCODE={'유틸리티 셀렉션':'UT01','비욘드 더 브레이브':'BETB','비욘드 더 브레이브 +1 익스팬션 팩':'BETB','월드 프리미어 팩 2026':'WPP7','시너지 팩 03 -히어로즈 유니버스-':'SYP3','리미티드 팩 WORLD CHAMPIONSHIP 2026':'26LP','레볼루션 부스터 -툰 / 위치크래프트 / 언체인드-':'RV01','카오스 오리진즈':'CORI','카오스 오리진즈 +1 익스팬션 팩':'CORI','리미트 오버 컬렉션 -더 라이벌즈-':'LOCR','리미트 오버 컬렉션 -더 히어로즈-':'LOCH','리미트 오버 스페셜 팩 Vol.1':'LOSP','리미트 오버 스페셜 팩 Vol.2':'LOSP','블레이징 도미니온':'BLZD','블레이징 도미니온 +1 어시스트 팩':'BLZD','프리미엄 팩 2026':'26PP','터미널 월드 3':'TW03','시너지 팩 02 -더 제너레이션 넥스트-':'SYP2','THE CHRONICLES DECK 정령술의 마스터':'CH02','버스트 프로토콜':'BPRO','버스트 프로토콜 +1 어시스트 팩':'BPRO','디럭스 듀얼 세트 섬도희':'DDS1','어드밴스드 이벤트 팩 2026 Vol.2 Version.1':'AE25','어드밴스드 이벤트 팩 2026 Vol.1 Version.1':'AE24','어드밴스드 이벤트 팩 2026 Vol.1 Version.2':'AE24','스트럭처 덱 -파워 오브 펠로우즈- 스페셜 세트':'SD48','스트럭처 덱 -파워 오브 펠로우즈- 스페셜 세트 하나된 별의 빛 팩':'SD48','월드 프리미어 팩 2025':'WPP6','팬텀 리벤저스':'DBPR','얼티미트 스페셜 팩':'ULSP','둠 오브 디멘션즈':'DOOD','둠 오브 디멘션즈 +1 어시스트 팩':'DOOD','택티컬 트라이 팩 -흑마도 / 히어로 / 미캉코-':'TTP1','프리미엄 팩 2025 2nd WAVE':'25PP','듀얼리스트 어드밴스':'DUAD','듀얼리스트 어드밴스 +1 어시스트 팩':'DUAD','프리즈마틱 트리니티 박스':'PRTB','저스티스 헌터즈':'DBJH'};
+let pf='all',pq='',pshow=6;
+const PF=[['all','전체'],['정규 부스터 팩','정규 부스터'],['기타 부스터 팩','기타 부스터'],['스트럭처 덱','스트럭처 덱'],['프로모션','프로모션'],['대회','대회'],['동봉','특전']];
+$('#pchips').innerHTML=PF.map(([v,l])=>'<button type="button" data-v="'+esc(v)+'" aria-pressed="'+(v===pf)+'">'+esc(l)+'</button>').join('');
+function packs(){
+  const list=PACKS.filter(p=>(pf==='all'||p[1]===pf)&&(!pq||p[2].includes(pq)));
+  const g={};list.forEach(p=>{const k=p[0].slice(0,7);(g[k]=g[k]||[]).push(p)});
+  const keys=Object.keys(g);
+  $('#tl').innerHTML=keys.length?keys.slice(0,pshow).map(k=>'<div class="ym"><h3>'+k.slice(5)+'월<small>'+k.slice(0,4)+'</small></h3><div>'+g[k].map(p=>'<div class="pk"><time datetime="'+p[0].replace(/\//g,'-')+'">'+p[0].slice(5).replace('/','.')+'</time><span class="nm">'+esc(p[2])+'</span><span class="c" style="--c:'+(CATC[p[1]]||'#777')+'">'+esc(p[1].replace(' 부스터 팩',' 부스터'))+(PCODE[p[2]]?'<button type="button" class="codeb" data-code="'+PCODE[p[2]]+'">수록 카드 '+PCODE[p[2]]+' →</button>':'')+'</span></div>').join('')+'</div></div>').join(''):'<p class="note" style="text-align:center">조건에 맞는 상품이 없어요.</p>';
+  $('#pmore').style.display=keys.length>pshow?'':'none';
+}
+$('#pchips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pf=b.dataset.v;pq='';pshow=6;document.querySelectorAll('#pchips button').forEach(x=>x.setAttribute('aria-pressed',x===b));packs()});
+$('#pmore').addEventListener('click',()=>{pshow+=6;packs()});
+$('#tl').addEventListener('click',e=>{const b=e.target.closest('[data-code]');if(!b)return;$('#fq').value=b.dataset.code+'-KR';ft='';document.querySelectorAll('#ftabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===''));['#fkind','#fattr','#fban'].forEach(i=>$(i).value='');fshow=40;fsearch();location.hash='cards'});
+
+/* ---------- 카드 종류 ---------- */
+const TYPES=[
+ ['메인 덱 몬스터',[['#d9c46a','일반 몬스터','효과가 없는 기본 몬스터.'],['#d27a3a','효과 몬스터','고유한 효과를 가진 몬스터. 가장 흔해요.'],['#5d8fd0','의식 몬스터','의식 마법 카드로만 소환해요.'],['linear-gradient(180deg,#d27a3a 50%,#2f9e8e 50%)','펜듈럼 몬스터','몬스터이면서 펜듈럼 존에도 놓을 수 있어요.']]],
+ ['엑스트라 덱 몬스터',[['#8a5cc0','융합 몬스터','지정된 소재를 융합해서 소환해요.'],['#ececec','싱크로 몬스터','튜너와 나머지 몬스터의 레벨 합으로 소환해요.'],['#1d1d1d','엑시즈 몬스터','같은 레벨 몬스터를 겹쳐 소환해요. 랭크를 가져요.'],['#2d66c4','링크 몬스터','링크 마커 방향이 핵심. 수비력이 없어요.']]],
+ ['마법 카드',[['#2f9e8e','일반·속공 마법','한 번 쓰고 묘지로. 속공은 상대 턴에도 써요.'],['#2f9e8e','지속·장착·필드 마법','필드에 남아 계속 효과를 내요.'],['#2f9e8e','의식 마법','의식 몬스터를 소환할 때 써요.']]],
+ ['함정 카드',[['#b2477f','일반 함정','세트한 다음 턴부터 발동해요.'],['#b2477f','지속 함정','필드에 남아 계속 효과를 내요.'],['#b2477f','카운터 함정','다른 카드의 발동을 무효로 하는 데 강해요.']]]
+];
+$('#types').innerHTML=TYPES.map(([h,l])=>'<div class="tg"><h3>'+esc(h)+'</h3><ul>'+l.map(([c,n,d])=>'<li><span class="sw" style="background:'+c+'"></span><span><b>'+esc(n)+'</b>'+esc(d)+'</span></li>').join('')+'</ul></div>').join('');
+
+/* ---------- 애니·극장판 ---------- */
+const SERIES=[['2000–2004','듀얼몬스터즈','유희와 카이바의 이야기. 모든 것의 시작.'],['2004–2008','GX','듀얼 아카데미아의 주다이. 학원물의 분위기.'],["2008–2011","5D's",'유성과 라이딩 듀얼.'],['2011–2014','ZEXAL','유마와 아스트랄, 엑시즈 소환의 시대.'],['2014–2017','ARC-V','유야와 펜듈럼 소환, 차원을 넘나드는 이야기.'],['2017–2019','VRAINS','플레이메이커와 링크 소환, 가상 세계.'],['2020–2022','SEVENS','러시 듀얼의 시작. 시리즈 20주년 작품.'],['2022–2025','고 러시!!','러시 듀얼 두 번째 작품. 현재 마지막 TV 시리즈.']];
+$('#series').innerHTML='<div class="se ex"><span class="y">1998</span><h3>유희왕 (토에이판)</h3><p>듀얼몬스터즈 이전 작품. 공식 시리즈에는 포함되지 않아요.</p></div>'+SERIES.map(([y,n,d])=>'<div class="se"><span class="y">'+esc(y)+'</span><h3>'+esc(n)+'</h3><p>'+esc(d)+'</p></div>').join('');
+const MOVIES=[['1999','극장판 유희왕','토에이판 극장 작품.'],['2004','빛의 피라미드','듀얼몬스터즈 기반 극장판.'],['2010','시공을 초월한 우정','유희, 주다이, 유성이 함께하는 10주년 작품.'],['2016','더 다크 사이드 오브 디멘션즈','원작 그 이후의 이야기. 원작 팬에게 추천.']];
+$('#movies').innerHTML=MOVIES.map(([y,n,d])=>'<div class="mvi"><span class="y">'+y+'</span><span><b>'+esc(n)+'</b><span class="d">'+esc(d)+'</span></span></div>').join('');
+
+/* ---------- 일정 ---------- */
+const EV=[['2026.11.13','KCS2026 파이널 스테이지'],['2026.11.01','KCS2026 최종전 토너먼트'],['2026.08.29','월드 챔피언십 2026 기념 리미티드 팩 발매'],['2026.07.11','WCQ2026 한국대표선발전 최종전'],['2026.04.11','WCS2026 한국대표선발전 지역·카드샵 예선']];
+$('#ev').innerHTML=EV.map(([d,n])=>'<div class="evi"><time>'+d+'</time><span>'+esc(n)+'</span><span class="st">종료</span></div>').join('');
+const EV2=[['2026.12.19 일본','PREMIUM PACK 2027',1],['2026.12.19 일본','더 다크 사이드 오브 디멘션즈 10주년 기념 MOVIE BOX',1],['2026.12.05 일본','THE CHRONICLES DECK -마기스터스-',1],['2026.11.21 일본','레볼루션 부스터 -방계 / 마린세스 / 고스트릭-'],['2026.09.26 일본','ORIGINAL ARTWORK COLLECTION']];
+$('#ev2').innerHTML=EV2.map(([d,n,f])=>'<div class="evi"><time>'+d+'</time><span>'+esc(n)+'</span><span class="st soon">'+(f?'일본 발매 예정':'한글판 미정')+'</span></div>').join('');
+
+/* ---------- 구매처·커뮤니티 ---------- */
+const NS=q=>'https://search.naver.com/search.naver?query='+encodeURIComponent(q);
+const SHOPS=[
+ ['새 상품 · 싱글 카드','유희왕 전문 카드샵','한글판·일본판 싱글 카드를 파는 전문 숍. 매장 대회를 함께 여는 곳이 많아요.',NS('유희왕 카드샵 싱글카드'),'카드샵 찾기'],
+ ['새 상품','오픈마켓','부스터 팩, 스트럭처 덱, 서플라이를 사기 좋아요. 판매자 평점을 꼭 확인하세요.','https://www.11st.co.kr','11번가'],
+ ['고가 카드','KREAM','정품 검수를 거치는 리셀 플랫폼. 일본판 고가 카드와 프로모가 많아요.','https://kream.co.kr/brands/Yu-Gi-Oh%20OCG','유희왕 OCG 보기'],
+ ['중고 직거래','번개장터','카드 중고 거래가 활발해요. 안전결제를 이용하세요.','https://m.bunjang.co.kr','번개장터'],
+ ['중고 직거래','당근','동네 직거래로 카드 상태를 직접 보고 살 수 있어요.','https://www.daangn.com','당근'],
+ ['일판 시세 기준','유유테이','일본 대표 카드샵. 이 포털의 일판 시세 출처예요.','https://yuyu-tei.jp','유유테이']
+];
+$('#shopgrid').innerHTML=SHOPS.map(([k,h,p,u,g])=>'<a class="sh" href="'+u+'" target="_blank" rel="noopener"><span class="k">'+esc(k)+'</span><h3>'+esc(h)+'</h3><p>'+esc(p)+'</p><span class="go">'+esc(g)+'</span></a>').join('');
+
+const COMM=[
+ ['공식','유희왕 공식 홈페이지','신상품, 대회, 공지의 원문.','https://www.yugioh.co.kr'],
+ ['공식','공식 카드 데이터베이스','카드 효과, 수록 팩, 금제 검색.','https://www.db.yugioh-card.com/yugiohdb/?request_locale=ko'],
+ ['공식','유희왕 오피셜 카드게임 X','발매 소식이 가장 빨리 올라와요.','https://x.com/Yugioh_Korea'],
+ ['커뮤니티','디시 TCG 마이너 갤러리','유희왕 중심 TCG 갤러리. 금제 요약과 입문 가이드.','https://gall.dcinside.com/tcggame'],
+ ['커뮤니티','카이바 코퍼레이션','국내 유희왕 카드 네이버 카페. 시세 이야기가 많아요.',NS('카이바 코퍼레이션 카페')]
+];
+$('#comm').innerHTML=COMM.map(([k,h,p,u])=>'<a class="sh" href="'+u+'" target="_blank" rel="noopener"><span class="k">'+esc(k)+'</span><h3>'+esc(h)+'</h3><p>'+esc(p)+'</p><span class="go">바로가기</span></a>').join('');
+
+/* ---------- 히어로 ---------- */
+const latest=PACKS.find(p=>p[1]!=='대회'&&p[1]!=='프로모션');
+if($('#stats'))$('#stats').innerHTML='<div><b id="allcnt">14,172</b><span>검색 가능한 카드</span></div><div><b>'+PACKS.length+'</b><span>한글판 상품</span></div><div><b>'+latest[0].slice(5).replace('/','.')+'</b><span>최근 발매 · '+esc(latest[2])+'</span></div>';
+$('#gform').addEventListener('submit',e=>{e.preventDefault();const v=$('#gq').value.trim();if(!v)return;
+  if(PACKS.some(p=>p[2].includes(v))&&!CARDS.some(c=>c.n.includes(v))&&!ALL.some(c=>c.k.includes(v))){pq=v;pf='all';pshow=99;document.querySelectorAll('#pchips button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v==='all'));packs();location.hash='packs';return}
+  $('#fq').value=v;fshow=20;fsearch();location.hash='cards'});
+$('#q').addEventListener('input',rows);
+$('#rate').addEventListener('input',e=>{const v=+e.target.value;if(v>0){rate=v;try{localStorage.setItem('yp-rate',v)}catch(x){}rows();rank()}});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));rows()});
+
+
+/* ---------- 공용 ---------- */
+let ALL=[],BYID=new Map(),ft='',fshow=20,FL=[];
+const norm=x=>String(x||'').normalize('NFKC').toLowerCase().replace(/[\s·・\-－_]/g,'');
+const tracked=n=>CARDS.find(c=>c.n===n);
+const odb=i=>'https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid='+i+'&request_locale=ko';
+const bj=k=>'https://m.bunjang.co.kr/search/products?q='+encodeURIComponent('유희왕 '+k);
+const qa=i=>'https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid='+i+'&request_locale=ja';
+const nv=k=>'https://search.shopping.naver.com/search/all?query='+encodeURIComponent('유희왕 '+k);
+const jn=k=>'https://web.joongna.com/search/'+encodeURIComponent('유희왕 '+k);
+const yj=j=>'https://yuyu-tei.jp/sell/ygo/s/search?search_word='+encodeURIComponent(String(j).normalize('NFKC'));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let FAV=new Set(store.get('yp-fav',[]));
+const saveFav=()=>store.set('yp-fav',[...FAV]);
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1900)}
+async function copy(txt,msg){try{await navigator.clipboard.writeText(txt);toast(msg)}catch(e){toast('복사가 막혀 있어요. 직접 선택해서 복사해 주세요.')}}
+const maxOf=c=>c.l==='금지'?0:c.l==='제한'?1:c.l==='준제한'?2:3;
+const kindName=c=>c.x?'엑스트라':c.t==='M'?'몬스터':c.t==='S'?'마법':'함정';
+
+/* ---------- 가격·그림 ---------- */
+let PX=null;
+function loadPrices(){fetch('prices.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.p){PX=j;frender();colRender();hotRender();if($('#dlg').open){const m=location.hash.match(/^#c-(\d+)$/);if(m)openCard(+m[1],true)}}}).catch(()=>{})}
+const ovs=id=>PX&&PX.p[id]||null;
+const krOf=c=>{const t=tracked(c.k);return t&&t.kr?t.kr.m:null};
+const W=n=>Math.round(n).toLocaleString('ko-KR');
+function chgTag(now,prev){if(!prev||!now||now===prev)return '';const p=(now-prev)/prev*100;return '<span class="cg '+(p>0?'up':'dn')+'">'+(p>0?'▲':'▼')+Math.abs(p).toFixed(1)+'%</span>'}
+function priceLines(c){const k=krOf(c),o=ovs(c.i);let h='';
+  h+=k?'<div class="gpk">국내 <b>'+W(k)+'원</b></div>':'<div class="gpk none">국내 정보 없음</div>';
+  h+=o?'<div class="gpo">해외 약 '+W(o[0])+'원 '+chgTag(o[0],o[1])+'</div>':'<div class="gpo none">해외 '+(PX?'정보 없음':'시세 매일 갱신 예정')+'</div>';
+  return h}
+function noImg(el){const s=document.createElement('span');s.className=el.className+' ph ph-'+(el.dataset.t||'M');s.innerHTML='<b>'+esc(el.alt.replace(/ 카드$/,''))+'</b><small>'+esc(el.dataset.f||'')+'</small>';el.replaceWith(s)}
+const imgTag=(c,cls)=>'<img class="'+cls+'" src="img/'+c.i+'.jpg" alt="'+esc(c.k)+' 카드" data-t="'+(c.x?'X':c.t||'M')+'" data-f="'+esc(kindName(c))+'" loading="lazy" decoding="async" onerror="noImg(this)">';
+function gcard(c){return '<div class="gc"><button type="button" class="gi" data-open="'+c.i+'" aria-label="'+esc(c.k)+' 자세히">'+imgTag(c,'cimg')+(c.l?'<span class="gb">'+esc(c.l)+'</span>':'')+'</button>'+
+  '<button type="button" class="gn" data-open="'+c.i+'">'+esc(c.k)+'</button><div class="gp">'+priceLines(c)+'</div>'+
+  '<div class="ga"><button type="button" data-col="'+c.i+'">＋ 컬렉션'+(COL[c.i]?' ('+COL[c.i]+')':'')+'</button><button type="button" data-fav="'+c.i+'" aria-label="관심 카드">'+(FAV.has(c.i)?'★':'☆')+'</button></div></div>'}
+
+/* ---------- 시세 랭킹 (그림) ---------- */
+let HOTF='',HOTN=30;
+function hotList(){if(!PX||!ALL.length)return [];const seen=new Set();
+  return ALL.filter(c=>PX.p[c.i]&&c.ks&&!c.nk&&(!HOTF||(HOTF==='L'?c.l:c.t===HOTF))).sort((a,b)=>PX.p[b.i][0]-PX.p[a.i][0]).filter(c=>!seen.has(c.k)&&seen.add(c.k))}
+function hotTile(c,i){return gcard(c).replace('<div class="gc">','<div class="gc"><span class="hrk'+(i<3?' top':'')+'">'+(i+1)+'</span>')}
+function hotRender(){const L=hotList();if(!L.length)return;
+  const h=$('#h-hot');if(h){const P=CARDS.filter(c=>c.kr&&byName(c.n)).sort((a,b)=>b.kr.m-a.kr.m).map(c=>byName(c.n));h.innerHTML=P.slice(0,12).map(hotTile).join('')}
+  const a=$('#hotall');if(a){a.innerHTML=L.slice(0,HOTN).map(hotTile).join('');$('#hotmore').hidden=HOTN>=L.length}}
+$('#hotf').addEventListener('click',e=>{const b=e.target.closest('[data-ht]');if(!b)return;HOTF=b.dataset.ht;HOTN=30;document.querySelectorAll('#hotf button').forEach(x=>x.setAttribute('aria-pressed',x===b));hotRender()});
+$('#hotmore').addEventListener('click',()=>{HOTN+=30;hotRender()});
+const byName=n=>ALL.find(c=>c.k===n);
+
+/* ---------- 내 컬렉션 ---------- */
+let COL=store.get('yp-col',{});
+const saveCol=()=>store.set('yp-col',COL);
+function addCol(id,d){const q=Math.max(0,(COL[id]||0)+d);if(q)COL[id]=q;else delete COL[id];saveCol();colRender();frender();
+  if(d>0)toast('컬렉션에 담았어요 ('+q+'장)');if($('#dlg').open)openCard(id,true)}
+function valOf(c){const k=krOf(c);if(k)return [k,k,'국내'];const o=ovs(c.i);if(o)return [o[0],o[1]||o[0],'해외'];return null}
+function colRender(){const box=$('#coll');if(!box||!ALL.length)return;
+  const ids=Object.keys(COL).map(Number).filter(id=>BYID.has(id));
+  let now=0,prev=0,cnt=0,np=0;
+  const rows=ids.map(id=>{const c=BYID.get(id),q=COL[id],v=valOf(c);cnt+=q;if(v){now+=v[0]*q;prev+=v[1]*q}else np+=q;
+    return {c,q,v}}).sort((a,b)=>(b.v?b.v[0]*b.q:0)-(a.v?a.v[0]*a.q:0));
+  const d=now-prev,pct=prev?d/prev*100:0;
+  $('#colsum').innerHTML=cnt?'<div class="cs"><span class="lab">총 가치 · '+cnt+'장</span><div class="cv">'+W(now)+'<small>원</small></div><div class="cd '+(d>0?'up':d<0?'dn':'')+'">어제 대비 '+(d>0?'+':'')+W(d)+'원 ('+(d>0?'+':'')+pct.toFixed(1)+'%)</div>'+(np?'<div class="ver">가격 정보가 없는 '+np+'장은 합계에서 빠졌어요</div>':'')+(PX?'<div class="ver">해외 시세 '+esc(PX.d)+' 기준</div>':'<div class="ver">해외 시세는 사이트 공개 후 매일 자동 갱신돼요</div>')+'</div>'
+    :'<div class="cs empty0"><span class="lab">아직 담은 카드가 없어요</span><p>아래 검색창에서 가진 카드를 찾거나, 카드 화면의 「＋ 컬렉션」 버튼을 눌러 담아보세요.</p></div>';
+  box.innerHTML=rows.map(({c,q,v})=>'<div class="cr">'+imgTag(c,'cth')+'<div><button type="button" class="cn" data-open="'+c.i+'">'+esc(c.k)+'</button><div class="ver">'+(v?v[2]+' 1장 '+W(v[0])+'원 '+chgTag(v[0],v[1]):'가격 정보 없음')+'</div></div>'+
+    '<div class="qty"><button type="button" data-col="'+c.i+'" data-d="-1" aria-label="한 장 빼기">−</button><b>'+q+'</b><button type="button" data-col="'+c.i+'" aria-label="한 장 더">＋</button></div><div class="sub">'+(v?W(v[0]*q)+'원':'—')+'</div></div>').join('');
+}
+$('#cq').addEventListener('input',()=>{const raw=$('#cq').value.trim(),q=norm(raw);if(!q||!ALL.length){$('#cqr').innerHTML='';return}
+  const codeLike=/^[a-z0-9]{3,5}(kr\d*)?$/.test(q)&&/\d|kr/.test(q);const sc=[];for(const c of ALL){const r=match(c,q,codeLike);if(r>=0)sc.push([r,c])}
+  sc.sort((a,b)=>a[0]-b[0]||a[1].k.length-b[1].k.length);
+  $('#cqr').innerHTML=sc.slice(0,8).map(([r,c])=>'<button type="button" data-col="'+c.i+'"><span>'+esc(c.k)+'</span><small>'+esc(kindName(c))+(COL[c.i]?' · '+COL[c.i]+'장 보유':'')+'</small><em>＋ 담기</em></button>').join('')||'<p class="note">찾는 카드가 없어요</p>'});
+$('#cq').addEventListener('focus',loadData,{once:true});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-col]');if(!b)return;addCol(+b.dataset.col,+(b.dataset.d||1));if(b.closest('#cqr'))$('#cq').dispatchEvent(new Event('input'))});
+
+/* ---------- 보기 방식 ---------- */
+let VMODE=store.get('yp-view','grid');
+function setView(v){VMODE=v;store.set('yp-view',v);document.querySelectorAll('#fview button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));$('#fres').classList.toggle('gg',v==='grid');frender()}
+$('#fview').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)});
+
+/* ---------- 전체 카드 검색 ---------- */
+function priceBlock(c){
+  const tc=tracked(c.k);let pr='<div class="pr">';const o=ovs(c.i);
+  pr+=o?'<div><span class="lab">해외 시세 · TCGplayer·Cardmarket 중 낮은 값 원화 환산</span><div class="yen">약 '+W(o[0])+'원 '+chgTag(o[0],o[1])+'</div><div class="ver">영문판 기준 · '+esc(PX.d)+'</div></div>':'<div><span class="lab">해외 시세</span><div class="ver">'+(PX?'해외 판매 정보가 없어요':'사이트 공개 후 매일 자동으로 갱신돼요')+'</div></div>';
+  if(!(tc&&tc.kr))pr+='<div><span class="lab">국내 시세</span><div class="ver">아직 조사 전이에요 · 아래 네이버쇼핑·번개장터에서 확인</div></div>';
+  if(tc&&tc.kr)pr+='<div><span class="lab">한판 · 번개장터 매물 중간값</span><div class="yen">'+tc.kr.m.toLocaleString('ko-KR')+'원</div><div class="ver">'+esc(tc.kr.c)+' · 매물 '+tc.kr.n+'개 · '+DATE+'</div></div>';
+  if(tc)pr+='<div><span class="lab">일판 최저 · 유유테이</span><div class="yen">'+yen(tc.lo[2])+'</div><div class="ver">≈ '+won(tc.lo[2])+'</div></div>';
+  pr+='<a class="pl" href="'+bj(c.k)+'" target="_blank" rel="noopener">한판 시세 보기 · 번개장터</a>';
+  if(c.j)pr+='<a class="pl" href="'+yj(c.j)+'" target="_blank" rel="noopener">일판 시세 보기 · 유유테이</a>';
+  pr+='<div class="pl2"><a href="'+nv(c.k)+'" target="_blank" rel="noopener">네이버쇼핑</a><a href="'+jn(c.k)+'" target="_blank" rel="noopener">중고나라</a></div>';
+  if(c.i)pr+='<a class="pl" href="'+odb(c.i)+'" target="_blank" rel="noopener">그림·효과 보기 · 공식 DB</a><a class="pl" href="'+qa(c.i)+'" target="_blank" rel="noopener">판정 Q&amp;A 보기 · 공식 DB (일본어)</a>';
+  return pr+'</div>';
+}
+const tagsOf=c=>(c.nk?'<span class="un">한글명 미정</span>':'')+(c.u?'<span class="un">한판 미발매</span>':'')+(c.f||[]).map(x=>'<span>'+esc(x)+'</span>').join('')+(c.l?'<span class="ban">'+esc(c.l)+'</span>':'');
+const atkOf=c=>c.s?'<div class="atk">공격력 '+(c.s[0]??'?')+(c.s[1]!=null?' · 수비력 '+c.s[1]:'')+'</div>':'';
+const actBtns=c=>'<button type="button" class="mini'+(FAV.has(c.i)?' on':'')+'" data-fav="'+c.i+'">'+(FAV.has(c.i)?'★ 관심 카드':'☆ 관심 추가')+'</button><button type="button" class="mini" data-add="'+c.i+'">＋ 덱에 담기</button><button type="button" class="mini" data-col="'+c.i+'">＋ 컬렉션'+(COL[c.i]?' ('+COL[c.i]+'장)':'')+'</button>';
+function fcard(c,idx){
+  const vs=c.ks||[];const open=c._o;
+  const vl=(open?vs:vs.slice(0,3)).map(v=>'<div><b>'+esc(v[0])+'</b> · '+esc(v[1]||'레어도 미상')+'</div>').join('');
+  const more=vs.length>3?'<button type="button" data-o="'+idx+'">'+(open?'접기':'한글판 버전 '+vs.length+'개 모두 보기')+'</button>':'';
+  return '<div class="rc"><a class="thumb" href="'+(c.i?odb(c.i):dbl(c.k))+'" target="_blank" rel="noopener" aria-label="'+esc(c.k)+' 그림·효과 보기 (공식 DB)"><span>그림·효과<br>보기</span></a>'+
+   '<div><h3><button type="button" data-open="'+c.i+'">'+esc(c.k)+'</button></h3><div class="alt">'+esc(c.j||'')+(c.e?' · '+esc(c.e):'')+'</div><div class="tags">'+tagsOf(c)+'</div>'+atkOf(c)+'<div class="acts">'+actBtns(c)+'<a class="mini" href="/card/'+c.i+'/">카드 페이지</a></div></div>'+
+   '<div class="vers"><span class="lab">한글판 수록 버전</span>'+(vl||'<div>한글판 수록 정보 없음</div>')+more+'</div>'+priceBlock(c)+'</div>';
+}
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const cho=s=>[...s].map(ch=>{const n=ch.charCodeAt(0)-44032;return n>=0&&n<11172?CHO[Math.floor(n/588)]:ch}).join('').normalize('NFKC');
+const isCho=q=>/^[\u1100-\u1112ㄱ-ㅎ]+$/.test(q);
+function match(c,q,codeLike){
+  const k=c._k||(c._k=norm(c.k)),j=c._j||(c._j=norm(c.j)),e=c._e||(c._e=norm(c.e));
+  if(isCho(q)){const ck=c._ch||(c._ch=cho(k));return ck===q?0:ck.startsWith(q)?1:ck.includes(q)?2:-1}
+  if(k===q||j===q||e===q)return 0;
+  if(codeLike&&(c.ks||[]).some(v=>norm(v[0]).startsWith(q)))return 0;
+  if(k.startsWith(q))return 1;
+  if(k.includes(q)||j.includes(q)||e.includes(q))return 2;
+  return -1;
+}
+function fsearch(){
+  if(!ALL.length)return;
+  const raw=$('#fq').value.trim(),q=norm(raw),kind=$('#fkind').value,attr=$('#fattr').value,ban=$('#fban').value,race=$('#frace').value,lv=$('#flv').value,atk=$('#fatk').value,def=$('#fdef').value,th=THN.get($('#fth').value.trim());
+  const codeLike=/^[a-z0-9]{3,5}(kr\d*)?$/.test(q)&&/\d|kr/.test(q);
+  const pass=c=>(ft===''||(ft==='FAV'?FAV.has(c.i):ft==='U'?c.u:c.t===ft))&&(!kind||(c.f||[]).some(x=>x.split('·').includes(kind)))&&(!attr||(c.f||[]).includes(attr))&&(!ban||c.l===ban)&&(!race||(c.f||[])[0]===race)&&(!lv||(c.f||[]).includes(lv))&&(atk===''||(c.s&&c.s[0]!=null&&c.s[0]>=+atk))&&(def===''||(c.s&&c.s[1]!=null&&c.s[1]>=+def))&&(!th||th.has(c.i));
+  if(!q){
+    const any=kind||attr||ban||ft||race||lv||atk!==''||def!==''||th;
+    FL=any?ALL.filter(pass):(()=>{const seen=new Set();return ALL.filter(c=>CARDS.some(t=>t.n===c.k)&&!seen.has(c.k)&&seen.add(c.k))})();if(ft==='U')FL.sort((a,b)=>b.i-a.i);
+  }else{
+    const sc=[];for(const c of ALL){if(!pass(c))continue;const r=match(c,q,codeLike);if(r>=0)sc.push([r,c])}
+    sc.sort((a,b)=>a[0]-b[0]||a[1].k.length-b[1].k.length);FL=sc.map(x=>x[1]);
+  }
+  $('#fmeta').textContent=q?('「'+raw+'」 검색 결과 '+FL.length.toLocaleString('ko-KR')+'장'):(ft==='FAV'?'★ 관심 카드 '+FL.length+'장':ft==='U'&&!(kind||attr||ban)?'일본판으로만 나오고 한글판은 아직 없는 카드 '+FL.length+'장이에요. 최신 카드부터 보여드려요.':(kind||attr||ban||ft||race||lv||atk!==''||def!==''||th)?(th?'카드군 「'+$('#fth').value.trim()+'」 ':'')+'조건에 맞는 카드 '+FL.length.toLocaleString('ko-KR')+'장':'전체 '+ALL.length.toLocaleString('ko-KR')+'장 중 시세 조사가 끝난 인기 카드부터 보여드려요. 아무 카드나 검색해 보세요.');
+  frender();
+}
+function frender(){
+  $('#fres').innerHTML=FL.length?FL.slice(0,fshow).map((c,i)=>VMODE==='grid'?gcard(c):fcard(c,i)).join(''):'<div class="empty">'+(ft==='FAV'?'아직 관심 카드가 없어요. 카드의 ☆ 버튼을 눌러 담아보세요.':'찾는 카드가 없어요. 이름을 조금 짧게 입력해 보세요.')+'</div>';
+  $('#fmore').style.display=FL.length>fshow?'':'none';
+}
+let ft2;$('#fq').addEventListener('input',()=>{clearTimeout(ft2);ft2=setTimeout(()=>{fshow=20;fsearch()},180)});
+['#fkind','#fattr','#fban','#frace','#flv','#fth'].forEach(id=>$(id).addEventListener('change',()=>{fshow=20;fsearch()}));
+['#fatk','#fdef'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(ft2);ft2=setTimeout(()=>{fshow=20;fsearch()},250)}));
+$('#freset').addEventListener('click',()=>{['#fkind','#fattr','#fban','#frace','#flv','#fatk','#fdef','#fth'].forEach(i=>$(i).value='');fshow=20;fsearch()});
+function setTheme(name){$('#fth').value=name;$('#fq').value='';ft='';document.querySelectorAll('#ftabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===''));fshow=40;if($('#dlg').open)$('#dlg').close();location.hash='cards';fsearch()}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-theme]');if(t){setTheme(t.dataset.theme)}});
+function fillFilters(){const rc=new Map(),lc=new Set();ALL.forEach(c=>{if(c.t==='M'&&c.f&&c.f[0])rc.set(c.f[0],(rc.get(c.f[0])||0)+1);(c.f||[]).forEach(x=>{if(/^(레벨|랭크|링크) \d+$/.test(x))lc.add(x)})});
+  $('#frace').innerHTML='<option value="">모든 종족</option>'+[...rc.keys()].sort((a,b)=>a.localeCompare(b,'ko')).map(r=>'<option>'+esc(r)+'</option>').join('');
+  const ord=x=>({'레벨':0,'랭크':1,'링크':2}[x.split(' ')[0]])*100+ +x.split(' ')[1];
+  $('#flv').innerHTML='<option value="">레벨·랭크·링크</option>'+[...lc].sort((a,b)=>ord(a)-ord(b)).map(r=>'<option>'+r+'</option>').join('')}
+$('#ftabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ft=b.dataset.t;document.querySelectorAll('#ftabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));fshow=20;fsearch()});
+$('#fmore').addEventListener('click',()=>{fshow+=VMODE==='grid'?30:20;frender()});
+document.addEventListener('click',e=>{
+  const o=e.target.closest('button[data-o]');if(o&&o.closest('#fres')){const c=FL[+o.dataset.o];c._o=!c._o;frender();return}
+  const f=e.target.closest('[data-fav]');if(f){const id=+f.dataset.fav;FAV.has(id)?FAV.delete(id):FAV.add(id);saveFav();toast(FAV.has(id)?'관심 카드에 담았어요':'관심 카드에서 뺐어요');if(ft==='FAV')fsearch();else frender();if($('#dlg').open)openCard(id,true);return}
+  const a=e.target.closest('[data-add]');if(a){addDeck(+a.dataset.add);return}
+  const op=e.target.closest('[data-open]');if(op){openCard(+op.dataset.open);return}
+  const sh=e.target.closest('[data-share]');if(sh){copy(location.href.split('#')[0]+'#c-'+sh.dataset.share,'카드 링크를 복사했어요');return}
+});
+
+/* ---------- 카드 상세 ---------- */
+function openCard(id,keep){
+  const c=BYID.get(id);if(!c)return;
+  const vs=(c.ks||[]).map(v=>'<tr><td>'+esc(v[0])+'</td><td>'+esc(v[1]||'레어도 미상')+'</td></tr>').join('');
+  $('#mdb').innerHTML='<button type="button" class="x" id="mx" aria-label="닫기">×</button><div class="mtop">'+imgTag(c,'mimg')+'<div><span class="kicker">'+kindName(c)+' 카드</span><h2>'+esc(c.k)+'</h2><div class="alt">'+esc(c.j||'')+(c.e?' · '+esc(c.e):'')+'</div><div class="tags">'+tagsOf(c)+'</div>'+atkOf(c)+
+   (THC.get(c.i)||[]).map(t=>'<button type="button" class="thc" data-theme="'+esc(t)+'">카드군 · '+esc(t)+' →</button>').join('')+'<div class="acts">'+actBtns(c)+'<button type="button" class="mini" data-share="'+c.i+'">링크 복사</button><a class="mini" href="/card/'+c.i+'/">카드 페이지 열기 →</a></div></div></div>'+
+   '<div class="grid"><div><span class="lab">한글판 수록 버전 '+(c.ks?c.ks.length:0)+'개</span>'+(vs?'<table class="vtab"><tbody>'+vs+'</tbody></table>':'<p class="note">한글판 수록 정보 없음</p>')+'</div><div>'+priceBlock(c)+'</div></div>';
+  if(!keep){try{let r=store.get('yp-recent',[]).filter(x=>x!==id);r.unshift(id);store.set('yp-recent',r.slice(0,10))}catch(e){}recentFill();}
+  if(!keep){const d=$('#dlg');if(!d.open){try{d.showModal()}catch(e){d.setAttribute('open','')}}}
+  if(location.hash!=='#c-'+id){try{history.replaceState(null,'','#c-'+id)}catch(e){}}
+}
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg'||e.target.id==='mx')$('#dlg').close()});
+$('#dlg').addEventListener('close',()=>{if(location.hash.startsWith('#c-')){try{history.replaceState(null,'','#'+(CURV.split('/')[0]||'home'))}catch(e){}}});
+function hashCard(){const m=location.hash.match(/^#c-(\d+)$/);if(m&&ALL.length)openCard(+m[1])}
+
+
+/* ---------- 이미지 저장 (1장 요약) ---------- */
+function saveImg(title,cols,file){
+  const W=1080,pad=56,lh=30,colW=(W-pad*2-24*(cols.length-1))/cols.length;
+  const rows=Math.max(...cols.map(c=>c.items.length));const H=Math.max(600,190+rows*lh+120);
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  x.fillStyle='#0a0a0b';x.fillRect(0,0,W,H);x.fillStyle='#c1121f';x.fillRect(0,0,W,8);
+  x.fillStyle='#ece7e4';x.font='700 44px "Inter","Noto Sans KR",sans-serif';x.fillText(title,pad,92);
+  x.fillStyle='#8f8885';x.font='400 20px "Noto Sans KR",sans-serif';x.fillText('유희왕 정보포털 · '+new Date().toLocaleDateString('ko-KR'),pad,128);
+  cols.forEach((c,ci)=>{const cx=pad+ci*(colW+24);x.fillStyle='#e0323d';x.font='700 24px "Noto Sans KR",sans-serif';x.fillText(c.h,cx,182);
+    x.font='400 19px "Noto Sans KR",sans-serif';x.fillStyle='#ece7e4';
+    c.items.forEach((t,i)=>{let s=t;while(x.measureText(s).width>colW-8&&s.length>2)s=s.slice(0,-2)+'…';x.fillText(s,cx,222+i*lh)})});
+  x.fillStyle='#8f8885';x.font='400 17px "Noto Sans KR",sans-serif';x.fillText('비공식 팬 사이트 · 대회 전 공식 발표를 꼭 확인하세요',pad,H-40);
+  cv.toBlob(b=>{if(!b){toast('이미지를 만들지 못했어요');return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=file;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('이미지를 저장했어요')},'image/png');
+}
+
+$('#banimg').addEventListener('click',()=>{if(!BANG){toast('아직 불러오는 중이에요');return}
+  saveImg('OCG 금제 리스트',Object.keys(BANG).map(k=>({h:k+' '+BANG[k].length+'장',items:BANG[k].map(c=>c.k)})),'유희왕-금제.png')});
+async function saveDeckImg(){const zs=['m','e','s'].filter(z=>total(z));if(!zs.length){toast('덱이 비어 있어요');return}
+  toast('이미지를 만드는 중이에요');
+  const W0=1080,pad=40,cols=10,gap=8,tw=(W0-pad*2-gap*(cols-1))/cols,th=tw*614/421;
+  const rows=zs.map(z=>{const ids=[];Object.keys(DECK[z]).forEach(id=>{for(let k=0;k<DECK[z][id];k++)ids.push(+id)});return [z,ids]});
+  let H=150;rows.forEach(([z,ids])=>H+=50+Math.ceil(ids.length/cols)*(th+gap));H+=70;
+  const cv=document.createElement('canvas');cv.width=W0;cv.height=H;const x=cv.getContext('2d');
+  x.fillStyle='#0a0a0b';x.fillRect(0,0,W0,H);x.fillStyle='#c1121f';x.fillRect(0,0,W0,8);
+  const v=deckValue(DECK);
+  x.fillStyle='#fff';x.font='700 38px "Inter","Noto Sans KR",sans-serif';x.fillText('내 덱',pad,74);
+  x.fillStyle='#8f8885';x.font='400 19px "Noto Sans KR",sans-serif';x.fillText('메인 '+total('m')+' · 엑스트라 '+total('e')+' · 사이드 '+total('s')+'   ·   약 '+W(v.sum)+'원   ·   유희왕 정보포털',pad,112);
+  const load=id=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src='img/'+id+'.jpg';setTimeout(()=>r(null),6000)});
+  const uniq=[...new Set(rows.flatMap(r=>r[1]))];const imgs=new Map();(await Promise.all(uniq.map(load))).forEach((im,i)=>imgs.set(uniq[i],im));
+  let y=150;for(const [z,ids] of rows){x.fillStyle='#e0323d';x.font='700 22px "Noto Sans KR",sans-serif';x.fillText((z==='m'?'메인':z==='e'?'엑스트라':'사이드')+' '+ids.length+'장',pad,y+26);y+=44;
+    ids.forEach((id,i)=>{const cx=pad+(i%cols)*(tw+gap),cy=y+Math.floor(i/cols)*(th+gap);const im=imgs.get(id);
+      if(im)x.drawImage(im,cx,cy,tw,th);else{x.fillStyle='#1c1618';x.fillRect(cx,cy,tw,th);x.fillStyle='#e8dccd';x.font='600 12px "Noto Sans KR",sans-serif';
+        const name=(BYID.get(id)||{}).k||'';let line='',ly=cy+20;for(const ch of name){if(x.measureText(line+ch).width>tw-10){x.fillText(line,cx+5,ly);line=ch;ly+=15}else line+=ch}x.fillText(line,cx+5,ly)}});
+    y+=Math.ceil(ids.length/cols)*(th+gap)+6}
+  x.fillStyle='#6f6865';x.font='400 15px "Noto Sans KR",sans-serif';x.fillText('카드 이미지 ©KONAMI · 비공식 팬 사이트',pad,H-28);
+  let ok=true;cv.toBlob(b=>{if(!b){toast('이미지를 만들지 못했어요');return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='유희왕-덱.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('덱 이미지를 저장했어요')},'image/png')}
+document.addEventListener('click',e=>{if(e.target.closest('#dimg'))saveDeckImg()});
+/* ---------- 금제 ---------- */
+let BANG=null;
+function renderBan(){
+  const g={'금지':[],'제한':[],'준제한':[]};ALL.forEach(c=>{if(g[c.l])g[c.l].push(c)});
+  const rule={'금지':'덱에 넣을 수 없어요','제한':'1장까지','준제한':'2장까지'};
+  BANG=g;
+  $('#banl').innerHTML=Object.keys(g).map(k=>'<div class="bcol"><h3>'+k+' <small>'+g[k].length+'장</small></h3><p class="rule">'+rule[k]+'</p><ul>'+g[k].sort((a,b)=>a.k.localeCompare(b.k,'ko')).map(c=>'<li><button type="button" data-open="'+c.i+'">'+esc(c.k)+'</button></li>').join('')+'</ul></div>').join('');
+}
+
+/* ---------- 덱 빌더 ---------- */
+let DECK=store.get('yp-deck',{m:{},e:{},s:{}}),HAND=5;
+const saveDeck=()=>store.set('yp-deck',DECK);
+const total=z=>Object.values(DECK[z]).reduce((a,b)=>a+b,0);
+const owned=id=>(DECK.m[id]||0)+(DECK.e[id]||0)+(DECK.s[id]||0);
+function comb(n,k){if(k<0||k>n)return 0;k=Math.min(k,n-k);let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r}
+const prob=(N,K,n)=>N<=0||n<=0||n>N?0:1-comb(N-K,n)/comb(N,n);
+function addDeck(id){
+  const c=BYID.get(id);if(!c)return;
+  const max=maxOf(c);
+  if(owned(id)>=max){toast(max===0?'금지 카드라 넣을 수 없어요':'「'+c.k+'」은(는) '+max+'장까지예요');return}
+  const z=$('#dside').checked?'s':(c.x?'e':'m');
+  DECK[z][id]=(DECK[z][id]||0)+1;saveDeck();renderDeck();toast('「'+c.k+'」 '+(z==='m'?'메인':z==='e'?'엑스트라':'사이드')+' 덱에 담았어요');
+}
+function renderDeck(){
+  const N=total('m');
+  const L=z=>{const ids=Object.keys(DECK[z]).map(Number).filter(id=>DECK[z][id]>0);
+    if(!ids.length)return '<li class="dempty">비어 있어요. 위에서 카드를 검색해 담아보세요.</li>';
+    return ids.map(id=>{const c=BYID.get(id)||{k:ALL.length?'알 수 없는 카드':'불러오는 중',l:''},q=DECK[z][id],over=ALL.length&&owned(id)>maxOf(c);
+      const pp=z==='m'&&N?'<span class="pp">'+(N>=HAND?'첫 패 '+(prob(N,q,HAND)*100).toFixed(1)+'%':'첫 패 —')+'</span>':'<span></span>';
+      return '<li><span class="q">'+q+'</span><span'+(over?' class="warnr"':'')+'><button type="button" style="all:unset;cursor:pointer" data-open="'+id+'">'+esc(c.k)+'</button>'+(c.l?' · '+esc(c.l):'')+'</span>'+pp+'<span class="bb"><button type="button" aria-label="1장 빼기" data-dm="'+z+':'+id+'">−</button><button type="button" aria-label="1장 더" data-dp="'+z+':'+id+'">＋</button></span></li>'}).join('')};
+  $('#lm').innerHTML=L('m');$('#le').innerHTML=L('e');$('#ls').innerHTML=L('s');
+  const E=total('e'),S=total('s');
+  $('#cm').textContent=N+'장 / 40~60';$('#cm').className=N&&(N<40||N>60)?'bad':'';
+  $('#ce').textContent=E+'장 / 최대 15';$('#ce').className=E>15?'bad':'';
+  $('#cs').textContent=S+'장 / 최대 15';$('#cs').className=S>15?'bad':'';
+  const probs=[];if(N&&N<40)probs.push('메인 덱이 '+(40-N)+'장 부족해요');if(N>60)probs.push('메인 덱이 60장을 넘었어요');if(E>15)probs.push('엑스트라 덱이 15장을 넘었어요');if(S>15)probs.push('사이드 덱이 15장을 넘었어요');
+  if(ALL.length){const ids=new Set([...Object.keys(DECK.m),...Object.keys(DECK.e),...Object.keys(DECK.s)].map(Number));
+    ids.forEach(id=>{const c=BYID.get(id);if(c&&owned(id)>maxOf(c))probs.push('「'+c.k+'」 '+(c.l||'3장 초과')+' 위반 ('+owned(id)+'/'+maxOf(c)+')')})}
+  $('#dchk').innerHTML=!(N||E||S)?'아직 덱이 비어 있어요.':probs.length?'<span style="color:var(--red2)">'+probs.map(esc).join('<br>')+'</span>':'<span style="color:#8fc59b">규칙에 맞는 덱이에요.</span> 메인 '+N+' · 엑스트라 '+E+' · 사이드 '+S;
+  $('#dfirst').textContent=HAND===5?'선공 5장 기준 (누르면 후공)':'후공 6장 기준 (누르면 선공)';
+  if(N>=HAND)$('#pN').value=N;calc();
+}
+document.addEventListener('click',e=>{const m=e.target.closest('[data-dm],[data-dp]');if(!m)return;const [z,id]=(m.dataset.dm||m.dataset.dp).split(':');
+  if(m.dataset.dp){const c=BYID.get(+id);if(c&&owned(+id)>=maxOf(c)){toast(maxOf(c)+'장까지예요');return}DECK[z][id]=(DECK[z][id]||0)+1}else{DECK[z][id]=(DECK[z][id]||0)-1;if(DECK[z][id]<=0)delete DECK[z][id]}
+  saveDeck();renderDeck()});
+const dsug=$('#dsug');let dto;
+$('#dq').addEventListener('input',()=>{clearTimeout(dto);dto=setTimeout(()=>{const q=norm($('#dq').value.trim());if(!q||!ALL.length){dsug.hidden=true;return}
+  const r=[];for(const c of ALL){const m=match(c,q,false);if(m>=0)r.push([m,c])}
+  r.sort((a,b)=>a[0]-b[0]||a[1].k.length-b[1].k.length);
+  dsug.innerHTML=r.slice(0,12).map(([,c])=>'<button type="button" data-pick="'+c.i+'">'+esc(c.k)+'<small>'+kindName(c)+(c.l?' · '+esc(c.l):'')+'</small></button>').join('')||'<button type="button" disabled>찾는 카드가 없어요</button>';
+  dsug.hidden=false},150)});
+dsug.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;addDeck(+b.dataset.pick);$('#dq').focus()});
+document.addEventListener('click',e=>{if(!e.target.closest('.dsearch'))dsug.hidden=true});
+$('#dq').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=dsug.querySelector('[data-pick]');if(b){e.preventDefault();addDeck(+b.dataset.pick)}}if(e.key==='Escape')dsug.hidden=true});
+$('#dfirst').addEventListener('click',()=>{HAND=HAND===5?6:5;$('#pn').value=HAND;renderDeck()});
+$('#dclear').addEventListener('click',()=>{$('#dclr').hidden=false});
+$('#dclrN').addEventListener('click',()=>{$('#dclr').hidden=true});
+$('#dclrY').addEventListener('click',()=>{DECK={m:{},e:{},s:{}};saveDeck();$('#dclr').hidden=true;renderDeck();toast('덱을 비웠어요')});
+function deckCode(){return ['m','e','s'].map(z=>Object.keys(DECK[z]).filter(id=>DECK[z][id]>0).map(id=>(+id).toString(36)+(DECK[z][id]>1?'.'+DECK[z][id]:'')).join('_')).join('~')}
+function deckFrom(code){const D={m:{},e:{},s:{}};code.split('~').forEach((part,i)=>{const z='mes'[i];if(!z||!part)return;part.split('_').forEach(t=>{const [a,b]=t.split('.');const id=parseInt(a,36),q=Math.min(3,Math.max(1,+b||1));if(id>0)D[z][id]=q})});return D}
+$('#dshare').addEventListener('click',()=>{if(!total('m')&&!total('e')&&!total('s')){toast('덱이 비어 있어요');return}copy(location.href.split('#')[0].split('?')[0]+'#d-'+deckCode(),'덱 공유 링크를 복사했어요. 받은 사람이 열면 이 덱이 그대로 보여요')});
+function hashDeck(){const m=location.hash.match(/^#d-([0-9a-z._~]*)$/);if(!m)return false;
+  const D=deckFrom(m[1]);if(!Object.keys(D.m).length&&!Object.keys(D.e).length&&!Object.keys(D.s).length)return false;
+  if(deckCode()!==m[1]){store.set('yp-deck-bak',DECK);DECK=D;saveDeck();$('#dimp').hidden=false}
+  renderDeck();show('deck','deck');try{history.replaceState(null,'','#deck')}catch(e){}return true}
+$('#dundo').addEventListener('click',()=>{const b=store.get('yp-deck-bak',null);if(b){DECK=b;saveDeck();renderDeck()}$('#dimp').hidden=true;toast('원래 덱으로 되돌렸어요')});
+$('#dkeep').addEventListener('click',()=>{$('#dimp').hidden=true});
+$('#dcopy').addEventListener('click',()=>{const t=['m','e','s'].map(z=>{const ids=Object.keys(DECK[z]);if(!ids.length)return '';return (z==='m'?'메인 덱':z==='e'?'엑스트라 덱':'사이드 덱')+' ('+total(z)+')\n'+ids.map(id=>DECK[z][id]+'x '+((BYID.get(+id)||{}).k||id)).join('\n')}).filter(Boolean).join('\n\n');
+  if(!t){toast('덱이 비어 있어요');return}copy(t+'\n\n유희왕 정보포털에서 만든 덱','덱 리스트를 복사했어요')});
+function calc(){const N=+$('#pN').value,K=+$('#pK').value,n=+$('#pn').value;
+  if(!(N>0&&K>=0&&n>0)||K>N||n>N){$('#pres').innerHTML='<small>숫자를 확인해 주세요</small>';return}
+  $('#pres').innerHTML=(prob(N,K,n)*100).toFixed(1)+'%<small>'+N+'장 덱에 '+K+'장 넣었을 때, '+n+'장 안에 1장 이상 뽑을 확률</small>'}
+['#pN','#pK','#pn'].forEach(id=>$(id).addEventListener('input',calc));
+
+/* ---------- 데이터 불러오기 ---------- */
+let LOADING=false;const THN=new Map(),THC=new Map();let THEMES=[];
+function loadThemes(){fetch('themes.json').then(r=>r.ok?r.json():[]).then(t=>{THEMES=t;t.forEach(([ko,en,sl,ids])=>{THN.set(ko,new Set(ids));ids.forEach(i=>{if(!THC.has(i))THC.set(i,[]);THC.get(i).push(ko)})});
+  $('#thlist').innerHTML=t.map(x=>'<option value="'+esc(x[0])+'">'+esc(x[1])+' · '+x[3].length+'장</option>').join('');if($('#dlg').open){const m=location.hash.match(/^#c-(\d+)$/);if(m)openCard(+m[1],true)}}).catch(()=>{})}
+function loadData(){if(LOADING)return;LOADING=true;loadThemes();loadPrices();
+fetch('cards.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{ALL=d;d.forEach(c=>BYID.set(c.i,c));
+  if($('#allcnt'))$('#allcnt').textContent=d.length.toLocaleString('ko-KR');fillFilters();colRender();setView(VMODE);hotRender();rows();rank();homeFill();fsearch();renderBan();renderDeck();hashCard();const nb=d.filter(c=>c.l==='금지').length;$('#t-ban').textContent='금지 '+nb+'장';$('#t-cards').textContent=d.length.toLocaleString('ko-KR')+'장';const nu=d.filter(c=>c.u).length;if($('#w-u'))$('#w-u').textContent=nu;recentFill();if(location.hash.startsWith('#d-'))hashDeck()})
+ .catch(()=>{LOADING=false;$('#fmeta').textContent='카드 데이터를 불러오지 못했어요. 새로고침해 주세요.';$('#banl').innerHTML='<p class="note" style="padding:20px">불러오지 못했어요.</p>'});
+}
+renderDeck();calc();
+
+rows();rank();packs();
+/* ---------- 화면 전환 ---------- */
+const VIEWS={home:[],cards:['search'],prices:['price','mycol','shops'],deck:['deck','ban'],news:['packs','events'],guide:['basics','anime','essentials','community'],board:['decks','trade','talk']};
+let CURV='';
+function show(v,sub){
+  Object.keys(VIEWS).forEach(k=>{const el=document.getElementById('v-'+k);if(el)el.hidden=k!==v});
+  const subs=VIEWS[v];if(subs.length){const act=sub&&subs.includes(sub)?sub:subs[0];
+    subs.forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=id!==act});
+    document.querySelectorAll('#v-'+v+' .subnav a').forEach(a=>a.setAttribute('aria-selected',a.dataset.sub===act));}
+  document.querySelectorAll('#nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  const changed=CURV!==v+'/'+(sub||'');CURV=v+'/'+(sub||'');
+  if(changed)window.scrollTo(0,0);
+  const T={home:'유희왕 정보포털',cards:'카드 검색',prices:'카드 시세',deck:'덱 빌더',news:'소식',guide:'가이드',board:'커뮤니티'};
+  document.title=(v==='home'?'':T[v]+' · ')+'유희왕 정보포털';
+}
+function route(){
+  const h=location.hash.slice(1);
+  if(h&&h!=='home')loadData();
+  if(!/^c-\d+$/.test(h)&&$('#dlg').open)$('#dlg').close();
+  if(boardRoute(h))return;
+  if(/^d-/.test(h)){if(!ALL.length){show('deck','deck');return}if(hashDeck())return}
+  if(/^c-\d+$/.test(h)){if(!CURV)show('cards');hashCard();return}
+  if(VIEWS[h]){show(h);return}
+  for(const k in VIEWS)if(VIEWS[k].includes(h)){show(k,h);return}
+  show('home');
+}
+window.addEventListener('hashchange',route);
+function recentFill(){const r=store.get('yp-recent',[]).filter(id=>BYID.has(id));const b=$('#h-recent-box');if(!b)return;b.hidden=!r.length;
+  $('#h-recent').innerHTML=r.map(id=>'<button type="button" class="chip" data-open="'+id+'">'+esc(BYID.get(id).k)+'</button>').join('')}
+$('#h-recent-clr').addEventListener('click',()=>{store.set('yp-recent',[]);recentFill()});
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-ft]');if(!a)return;ft=a.dataset.ft;document.querySelectorAll('#ftabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===ft));$('#fq').value='';fshow=20;loadData();fsearch()});
+function homeFill(){
+  const rec=PACKS.filter(p=>!['대회','프로모션','동봉'].includes(p[1])).slice(0,5);
+  $('#h-packs').innerHTML=rec.map(p=>'<div class="hl"><time>'+p[0].slice(5).replace('/','.')+'</time><span>'+esc(p[2])+'</span><span class="m">'+esc(p[1].replace(' 부스터 팩',' 부스터'))+'</span></div>').join('');
+  $('#h-rank').innerHTML=[...CARDS].sort((a,b)=>b.hi[2]-a.hi[2]).slice(0,5).map((c,i)=>{const x=byName(c.n);return '<div class="hl hli"><time>'+(i+1)+'위</time>'+(x?'<button type="button" class="hlimg" data-open="'+x.i+'">'+imgTag(x,'cimg')+'</button>':'')+'<span>'+esc(c.n)+' <span class="m">'+esc(c.hi[0])+'</span></span><span class="r">'+yen(c.hi[2])+'</span></div>'}).join('');
+  $('#t-pack').textContent=rec[0][2];$('#t-packd').textContent=rec[0][0].replace(/\//g,'.')+' 발매 · 연대표 보기';
+}
+/* ================= 커뮤니티 (거래·토론) =================
+   FB 값이 비어 있으면 미리보기 모드: 글이 이 브라우저에만 저장된다.
+   FB를 채우면 Firebase Realtime Database(REST)로 모든 방문자가 함께 쓴다. */
+const FB={apiKey:'AIzaSyDAc4iBtdhCECMB2qkF83g59wLHmcG_K-Y',db:'https://yugiohportal-default-rtdb.asia-southeast1.firebasedatabase.app'};   // 예: {apiKey:'AIza...', db:'https://yugiohportal-default-rtdb.asia-southeast1.firebasedatabase.app'}
+const LIVE=!!(FB.apiKey&&FB.db);
+const BOARDS={decks:'덱 공유',trade:'카드 거래',talk:'토론·질문'};
+const TCAT=['팝니다','삽니다','교환'],QCAT=['환경 토론','덱 질문','룰 질문','정보','잡담'];
+const now=()=>Date.now();
+const pid=()=>{const t=now().toString(36).padStart(9,'0');let r='';const a='abcdefghijklmnopqrstuvwxyz0123456789';const b=new Uint8Array(8);crypto.getRandomValues(b);b.forEach(x=>r+=a[x%36]);return t+r};
+const ago=ts=>{const s=(now()-ts)/1000;if(s<60)return '방금';if(s<3600)return Math.floor(s/60)+'분 전';if(s<86400)return Math.floor(s/3600)+'시간 전';if(s<86400*7)return Math.floor(s/86400)+'일 전';const d=new Date(ts);return (d.getMonth()+1)+'.'+d.getDate()};
+
+/* ---- 저장소: 미리보기(로컬) ---- */
+const LocalDB={
+  _g(){return store.get('yp-board',{posts:{trade:{},talk:{}},cm:{},likes:{},reps:{}})},_s(d){store.set('yp-board',d)},
+  uid(){let u=store.get('yp-uid','');if(!u){u='local-'+pid();store.set('yp-uid',u)}return u},
+  async list(b){const d=this._g();d.posts[b]=d.posts[b]||{};return Object.entries(d.posts[b]||{}).map(([id,p])=>({...p,id}))},
+  async get(b,id){const p=(this._g().posts[b]||{})[id];return p?{...p,id}:null},
+  async put(b,p){const d=this._g();const id=pid();d.posts[b]=d.posts[b]||{};d.posts[b][id]={...p,ts:now(),uid:this.uid(),cc:0,lk:0,rp:0};this._s(d);return id},
+  async patch(b,id,o){const d=this._g();Object.assign(d.posts[b][id],o);this._s(d)},
+  async comments(id){return Object.entries(this._g().cm[id]||{}).map(([k,c])=>({...c,id:k})).sort((a,b)=>a.ts-b.ts)},
+  async comment(b,id,c){const d=this._g();(d.cm[id]=d.cm[id]||{})[pid()]={...c,ts:now(),uid:this.uid()};d.posts[b][id].cc=(d.posts[b][id].cc||0)+1;this._s(d)},
+  async like(b,id){const d=this._g(),u=this.uid();d.likes[id]=d.likes[id]||{};if(d.likes[id][u])return false;d.likes[id][u]=1;d.posts[b][id].lk=(d.posts[b][id].lk||0)+1;this._s(d);return true},
+  async view(b,id){const d=this._g();if(d.posts[b]&&d.posts[b][id]){d.posts[b][id].vw=(d.posts[b][id].vw||0)+1;this._s(d)}},
+  async report(b,id){const d=this._g(),u=this.uid();d.reps[id]=d.reps[id]||{};if(d.reps[id][u])return false;d.reps[id][u]=1;d.posts[b][id].rp=(d.posts[b][id].rp||0)+1;this._s(d);return true}
+};
+
+/* ---- 저장소: Firebase REST ---- */
+const FireDB={
+  tok:null,
+  async auth(){let a=store.get('yp-fbauth',null);
+    if(a&&a.exp>now()+60000){this.tok=a;return a}
+    let r;
+    if(a&&a.refresh){r=await fetch('https://securetoken.googleapis.com/v1/token?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.refresh)});
+      if(r.ok){const j=await r.json();a={id:j.id_token,refresh:j.refresh_token,uid:j.user_id,exp:now()+(+j.expires_in)*1000};store.set('yp-fbauth',a);this.tok=a;return a}}
+    r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({returnSecureToken:true})});
+    if(!r.ok)throw new Error('auth');const j=await r.json();
+    a={id:j.idToken,refresh:j.refreshToken,uid:j.localId,exp:now()+(+j.expiresIn)*1000};store.set('yp-fbauth',a);this.tok=a;return a},
+  uid(){const a=store.get('yp-fbauth',null);return a?a.uid:''},
+  async _get(path,q){const r=await fetch(FB.db+'/'+path+'.json'+(q?'?'+q:''));if(!r.ok)throw new Error('read');return r.json()},
+  async _upd(obj){const a=await this.auth();const r=await fetch(FB.db+'/.json?auth='+a.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)});
+    if(!r.ok){const t=await r.text();throw new Error(/Permission/i.test(t)?'perm':'write')}},
+  async list(b){const j=await this._get('posts/'+b,'orderBy=%22ts%22&limitToLast=100');return Object.entries(j||{}).map(([id,p])=>({...p,id}))},
+  async get(b,id){const p=await this._get('posts/'+b+'/'+id);return p?{...p,id}:null},
+  async put(b,p){const a=await this.auth(),id=pid(),T={'.sv':'timestamp'};
+    await this._upd({['posts/'+b+'/'+id]:{...p,ts:T,uid:a.uid,cc:0,lk:0,rp:0},['rl/'+a.uid]:T});return id},
+  async patch(b,id,o){const u={};Object.keys(o).forEach(k=>u['posts/'+b+'/'+id+'/'+k]=o[k]);await this._upd(u)},
+  async comments(id){const j=await this._get('cm/'+id);return Object.entries(j||{}).map(([k,c])=>({...c,id:k})).sort((a,b)=>a.ts-b.ts)},
+  async comment(b,id,c){const a=await this.auth(),T={'.sv':'timestamp'};
+    await this._upd({['cm/'+id+'/'+pid()]:{...c,ts:T,uid:a.uid},['posts/'+b+'/'+id+'/cc']:{'.sv':{increment:1}},['rl/'+a.uid]:T})},
+  async like(b,id){const a=await this.auth();try{await this._upd({['likes/'+id+'/'+a.uid]:true,['posts/'+b+'/'+id+'/lk']:{'.sv':{increment:1}}});return true}catch(e){return false}},
+  async view(b,id){await this._upd({['posts/'+b+'/'+id+'/vw']:{'.sv':{increment:1}}})},
+  async report(b,id){const a=await this.auth();try{await this._upd({['reps/'+id+'/'+a.uid]:true,['posts/'+b+'/'+id+'/rp']:{'.sv':{increment:1}}});return true}catch(e){return false}}
+};
+const BDB=LIVE?FireDB:LocalDB;
+
+/* ---- 공통 ---- */
+const NICK=()=>store.get('yp-nick','');
+const BAD_PI=/(01[016789][-\s.]?\d{3,4}[-\s.]?\d{4})|(\d[\d-]{10,}\d)/;          // 전화번호·계좌번호 모양
+const BAD_WORD=/(프록시|가품|짭|복제\s?카드|대리\s?입금)/;
+function piCheck(t){if(BAD_PI.test(t))return '전화번호나 계좌번호는 적을 수 없어요. 연락은 댓글이나 오픈채팅 링크로 해주세요.';if(BAD_WORD.test(t))return '가품·프록시 카드 거래나 대리 입금 이야기는 올릴 수 없어요.';return ''}
+function okChat(u){return !u||/^https:\/\/open\.kakao\.com\/[A-Za-z0-9/_-]+$/.test(u)}
+const HIDE_AT=3;
+let BCACHE={decks:[],trade:[],talk:[]},BF={decks:'',trade:'',talk:''},BOPEN=null,DSORT='new';
+
+function priceRef(id){const c=BYID.get(+id);if(!c)return '';const k=krOf(c),o=ovs(c.i);
+  if(!k&&!o)return '';return '<span class="pref">시세 참고 · '+(k?'국내 '+W(k)+'원':'')+(k&&o?' / ':'')+(o?'해외 약 '+W(o[0])+'원':'')+'</span>'}
+function fairTag(id,price){const c=BYID.get(+id);if(!c||!price)return '';const ref=krOf(c)||(ovs(c.i)||[0])[0];if(!ref)return '';
+  const r=price/ref;if(r<0.5)return '<span class="ft low" title="시세보다 많이 싸요. 사기일 수 있으니 조심하세요">시세보다 매우 쌈 · 주의</span>';
+  if(r<=1.2)return '<span class="ft ok">시세 수준</span>';if(r<=2)return '<span class="ft hi">시세보다 비쌈</span>';return '<span class="ft hi">시세의 '+r.toFixed(1)+'배</span>'}
+
+/* ---- 목록 ---- */
+async function boardLoad(b){const box=$('#bl-'+b);if(!box)return;box.innerHTML='<p class="note">불러오는 중…</p>';
+  try{BCACHE[b]=(await BDB.list(b)).filter(p=>!p.del).sort((x,y)=>y.ts-x.ts)}catch(e){box.innerHTML='<p class="note">글을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.</p>';return}
+  boardRender(b)}
+function boardRender(b){const box=$('#bl-'+b);const f=BF[b];if(b==='decks'){deckListRender();return}
+  const L=BCACHE[b].filter(p=>!f||p.cat===f||(f==='open'&&p.st!=='완료'));
+  if(!L.length){box.innerHTML='<div class="bempty"><b>'+(b==='trade'?'아직 거래 글이 없어요':'아직 글이 없어요')+'</b><p>첫 글을 올려보세요.</p></div>';return}
+  box.innerHTML=L.map(p=>{const hid=(p.rp||0)>=HIDE_AT;
+    if(b==='trade'){const c=BYID.get(+p.card);
+      return '<a class="bt'+(hid?' hid':'')+'" href="#p-trade-'+p.id+'">'+(c?imgTag(c,'bth'):'<span class="bth ph"><b>?</b></span>')+
+        '<span class="bm"><span class="bh"><span class="cat c-'+esc(p.cat)+'">'+esc(p.cat)+'</span>'+(p.st&&p.st!=='거래중'?'<span class="st2">'+esc(p.st)+'</span>':'')+'<b>'+esc(hid?'신고가 많아 가려진 글이에요':p.title)+'</b></span>'+
+        '<span class="bs">'+(c?esc(c.k)+' · ':'')+esc(p.ed||'')+(p.cond?' · '+esc(p.cond):'')+(p.area?' · '+esc(p.area):'')+'</span>'+
+        '<span class="bs">'+esc(p.nick)+' · '+ago(p.ts)+' · 댓글 '+(p.cc||0)+'</span></span>'+
+        '<span class="bp">'+(p.price?W(p.price)+'원':'가격 제안')+(p.price&&p.card?fairTag(p.card,p.price):'')+'</span></a>'}
+    return '<a class="bq'+(hid?' hid':'')+'" href="#p-talk-'+p.id+'"><span class="cat">'+esc(p.cat)+'</span><b>'+esc(hid?'신고가 많아 가려진 글이에요':p.title)+'</b>'+(p.cc?'<em>['+p.cc+']</em>':'')+
+      '<span class="bs">'+esc(p.nick)+' · '+ago(p.ts)+(p.lk?' · 추천 '+p.lk:'')+'</span></a>'}).join('')}
+
+/* ---- 글 보기 ---- */
+async function postOpen(b,id){show('board',b);const box=$('#bd-'+b);$('#bw-'+b).hidden=true;$('#bx-'+b).hidden=true;box.hidden=false;box.innerHTML='<p class="note">불러오는 중…</p>';
+  let p;try{p=await BDB.get(b,id)}catch(e){p=null}
+  if(!p||p.del){box.innerHTML='<p class="note">지워졌거나 없는 글이에요. <a href="#'+b+'">목록으로</a></p>';return}
+  BOPEN={b,id,p};const mine=p.uid&&p.uid===BDB.uid();const c=p.card?BYID.get(+p.card):null;
+  let h='<a class="back" href="#'+b+'">← 목록으로</a><article class="bpost">';
+  h+='<div class="bph"><span class="cat c-'+esc(p.cat)+'">'+esc(p.cat)+'</span>'+(p.st?'<span class="st2">'+esc(p.st)+'</span>':'')+'<h2>'+esc(p.title)+'</h2><p class="bs">'+esc(p.nick)+' · '+ago(p.ts)+(p.lk?' · 추천 '+p.lk:'')+'</p></div>';
+  if(b==='trade'){h+='<div class="btgrid">'+(c?'<button type="button" class="gi" data-open="'+c.i+'">'+imgTag(c,'cimg')+'</button>':'')+'<dl class="tinfo">'+
+    (c?'<dt>카드</dt><dd><button type="button" class="cn" data-open="'+c.i+'">'+esc(c.k)+'</button></dd>':'')+
+    '<dt>판본</dt><dd>'+esc(p.ed||'-')+(p.rar?' · '+esc(p.rar):'')+'</dd><dt>상태</dt><dd>'+esc(p.cond||'-')+'</dd><dt>수량</dt><dd>'+esc(String(p.qty||1))+'장</dd>'+
+    '<dt>가격</dt><dd><b class="bigp">'+(p.price?W(p.price)+'원':'가격 제안')+'</b> '+(p.price&&p.card?fairTag(p.card,p.price):'')+(p.card?'<br>'+priceRef(p.card):'')+'</dd>'+
+    '<dt>거래 방법</dt><dd>'+esc((p.how||[]).join(', ')||'-')+(p.area?' · '+esc(p.area):'')+'</dd>'+
+    (p.chat?'<dt>연락</dt><dd><a href="'+esc(p.chat)+'" target="_blank" rel="noopener nofollow">오픈채팅으로 연락하기 ↗</a></dd>':'<dt>연락</dt><dd>아래 댓글로 연락해요</dd>')+'</dl></div>'+
+    '<div class="safe"><b>거래 전에 꼭 확인하세요</b> 선입금 요구는 거절하고 가능하면 안전결제나 직거래를 쓰세요. 실물 사진은 날짜와 닉네임을 적은 쪽지와 함께 찍어 달라고 하세요. 상대 연락처·계좌는 <a href="https://thecheat.co.kr" target="_blank" rel="noopener">더치트</a>에서 사기 이력을 먼저 조회하세요.</div>'}
+  h+='<div class="bbody">'+esc(p.body||'').replace(/\n/g,'<br>')+'</div>';
+  h+='<div class="bact">'+(b==='talk'?'<button type="button" class="mini" id="blike">추천 '+(p.lk||0)+'</button>':'')+'<button type="button" class="mini" id="bshare">링크 복사</button><button type="button" class="mini" id="brep">신고</button>'+
+    (mine&&b==='trade'?'<select class="sel" id="bst"><option'+(p.st==='거래중'||!p.st?' selected':'')+'>거래중</option><option'+(p.st==='예약중'?' selected':'')+'>예약중</option><option'+(p.st==='완료'?' selected':'')+'>완료</option></select>':'')+
+    (mine?'<button type="button" class="mini" id="bdel">글 지우기</button>':'')+'</div></article>';
+  h+='<section class="bcm"><h3>댓글 <span id="bcn">'+(p.cc||0)+'</span></h3><div id="bcl"><p class="note">불러오는 중…</p></div>'+
+    '<form id="bcf" class="bcf"><input id="bcnick" maxlength="12" placeholder="닉네임" value="'+esc(NICK())+'" required><textarea id="bctext" maxlength="500" rows="2" placeholder="댓글을 남겨주세요 (전화번호·계좌번호는 쓸 수 없어요)" required></textarea><button class="btn" type="submit">댓글 달기</button></form></section>';
+  box.innerHTML=h;window.scrollTo(0,0);
+  const cl=await BDB.comments(id).catch(()=>[]);
+  $('#bcl').innerHTML=cl.length?cl.map(c=>'<div class="bc"><b>'+esc(c.nick)+(c.uid===p.uid?' <span class="op">글쓴이</span>':'')+'</b><span class="bs">'+ago(c.ts)+'</span><p>'+esc(c.body).replace(/\n/g,'<br>')+'</p></div>').join(''):'<p class="note" style="text-align:left">첫 댓글을 남겨보세요.</p>';
+}
+document.addEventListener('click',async e=>{
+  if(!BOPEN)return;const {b,id}=BOPEN;
+  if(e.target.closest('#blike')){const ok=await BDB.like(b,id);toast(ok?'추천했어요':'이미 추천했어요');if(ok)postOpen(b,id)}
+  else if(e.target.closest('#brep')){const ok=await BDB.report(b,id);toast(ok?'신고했어요. '+HIDE_AT+'번 이상 신고되면 글이 가려져요':'이미 신고했어요')}
+  else if(e.target.closest('#bshare')){copy(location.href.split('#')[0]+'#p-'+b+'-'+id,'글 링크를 복사했어요')}
+  else if(e.target.closest('#bdel')){const btn=e.target.closest('#bdel');if(btn.dataset.sure!=='1'){btn.dataset.sure='1';btn.textContent='한 번 더 누르면 지워져요';return}
+    try{await BDB.patch(b,id,{del:1});toast('글을 지웠어요');location.hash=b}catch(err){toast('지우지 못했어요')}}
+});
+document.addEventListener('change',async e=>{if(e.target.id==='bst'&&BOPEN){try{await BDB.patch(BOPEN.b,BOPEN.id,{st:e.target.value});toast('거래 상태를 바꿨어요')}catch(err){toast('바꾸지 못했어요')}}});
+document.addEventListener('submit',async e=>{if(e.target.id!=='bcf')return;e.preventDefault();
+  const nick=$('#bcnick').value.trim(),body=$('#bctext').value.trim();if(!nick||!body)return;
+  const bad=piCheck(body);if(bad){toast(bad);return}
+  store.set('yp-nick',nick);
+  try{await BDB.comment(BOPEN.b,BOPEN.id,{nick,body});postOpen(BOPEN.b,BOPEN.id)}catch(err){toast(String(err.message)==='perm'?'너무 빨리 올렸어요. 잠시 뒤 다시 해주세요':'댓글을 올리지 못했어요')}});
+
+/* ---- 글쓰기 ---- */
+let WCARD=null;
+function writeOpen(b){show('board',b);$('#bd-'+b).hidden=true;$('#bx-'+b).hidden=true;const w=$('#bw-'+b);w.hidden=false;loadData();WCARD=null;
+  w.querySelector('[name=nick]').value=NICK();if(b==='trade'){$('#wcsel').innerHTML='';$('#wcref').innerHTML=''}}
+function writeClose(b){$('#bw-'+b).hidden=true;$('#bx-'+b).hidden=false;$('#bd-'+b).hidden=true}
+document.addEventListener('input',e=>{if(e.target.id!=='wcq')return;const q=norm(e.target.value.trim());const box=$('#wcres');if(!q||!ALL.length){box.innerHTML='';return}
+  const codeLike=/^[a-z0-9]{3,5}(kr\d*)?$/.test(q)&&/\d|kr/.test(q);const sc=[];for(const c of ALL){const r=match(c,q,codeLike);if(r>=0)sc.push([r,c])}
+  sc.sort((a,b)=>a[0]-b[0]||a[1].k.length-b[1].k.length);
+  box.innerHTML=sc.slice(0,6).map(([r,c])=>'<button type="button" data-wc="'+c.i+'">'+esc(c.k)+' <small>'+esc(kindName(c))+'</small></button>').join('')});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-wc]');if(!b)return;WCARD=+b.dataset.wc;const c=BYID.get(WCARD);
+  $('#wcsel').innerHTML=imgTag(c,'bth')+'<b>'+esc(c.k)+'</b><button type="button" class="lnk" id="wcx">바꾸기</button>';$('#wcres').innerHTML='';$('#wcq').value='';
+  $('#wcref').innerHTML=priceRef(WCARD)||'<span class="pref">아직 시세 정보가 없는 카드예요</span>';
+  const t=$('#bw-trade [name=title]');if(!t.value)t.value=c.k});
+document.addEventListener('click',e=>{if(e.target.closest('#wcx')){WCARD=null;$('#wcsel').innerHTML='';$('#wcref').innerHTML=''}
+  const w=e.target.closest('[data-write]');if(w)writeOpen(w.dataset.write);
+  const x=e.target.closest('[data-wclose]');if(x)writeClose(x.dataset.wclose);
+  const f=e.target.closest('[data-bf]');if(f){const b=f.dataset.bf;BF[b]=f.dataset.v;f.parentNode.querySelectorAll('button').forEach(z=>z.setAttribute('aria-pressed',z===f));boardRender(b)}});
+document.addEventListener('submit',async e=>{const fm=e.target;if(!fm.matches('.bwf'))return;e.preventDefault();const b=fm.dataset.b;const g=n=>(fm.querySelector('[name='+n+']')||{}).value?.trim()||'';
+  const p={nick:g('nick'),title:g('title'),body:g('body'),cat:g('cat')};
+  if(!p.nick||!p.title){toast('닉네임과 제목을 써주세요');return}
+  const bad=piCheck(p.title+' '+p.body);if(bad){toast(bad);return}
+  if(b==='decks'){const code=deckCode();if(!total('m')){toast('메인 덱이 비어 있어요');return}
+    Object.assign(p,{dk:code,key:+g('key')||0,theme:g('theme'),nm:total('m'),ne:total('e'),ns:total('s'),price:Math.round(deckValue(DECK).sum),sum:g('sum'),combo:g('combo'),play:g('play'),mu:g('mu'),side:g('side'),res:g('res')});
+    const bad2=piCheck([p.sum,p.combo,p.play,p.mu,p.side,p.res].join(' '));if(bad2){toast(bad2);return}
+    Object.keys(p).forEach(k=>{if(p[k]==='')delete p[k]})}
+  if(b==='trade'){if(!WCARD){toast('거래할 카드를 골라주세요');return}
+    Object.assign(p,{card:WCARD,ed:g('ed'),rar:g('rar'),cond:g('cond'),qty:Math.max(1,Math.min(99,+g('qty')||1)),price:Math.max(0,Math.min(100000000,+g('price').replace(/[^0-9]/g,'')||0)),area:g('area'),chat:g('chat'),st:'거래중',
+      how:[...fm.querySelectorAll('[name=how]:checked')].map(x=>x.value)});
+    if(!okChat(p.chat)){toast('연락 링크는 카카오톡 오픈채팅(open.kakao.com) 주소만 쓸 수 있어요');return}}
+  if(!fm.querySelector('[name=agree]').checked){toast('이용 수칙에 동의해 주세요');return}
+  store.set('yp-nick',p.nick);
+  const btn=fm.querySelector('button[type=submit]');btn.disabled=true;
+  try{const id=await BDB.put(b,p);myAdd(b,id);fm.reset();WCARD=null;toast('글을 올렸어요');location.hash='p-'+b+'-'+id}
+  catch(err){toast(String(err.message)==='perm'?'글은 30초에 한 번 올릴 수 있어요':'글을 올리지 못했어요. 잠시 뒤 다시 해주세요')}
+  btn.disabled=false});
+
+/* ---- 카드 창에서 '이 카드 거래 글' ---- */
+function cardTrades(id){return BCACHE.trade.filter(p=>+p.card===+id&&!p.del&&p.st!=='완료')}
+
+/* ---- 라우팅 연결 ---- */
+function boardRoute(h){const m=h.match(/^p-(decks|trade|talk)-([a-z0-9]+)$/);if(m){m[1]==='decks'?deckOpen(m[2]):postOpen(m[1],m[2]);return true}
+  if(h==='trade'||h==='talk'||h==='decks'){show('board',h);$('#bd-'+h).hidden=true;$('#bw-'+h).hidden=true;$('#bx-'+h).hidden=false;BOPEN=null;loadData();boardLoad(h);return true}
+  return false}
+if(!LIVE)document.querySelectorAll('.bmode').forEach(el=>el.hidden=false);
+
+
+/* ================= 덱 공유 ================= */
+function deckValue(D){let sum=0,miss=0;const items=[];
+  ['m','e','s'].forEach(z=>Object.keys(D[z]||{}).forEach(id=>{const c=BYID.get(+id),q=D[z][id];if(!c)return;const v=valOf(c);if(v){sum+=v[0]*q;items.push([c,v[0],q,v[2]])}else miss+=q}));
+  items.sort((a,b)=>b[1]*b[2]-a[1]*a[2]);return {sum,miss,items}}
+function deckKey(D){let best=0,bq=-1;Object.keys(D.m||{}).forEach(id=>{const c=BYID.get(+id);if(!c)return;const q=D.m[id]+(c.t==='M'?1:0);if(q>bq){bq=q;best=+id}});
+  if(!best){const e=Object.keys(D.e||{})[0];if(e)best=+e}return best}
+function deckBan(D){const out=[];const cnt={};['m','e','s'].forEach(z=>Object.keys(D[z]||{}).forEach(id=>cnt[id]=(cnt[id]||0)+D[z][id]));
+  Object.keys(cnt).forEach(id=>{const c=BYID.get(+id);if(c&&cnt[id]>maxOf(c))out.push(c.k+' ('+(c.l||'3장 초과')+')')});return out}
+function deckStats(D){const st={M:0,S:0,T:0,lv:{},ex:{}};
+  Object.keys(D.m||{}).forEach(id=>{const c=BYID.get(+id),q=D.m[id];if(!c)return;st[c.t||'M']=(st[c.t||'M']||0)+q;
+    if(c.t==='M'){const l=(c.f||[]).find(x=>/^레벨 \d+$/.test(x));if(l){const n=+l.split(' ')[1];const k=n<=4?'1~4':n<=6?'5~6':'7+';st.lv[k]=(st.lv[k]||0)+q}}});
+  Object.keys(D.e||{}).forEach(id=>{const c=BYID.get(+id),q=D.e[id];if(!c)return;const fr=(c.f||[])[1]||'';const k=['링크','엑시즈','싱크로','융합'].find(w=>fr.includes(w))||'기타';st.ex[k]=(st.ex[k]||0)+q});
+  return st}
+function dpriceFill(){const b=$('#dprice');if(!b)return;if(!total('m')&&!total('e')){b.innerHTML='';return}
+  const v=deckValue(DECK);b.innerHTML='<span class="lab">이 덱 맞추는 데</span><b>약 '+W(v.sum)+'원</b>'+(v.miss?'<small>가격 정보 없는 카드 '+v.miss+'장 제외</small>':'<small>국내 시세, 없으면 해외 시세 기준</small>')}
+const _renderDeck=renderDeck;renderDeck=function(){_renderDeck();dpriceFill()};
+function shareUrl(h){return location.href.split('#')[0].split('?')[0]+'#'+h}
+async function snsShare(title,h){const url=shareUrl(h);
+  if(navigator.share){try{await navigator.share({title,text:title+' · 유희왕 정보포털',url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  copy(url,'링크를 복사했어요. 카톡이나 SNS에 붙여 넣으세요')}
+$('#dsns').addEventListener('click',()=>{if(!total('m')&&!total('e')){toast('덱이 비어 있어요');return}snsShare('내 유희왕 덱','d-'+deckCode())});
+$('#dpost').addEventListener('click',()=>{if(!total('m')){toast('메인 덱에 카드를 먼저 담아주세요');return}
+  const bans=deckBan(DECK);if(bans.length)toast('금제 위반 카드가 있어요: '+bans[0]+(bans.length>1?' 외 '+(bans.length-1)+'장':''));
+  location.hash='decks';setTimeout(()=>{writeOpen('decks');deckWritePrep()},50)});
+function deckWritePrep(){const v=deckValue(DECK),key=deckKey(DECK);
+  const ids=[...new Set([...Object.keys(DECK.m),...Object.keys(DECK.e)])].map(Number);
+  $('#dwkey').innerHTML=ids.map(id=>'<option value="'+id+'"'+(id===key?' selected':'')+'>'+esc((BYID.get(id)||{}).k||id)+'</option>').join('');
+  $('#dwprev').innerHTML='<div class="dwp">'+deckMini(DECK,14)+'</div><p class="bs">메인 '+total('m')+' · 엑스트라 '+total('e')+' · 사이드 '+total('s')+' · 약 '+W(v.sum)+'원 · 덱 내용을 바꾸려면 취소하고 덱 빌더에서 고친 뒤 다시 올려주세요</p>';
+  const th=$('#bw-decks [name=theme]');if(!th.value){for(const id of ids){const t=(THC.get(id)||[])[0];if(t){th.value=t;break}}}}
+function deckMini(D,n){const ids=[];['m','e'].forEach(z=>Object.keys(D[z]||{}).forEach(id=>ids.push([+id,D[z][id]])));
+  return ids.slice(0,n).map(([id,q])=>{const c=BYID.get(id);return c?'<span class="dmi">'+imgTag(c,'cimg')+(q>1?'<em>'+q+'</em>':'')+'</span>':''}).join('')}
+let DLIKED=new Set(store.get('yp-dliked',[]));
+function deckRow(p,i){const c=BYID.get(+p.key);const hid=(p.rp||0)>=HIDE_AT;const D=deckFrom(p.dk||'');
+  const ids=[...Object.keys(D.m||{}),...Object.keys(D.e||{})].filter(id=>+id!==+p.key).slice(0,5);
+  return '<div class="dr'+(hid?' hid':'')+'"><span class="drk">'+(i!=null?(i+1):'')+'</span>'+
+    '<a class="drm" href="#p-decks-'+p.id+'">'+(c?imgTag(c,'drimg'):'<span class="drimg ph"><b>덱</b></span>')+
+      '<span class="drt"><span class="drh">'+(p.res?'<span class="cat trophy">대회 결과</span>':'<span class="cat">'+esc(p.cat||'')+'</span>')+(p.theme?'<span class="tg">'+esc(p.theme)+'</span>':'')+'<b>'+esc(hid?'신고가 많아 가려진 덱이에요':p.title)+'</b></span>'+
+      (p.sum?'<span class="drs">'+esc(p.sum)+'</span>':'')+
+      (p.res?'<span class="drs drres">'+esc(p.res)+'</span>':'')+'<span class="drc">'+ids.map(id=>{const x=BYID.get(+id);return x?imgTag(x,'drmini'):''}).join('')+'</span></span></a>'+
+    '<span class="drp"><b>'+(p.price?W(p.price)+'원':'-')+'</b><small>덱 가격</small></span>'+
+    '<span class="drv"><b>'+(p.vw||0)+'</b><small>조회</small></span>'+
+    '<button type="button" class="dlk'+(DLIKED.has(p.id)?' on':'')+'" data-dlike="'+p.id+'" aria-label="추천"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><b>'+(p.lk||0)+'</b></button>'+
+    '<span class="dra">'+esc(p.nick)+'<small>'+ago(p.ts)+'</small></span></div>'}
+function deckListRender(){const box=$('#bl-decks');if(!box)return;const f=BF.decks,tq=(($('#dthq')||{}).value||'').trim();
+  let L=BCACHE.decks.filter(p=>(!f||(f==='__res'?!!p.res:p.cat===f))&&(!tq||(p.theme||'').includes(tq)||(p.title||'').includes(tq)));
+  if(DSORT==='hot')L=[...L].sort((a,b)=>(b.lk||0)-(a.lk||0)||b.ts-a.ts);
+  if(DSORT==='view')L=[...L].sort((a,b)=>(b.vw||0)-(a.vw||0)||b.ts-a.ts);
+  box.innerHTML=L.length?'<div class="drhead"><span></span><span>덱</span><span>가격</span><span>조회</span><span>추천</span><span>작성자</span></div>'+L.map((p,i)=>deckRow(p,DSORT==='new'?null:i)).join(''):'<div class="bempty"><b>아직 올라온 덱이 없어요</b><p>덱 빌더에서 덱을 만들고 「덱 게시판에 올리기」를 눌러보세요.</p></div>'}
+async function deckLike(id,btn){if(DLIKED.has(id)){toast('이미 추천했어요');return}
+  const ok=await BDB.like('decks',id);DLIKED.add(id);store.set('yp-dliked',[...DLIKED]);
+  if(ok){const p=BCACHE.decks.find(x=>x.id===id);if(p)p.lk=(p.lk||0)+1;toast('추천했어요')}else toast('이미 추천했어요');
+  document.querySelectorAll('[data-dlike="'+id+'"]').forEach(b=>{b.classList.add('on');const p=BCACHE.decks.find(x=>x.id===id);if(p)b.querySelector('b').textContent=p.lk||0});
+  if(BOPEN&&BOPEN.id===id){BOPEN.p.lk=(BOPEN.p.lk||0)+(ok?1:0);const el=$('#dvlk');if(el)el.textContent=BOPEN.p.lk}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dlike]');if(!b)return;e.preventDefault();e.stopPropagation();deckLike(b.dataset.dlike,b)});
+document.addEventListener('click',e=>{const s=e.target.closest('[data-dsort]');if(!s)return;DSORT=s.dataset.dsort;document.querySelectorAll('[data-dsort]').forEach(b=>b.setAttribute('aria-pressed',b===s));deckListRender()});
+document.addEventListener('input',e=>{if(e.target.id==='dthq')deckListRender()});
+async function homeDecks(){const box=$('#h-decks');if(!box)return;try{const L=(await BDB.list('decks')).filter(p=>!p.del&&(p.rp||0)<HIDE_AT);BCACHE.decks=L.sort((a,b)=>b.ts-a.ts);
+  const top=[...L].sort((a,b)=>(b.lk||0)-(a.lk||0)||b.ts-a.ts).slice(0,5);
+  box.closest('.hdecks').hidden=!top.length;box.innerHTML=top.map((p,i)=>deckRow(p,i)).join('')}catch(e){box.closest('.hdecks').hidden=true}}
+function bar(lbl,n,tot,cls){const w=tot?Math.round(n/tot*100):0;return '<div class="sb"><span>'+lbl+'</span><i><em class="'+(cls||'')+'" style="width:'+w+'%"></em></i><b>'+n+'</b></div>'}
+async function deckOpen(id){show('board','decks');const box=$('#bd-decks');$('#bw-decks').hidden=true;$('#bx-decks').hidden=true;box.hidden=false;box.innerHTML='<p class="note">불러오는 중…</p>';
+  loadData();let p;try{p=await BDB.get('decks',id)}catch(e){p=null}
+  if(!p||p.del){box.innerHTML='<p class="note">지워졌거나 없는 덱이에요. <a href="#decks">목록으로</a></p>';return}
+  if(!ALL.length){await new Promise(r=>{const t=setInterval(()=>{if(ALL.length){clearInterval(t);r()}},150);setTimeout(()=>{clearInterval(t);r()},8000)})}
+  const seen=store.get('yp-dseen',{});if(!seen[id]){seen[id]=1;store.set('yp-dseen',seen);try{await BDB.view('decks',id);p.vw=(p.vw||0)+1}catch(e){}}
+  BOPEN={b:'decks',id,p};const D=deckFrom(p.dk||''),mine=p.uid&&p.uid===BDB.uid(),v=deckValue(D),bans=deckBan(D),st=deckStats(D);
+  const nm=(p.nm||0)||Object.values(D.m).reduce((a,b)=>a+b,0),ne=Object.values(D.e).reduce((a,b)=>a+b,0),ns=Object.values(D.s).reduce((a,b)=>a+b,0);
+  const zone=(z,name)=>{const ids=Object.keys(D[z]);if(!ids.length)return '';const n=ids.reduce((a,id)=>a+D[z][id],0);
+    return '<h3 class="dzh">'+name+' <small>'+n+'장</small></h3><div class="dview">'+ids.map(id=>{const c=BYID.get(+id);return c?'<button type="button" class="dvc" data-open="'+c.i+'" title="'+esc(c.k)+'">'+imgTag(c,'cimg')+(D[z][id]>1?'<em>×'+D[z][id]+'</em>':'')+(c.l?'<i class="lim">'+esc(c.l)+'</i>':'')+'<span>'+esc(c.k)+'</span></button>':''}).join('')+'</div>'};
+  const sec=(t,txt)=>txt?'<section class="dsec"><h3>'+t+'</h3><p>'+esc(txt).replace(/\n/g,'<br>')+'</p></section>':'';
+  const strat=sec('핵심 전개·콤보',p.combo)+sec('운영 방법',p.play)+sec('상성 (유리한 덱 / 불리한 덱)',p.mu)+sec('사이드 덱 전략',p.side)+sec('대회 성적',p.res)+sec('설명',p.body);
+  let h='<a class="back" href="#decks">← 덱 목록</a><div class="ddet"><div class="dmain">';
+  h+='<div class="dhd"><div class="drh"><span class="cat">'+esc(p.cat||'')+'</span>'+(p.theme?'<span class="tg">'+esc(p.theme)+'</span>':'')+'</div><h2>'+esc(p.title)+'</h2>'+(p.sum?'<p class="dsum">'+esc(p.sum)+'</p>':'')+(p.res?'<p class="dres">'+esc(p.res)+'</p>':'')+'<p class="bs">'+esc(p.nick)+' · '+ago(p.ts)+' · 조회 '+(p.vw||0)+' · 댓글 '+(p.cc||0)+'</p></div>';
+  h+='<div class="dtabs" role="tablist"><button type="button" data-dt="list" aria-selected="true">덱 리스트</button><button type="button" data-dt="strat" aria-selected="false">전략·설명</button></div>';
+  h+='<div class="dpane" data-pane="list">'+zone('m','메인 덱')+zone('e','엑스트라 덱')+zone('s','사이드 덱')+'</div>';
+  h+='<div class="dpane" data-pane="strat" hidden>'+(strat||'<p class="note" style="text-align:left">작성자가 전략을 적지 않았어요. 댓글로 물어보세요.</p>')+'</div>';
+  h+='<section class="bcm"><h3>댓글 <span id="bcn">'+(p.cc||0)+'</span></h3><div id="bcl"><p class="note">불러오는 중…</p></div><form id="bcf" class="bcf"><input id="bcnick" maxlength="12" placeholder="닉네임" value="'+esc(NICK())+'" required><textarea id="bctext" maxlength="500" rows="2" placeholder="이 덱에 대한 의견을 남겨주세요" required></textarea><button class="btn" type="submit">댓글 달기</button></form></section></div>';
+  // side panel
+  h+='<aside class="dside"><div class="dvote"><button type="button" class="dlk big'+(DLIKED.has(id)?' on':'')+'" data-dlike="'+id+'"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>추천</span><b id="dvlk">'+(p.lk||0)+'</b></button>'+
+    '<button type="button" class="btn" id="dimport">내 덱 빌더로 가져오기</button><div class="row2"><button type="button" class="mini" id="dsnsp">카톡·SNS 공유</button><button type="button" class="mini" id="bshare">링크 복사</button></div></div>';
+  h+='<div class="dpan"><span class="lab">덱 가격</span><b class="dbig">약 '+W(v.sum)+'원</b><small>'+(v.miss?'가격 정보 없는 '+v.miss+'장 제외 · ':'')+'국내 시세, 없으면 해외 시세</small>'+
+    (v.items.length?'<ol class="dexp">'+v.items.slice(0,5).map(([c,val,q])=>'<li><button type="button" class="cn" data-open="'+c.i+'">'+esc(c.k)+'</button><span>'+W(val)+'원'+(q>1?' ×'+q:'')+'</span></li>').join('')+'</ol>':'')+'</div>';
+  h+='<div class="dpan"><span class="lab">현재 금제</span><b class="'+(bans.length?'bad':'ok')+'">'+(bans.length?'위반 '+bans.length+'장':'문제 없음')+'</b>'+(bans.length?'<small>'+esc(bans.join(', '))+'</small>':'<small>오늘 기준 OCG 금제</small>')+'</div>';
+  h+='<div class="dpan"><span class="lab">구성 · 메인 '+nm+' / 엑스트라 '+ne+' / 사이드 '+ns+'</span>'+bar('몬스터',st.M,nm,'m')+bar('마법',st.S,nm,'s')+bar('함정',st.T,nm,'t')+
+    (Object.keys(st.lv).length?'<span class="lab" style="margin-top:12px">몬스터 레벨</span>'+['1~4','5~6','7+'].map(k=>bar('레벨 '+k,st.lv[k]||0,st.M)).join(''):'')+
+    (ne?'<span class="lab" style="margin-top:12px">엑스트라 덱</span>'+['융합','싱크로','엑시즈','링크'].filter(k=>st.ex[k]).map(k=>bar(k,st.ex[k],ne)).join(''):'')+
+    (nm?'<span class="lab" style="margin-top:12px">첫 패 확률 (선공 5장)</span><small>3장 넣은 카드 '+(prob(nm,3,5)*100).toFixed(1)+'% · 2장 '+(prob(nm,2,5)*100).toFixed(1)+'% · 1장 '+(prob(nm,1,5)*100).toFixed(1)+'%</small>':'')+'</div>';
+  h+='<div class="row2">'+'<button type="button" class="mini" id="brep">신고</button>'+(mine?'<button type="button" class="mini" id="bdel">덱 지우기</button>':'')+'</div></aside></div>';
+  box.innerHTML=h;window.scrollTo(0,0);
+  const cl=await BDB.comments(id).catch(()=>[]);
+  $('#bcl').innerHTML=cl.length?cl.map(c=>'<div class="bc"><b>'+esc(c.nick)+(c.uid===p.uid?' <span class="op">글쓴이</span>':'')+'</b><span class="bs">'+ago(c.ts)+'</span><p>'+esc(c.body).replace(/\n/g,'<br>')+'</p></div>').join(''):'<p class="note" style="text-align:left">첫 댓글을 남겨보세요.</p>'}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-dt]');if(!t)return;document.querySelectorAll('[data-dt]').forEach(b=>b.setAttribute('aria-selected',b===t));document.querySelectorAll('.dpane').forEach(p=>p.hidden=p.dataset.pane!==t.dataset.dt)});
+document.addEventListener('click',e=>{if(!BOPEN||BOPEN.b!=='decks')return;
+  if(e.target.closest('#dimport')){const D=deckFrom(BOPEN.p.dk||'');if(total('m')||total('e')||total('s'))store.set('yp-deck-bak',DECK);DECK=D;saveDeck();renderDeck();$('#dimp').hidden=false;location.hash='deck';toast('덱 빌더로 가져왔어요. 원래 덱은 「원래 덱으로」로 되돌릴 수 있어요')}
+  if(e.target.closest('#dsnsp'))snsShare(BOPEN.p.title,'p-decks-'+BOPEN.id)});
+const _postOpen=postOpen;postOpen=function(b,id){return b==='decks'?deckOpen(id):_postOpen(b,id)};
+
+
+/* ---- 내 글 새 댓글 알림 ---- */
+function myAdd(b,id){const L=store.get('yp-my',[]);L.unshift({b,id,cc:0});store.set('yp-my',L.slice(0,30))}
+async function myCheck(){if(!LIVE)return;const L=store.get('yp-my',[]);if(!L.length)return;const news=[];
+  for(const m of L.slice(0,15)){try{const p=await BDB.get(m.b,m.id);if(!p||p.del)continue;const n=(p.cc||0)-(m.cc||0);if(n>0)news.push({m,p,n})}catch(e){}}
+  if(!news.length)return;const bar=document.createElement('div');bar.className='mynew';
+  bar.innerHTML='<b>내 글에 새 댓글 '+news.reduce((a,x)=>a+x.n,0)+'개</b>'+news.map(x=>'<a href="#p-'+x.m.b+'-'+x.m.id+'" data-myseen="'+x.m.id+'">'+esc(x.p.title)+' <em>+'+x.n+'</em></a>').join('')+'<button type="button" aria-label="닫기" data-myclose>×</button>';
+  document.body.appendChild(bar);
+  const seen=id=>{const L2=store.get('yp-my',[]);const it=L2.find(z=>z.id===id);const x=news.find(z=>z.m.id===id);if(it&&x)it.cc=x.p.cc||0;store.set('yp-my',L2)};
+  bar.addEventListener('click',e=>{const a=e.target.closest('[data-myseen]');if(a)seen(a.dataset.myseen);if(e.target.closest('[data-myclose]')){news.forEach(x=>seen(x.m.id));bar.remove()}})}
+setTimeout(myCheck,2500);
+homeFill();route();homeDecks();
+['#gq','#fq','#dq'].forEach(i=>{const el=$(i);if(el)el.addEventListener('focus',loadData,{once:true})});
+if(!ALL.length){const idle=window.requestIdleCallback||(f=>setTimeout(f,1500));idle(()=>loadData(),{timeout:2500})}
+try{const q0=new URLSearchParams(location.search).get('q');if(q0){$('#fq').value=q0;location.hash='cards'}}catch(e){}
+
+
+}
+</script>
+</body>
+</html>

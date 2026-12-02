@@ -531,6 +531,13 @@ input,select,textarea{border-radius:6px}
 .hli{grid-template-columns:44px 40px minmax(0,1fr) auto!important;align-items:center}
 .hlimg{width:36px;padding:0;border:0;background:none;cursor:pointer}.hlimg .cimg{width:36px;height:52px;border-radius:3px}.hlimg .ph b{font-size:7px}.hlimg .ph small{display:none}
 @media(max-width:560px){.pimg,.pimg .cimg{width:64px}}
+.cat.trophy{border-color:#e0b25a;color:#e0b25a}.drres{color:#e0b25a!important}.dres{color:#e0b25a;font-weight:600;margin:4px 0}
+.meta{border:1px solid var(--line);background:var(--bg2,rgba(255,255,255,.02));padding:18px 20px;margin:0 0 18px;display:grid;grid-template-columns:1fr 1fr;gap:18px 28px}
+.metah{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}.metah h3{margin:0;font-size:17px}.metah small,.metaw small{color:var(--mute,#999);font-size:12px}
+.metal{list-style:none;margin:0;padding:0;counter-reset:m}.metal li{display:grid;grid-template-columns:22px 130px 1fr 52px;align-items:center;gap:8px;padding:5px 0;counter-increment:m;font-size:14px}
+.metal li:before{content:counter(m);color:var(--mute,#999);font-size:12px}.metal i{height:8px;background:var(--red,#e5484d);border-radius:4px;opacity:.85}.metal b{text-align:right;font-variant-numeric:tabular-nums}
+.metaw h4{margin:0 0 8px;font-size:14px}.metaw ul{margin:0 0 8px;padding-left:18px;font-size:14px;line-height:1.7}.metaw em{font-style:normal;color:#e0b25a}
+@media(max-width:760px){.meta{grid-template-columns:1fr}.metal li{grid-template-columns:20px 110px 1fr 48px}}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "유희왕 정보포털", "url": "https://tuzaworld.com/", "inLanguage": "ko", "potentialAction": {"@type": "SearchAction", "target": "https://tuzaworld.com/?q={search_term_string}", "query-input": "required name=search_term_string"}}</script>
 </head>
@@ -748,10 +755,27 @@ input,select,textarea{border-radius:6px}
 <div class="pv" id="v-board" hidden><div class="subnav" role="tablist"><a href="#decks" data-sub="decks" role="tab">덱 공유</a><a href="#trade" data-sub="trade" role="tab">카드 거래</a><a href="#talk" data-sub="talk" role="tab">토론·질문</a></div>
 <section id="decks" class="band"><div class="wrap">
   <div class="head"><span class="orn"></span><h2>덱 공유</h2><p>듀얼리스트들이 올린 덱 레시피. 마음에 들면 추천하고, 버튼 한 번으로 내 덱 빌더에 가져가세요.</p></div>
-  <div id="bx-decks"><div class="btop"><div class="vtog" role="group" aria-label="덱 종류"><button type="button" data-bf="decks" data-v="" aria-pressed="true">전체</button><button type="button" data-bf="decks" data-v="대회용">대회용</button><button type="button" data-bf="decks" data-v="엔조이">엔조이</button><button type="button" data-bf="decks" data-v="저예산">저예산</button><button type="button" data-bf="decks" data-v="입문">입문</button></div>
+  <div id="bx-decks"><div class="btop"><div class="vtog" role="group" aria-label="덱 종류"><button type="button" data-bf="decks" data-v="" aria-pressed="true">전체</button><button type="button" data-bf="decks" data-v="__res">대회 결과</button><button type="button" data-bf="decks" data-v="대회용">대회용</button><button type="button" data-bf="decks" data-v="엔조이">엔조이</button><button type="button" data-bf="decks" data-v="저예산">저예산</button><button type="button" data-bf="decks" data-v="입문">입문</button></div>
     <div class="dsort"><button type="button" data-dsort="new" aria-pressed="true">최신</button><button type="button" data-dsort="hot" aria-pressed="false">추천순</button><button type="button" data-dsort="view" aria-pressed="false">조회순</button><input id="dthq" list="thlist" placeholder="덱 이름·카드군 검색" autocomplete="off"></div>
     <a class="btn" href="#deck">덱 만들어서 올리기</a></div>
-    <div id="bl-decks" class="dlist"></div></div>
+    <div class="meta"><div class="metah"><h3>이번 달 환경 한눈에</h3><small>일본 OCG 대회 1,207덱 집계 (2026.11.1~12.1) · 출처 <a href="https://tcg-portal.jp/yugioh/meta-analysis" target="_blank" rel="noopener">tcg-portal.jp</a></small></div>
+<ol class="metal">
+<li><a href="/theme/elfnote/">엘펜노츠</a><i style="width:100%"></i><b>12.5%</b></li>
+<li><a href="/theme/dark-magician/">빛과 어둠의 의식</a><i style="width:98%"></i><b>12.3%</b></li>
+<li><a href="/theme/amazoness/">아마조네스</a><i style="width:94%"></i><b>11.7%</b></li>
+<li><a href="/theme/harpie/">하피</a><i style="width:93%"></i><b>11.6%</b></li>
+<li><a href="/theme/ars-magna/">아르스＝마그나</a><i style="width:64%"></i><b>8.0%</b></li>
+<li><a href="/theme/power-patron/">감옥신</a><i style="width:47%"></i><b>5.9%</b></li>
+<li><a href="/theme/mitsurugi/">미츠루기</a><i style="width:45%"></i><b>5.6%</b></li>
+</ol>
+<div class="metaw"><h4>최근 대회 우승</h4><ul>
+<li><b>일본</b> 제28회 Mogi배 개인전 (11/14, 48명) — <em>하피 아마조네스</em> 우승, 2연속 우승</li>
+<li><b>미국</b> YCS 올랜도 (11/7~8, 1,417명) — <em>앤젤레키</em> 우승, 엘펜노츠 아르스＝마그나 준우승</li>
+<li><b>일본</b> Mogi배 개인전 (10월 하순) — <em>M∀LICE</em> 우승</li>
+<li><b>미국</b> YCS 휴스턴 (10/17, 1,074명) — <em>빛과 어둠의 의식 블랙 매지션</em> 우승</li>
+<li><b>일본</b> Mogi배 3인 팀전 (10/11) — <em>삼환마 · 위치크래프트 · M∀LICE</em> 팀 우승</li>
+</ul><small>일본 대회 출처 <a href="https://gachi-matome.com/trend-yg/" target="_blank" rel="noopener">gachi-matome.com</a> · 아래 「대회 결과」 덱은 덱 리스트 전체가 공개된 대회 덱이에요 (해외 TCG 금제 기준).</small></div></div>
+<div id="bl-decks" class="dlist"></div></div>
   <div id="bw-decks" hidden><form class="bwf wide" data-b="decks" autocomplete="off">
       <h3 class="fh">덱 올리기</h3>
       <div id="dwprev" class="dwprev"></div>
@@ -1494,15 +1518,15 @@ function deckRow(p,i){const c=BYID.get(+p.key);const hid=(p.rp||0)>=HIDE_AT;cons
   const ids=[...Object.keys(D.m||{}),...Object.keys(D.e||{})].filter(id=>+id!==+p.key).slice(0,5);
   return '<div class="dr'+(hid?' hid':'')+'"><span class="drk">'+(i!=null?(i+1):'')+'</span>'+
     '<a class="drm" href="#p-decks-'+p.id+'">'+(c?imgTag(c,'drimg'):'<span class="drimg ph"><b>덱</b></span>')+
-      '<span class="drt"><span class="drh"><span class="cat">'+esc(p.cat||'')+'</span>'+(p.theme?'<span class="tg">'+esc(p.theme)+'</span>':'')+'<b>'+esc(hid?'신고가 많아 가려진 덱이에요':p.title)+'</b></span>'+
+      '<span class="drt"><span class="drh">'+(p.res?'<span class="cat trophy">대회 결과</span>':'<span class="cat">'+esc(p.cat||'')+'</span>')+(p.theme?'<span class="tg">'+esc(p.theme)+'</span>':'')+'<b>'+esc(hid?'신고가 많아 가려진 덱이에요':p.title)+'</b></span>'+
       (p.sum?'<span class="drs">'+esc(p.sum)+'</span>':'')+
-      '<span class="drc">'+ids.map(id=>{const x=BYID.get(+id);return x?imgTag(x,'drmini'):''}).join('')+'</span></span></a>'+
+      (p.res?'<span class="drs drres">'+esc(p.res)+'</span>':'')+'<span class="drc">'+ids.map(id=>{const x=BYID.get(+id);return x?imgTag(x,'drmini'):''}).join('')+'</span></span></a>'+
     '<span class="drp"><b>'+(p.price?W(p.price)+'원':'-')+'</b><small>덱 가격</small></span>'+
     '<span class="drv"><b>'+(p.vw||0)+'</b><small>조회</small></span>'+
     '<button type="button" class="dlk'+(DLIKED.has(p.id)?' on':'')+'" data-dlike="'+p.id+'" aria-label="추천"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><b>'+(p.lk||0)+'</b></button>'+
     '<span class="dra">'+esc(p.nick)+'<small>'+ago(p.ts)+'</small></span></div>'}
 function deckListRender(){const box=$('#bl-decks');if(!box)return;const f=BF.decks,tq=(($('#dthq')||{}).value||'').trim();
-  let L=BCACHE.decks.filter(p=>(!f||p.cat===f)&&(!tq||(p.theme||'').includes(tq)||(p.title||'').includes(tq)));
+  let L=BCACHE.decks.filter(p=>(!f||(f==='__res'?!!p.res:p.cat===f))&&(!tq||(p.theme||'').includes(tq)||(p.title||'').includes(tq)));
   if(DSORT==='hot')L=[...L].sort((a,b)=>(b.lk||0)-(a.lk||0)||b.ts-a.ts);
   if(DSORT==='view')L=[...L].sort((a,b)=>(b.vw||0)-(a.vw||0)||b.ts-a.ts);
   box.innerHTML=L.length?'<div class="drhead"><span></span><span>덱</span><span>가격</span><span>조회</span><span>추천</span><span>작성자</span></div>'+L.map((p,i)=>deckRow(p,DSORT==='new'?null:i)).join(''):'<div class="bempty"><b>아직 올라온 덱이 없어요</b><p>덱 빌더에서 덱을 만들고 「덱 게시판에 올리기」를 눌러보세요.</p></div>'}
@@ -1530,7 +1554,7 @@ async function deckOpen(id){show('board','decks');const box=$('#bd-decks');$('#b
   const sec=(t,txt)=>txt?'<section class="dsec"><h3>'+t+'</h3><p>'+esc(txt).replace(/\n/g,'<br>')+'</p></section>':'';
   const strat=sec('핵심 전개·콤보',p.combo)+sec('운영 방법',p.play)+sec('상성 (유리한 덱 / 불리한 덱)',p.mu)+sec('사이드 덱 전략',p.side)+sec('대회 성적',p.res)+sec('설명',p.body);
   let h='<a class="back" href="#decks">← 덱 목록</a><div class="ddet"><div class="dmain">';
-  h+='<div class="dhd"><div class="drh"><span class="cat">'+esc(p.cat||'')+'</span>'+(p.theme?'<span class="tg">'+esc(p.theme)+'</span>':'')+'</div><h2>'+esc(p.title)+'</h2>'+(p.sum?'<p class="dsum">'+esc(p.sum)+'</p>':'')+'<p class="bs">'+esc(p.nick)+' · '+ago(p.ts)+' · 조회 '+(p.vw||0)+' · 댓글 '+(p.cc||0)+'</p></div>';
+  h+='<div class="dhd"><div class="drh"><span class="cat">'+esc(p.cat||'')+'</span>'+(p.theme?'<span class="tg">'+esc(p.theme)+'</span>':'')+'</div><h2>'+esc(p.title)+'</h2>'+(p.sum?'<p class="dsum">'+esc(p.sum)+'</p>':'')+(p.res?'<p class="dres">'+esc(p.res)+'</p>':'')+'<p class="bs">'+esc(p.nick)+' · '+ago(p.ts)+' · 조회 '+(p.vw||0)+' · 댓글 '+(p.cc||0)+'</p></div>';
   h+='<div class="dtabs" role="tablist"><button type="button" data-dt="list" aria-selected="true">덱 리스트</button><button type="button" data-dt="strat" aria-selected="false">전략·설명</button></div>';
   h+='<div class="dpane" data-pane="list">'+zone('m','메인 덱')+zone('e','엑스트라 덱')+zone('s','사이드 덱')+'</div>';
   h+='<div class="dpane" data-pane="strat" hidden>'+(strat||'<p class="note" style="text-align:left">작성자가 전략을 적지 않았어요. 댓글로 물어보세요.</p>')+'</div>';

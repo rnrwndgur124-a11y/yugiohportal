@@ -207,7 +207,9 @@ def card_page(c):
     if c.get('s'):
         a, d = c['s'][0], (c['s'][1] if len(c['s'])>1 else None)
         stats = f'<div class="kv"><span>공격력</span><b>{e(a if a is not None else "?")}</b>' + (f'<span>수비력</span><b>{e(d)}</b>' if d is not None else '') + '</div>'
-    tags = ''.join(f'<span>{e(x)}</span>' for x in c.get('f',[])) + (f'<span class="ban">{e(lim)}</span>' if lim else '')
+    _mm = (META['cards'].get(str(i)) or {}).get('o'); _r = (_mm[0]/META['n']['o']) if _mm and META['n'].get('o') else 0
+    _hb = ('<span class="tagb hot">HOT · 대회 채용률 ' + f'{_r*100:.0f}%</span>') if _r >= 0.4 else (('<span class="tagb pop">인기 · 대회 채용 ' + f'{_r*100:.0f}%</span>') if _r >= 0.1 else '')
+    tags = _hb + ''.join(f'<span>{e(x)}</span>' for x in c.get('f',[])) + (f'<span class="ban">{e(lim)}</span>' if lim else '')
     vrows = ''.join(f'<tr><td><a href="/pack/{e(code.split("-")[0])}/">{e(code)}</a></td><td>{e(r or "레어도 미상")}</td><td>{e(pname(code.split("-")[0]))}</td></tr>' for code, r in ks)
     vt = f'<table class="tb"><thead><tr><th>카드 번호</th><th>레어도</th><th>수록 상품</th></tr></thead><tbody>{vrows}</tbody></table>' if ks else '<p class="mute">한글판 수록 정보가 아직 없어요. 일본판·영문판으로만 나온 카드일 수 있어요.</p>'
     t = TRACK.get(k)
@@ -347,6 +349,9 @@ if os.path.isdir(os.path.join(BUILD, 'repo_extra')): shutil.copytree(os.path.joi
 open(os.path.join(OUT, 'favicon.svg'), 'w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#0a0a0b"/><rect x="18" y="10" width="28" height="44" rx="3" fill="none" stroke="#e0323d" stroke-width="3"/><path d="M32 22 36 30 44 32 36 34 32 42 28 34 20 32 28 30Z" fill="#e0323d"/></svg>')
 json.dump({"name":"유희왕 정보포털","short_name":"유희왕포털","start_url":"/","display":"standalone","background_color":"#0a0a0b","theme_color":"#0a0a0b","lang":"ko","icons":[{"src":"/favicon.svg","sizes":"any","type":"image/svg+xml"}]}, open(os.path.join(OUT,'manifest.webmanifest'),'w'), ensure_ascii=False)
 shutil.copy(os.path.join(A.data,'cards.json'), os.path.join(OUT, 'cards.json'))
+if META.get('cards'):
+    _mt=sorted(((v['o'][0],int(c)) for c,v in META['cards'].items() if v.get('o') and v['o'][0]),reverse=True)[:40]
+    json.dump([[c,n] for n,c in _mt],open(os.path.join(OUT,'meta-top.json'),'w'))
 shutil.copy(os.path.join(A.data,'themes.json'), os.path.join(OUT, 'themes.json'))
 # app home
 app = open(os.path.join(A.data,'index.html'), encoding='utf-8').read()

@@ -86,6 +86,11 @@ def head_common(title, desc, path, og_type='website', noindex=False):
     if A.adsense: h.append(f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={e(A.adsense)}" crossorigin="anonymous"></script>')
     return '\n'.join(h)
 
+import hashlib as _hl
+def _ver(fn):
+    try: return _hl.md5(open(os.path.join(BUILD, fn),'rb').read()).hexdigest()[:8]
+    except Exception: return '1'
+VCSS, VPRICE, VSTATS = _ver('site.css'), _ver('price.js'), _ver('stats.js')
 def page(title, desc, path, body, active='', jsonld=None, og_type='website', noindex=False, crumbs=None):
     nav = ''.join(f'<a href="{href}"{" aria-current=\"page\"" if k==active else ""}><svg viewBox="0 0 24 24" aria-hidden="true">{ICON[k]}</svg><span>{l}</span></a>' for k,l,href in NAV)
     ld = []
@@ -102,7 +107,7 @@ def page(title, desc, path, body, active='', jsonld=None, og_type='website', noi
 {head_common(title, desc, path, og_type, noindex)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/site.css?v={VCSS}">
 {ldh}
 </head>
 <body>
@@ -113,7 +118,7 @@ def page(title, desc, path, body, active='', jsonld=None, og_type='website', noi
 <div><p class="fl"><a href="/about/">소개</a><a href="/guide/">가이드</a><a href="/ban/">금제 리스트</a><a href="/meta/">대회 채용률</a><a href="/packs/">팩별 카드</a><a href="/unreleased/">한판 미발매 카드</a><a href="/theme/">카드군</a><a href="/#decks">덱 공유</a><a href="/#trade">카드 거래</a><a href="/#talk">토론</a><a href="/updates/">업데이트 기록</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/contact/">문의</a></p>
 <p>이 사이트는 코나미 및 권리자와 관계없는 비공식 팬 사이트예요. 카드 그림은 YGOPRODeck에서 받아 참고용으로 보여주며, 저작권자가 요청하면 바로 내려요. 시세는 조사일 기준 참고 정보이며 실제 거래가와 다를 수 있어요.</p>
 <p>카드 데이터 · <a href="https://github.com/DawnbrandBots/yaml-yugi" rel="noopener">YAML Yugi</a> (AGPL-3.0), 가공 데이터 <a href="/cards.json">cards.json</a> 공개 · 유희왕 관련 명칭의 권리는 ©Studio Dice/SHUEISHA, TV TOKYO, KONAMI에 있어요.</p></div>
-<p class="credit">카드 이름·이미지의 저작권은 ©Studio Dice/SHUEISHA, TV TOKYO, KONAMI에 있어요. 이미지 삭제를 원하시면 <a href="/contact/">문의</a>로 알려주세요.</p></div></footer><script src="/assets/price.js" defer></script><script src="/assets/stats.js" defer></script>
+<p class="credit">카드 이름·이미지의 저작권은 ©Studio Dice/SHUEISHA, TV TOKYO, KONAMI에 있어요. 이미지 삭제를 원하시면 <a href="/contact/">문의</a>로 알려주세요.</p></div></footer><script src="/assets/price.js?v={VPRICE}" defer></script><script src="/assets/stats.js?v={VSTATS}" defer></script>
 </body>
 </html>'''
 
@@ -346,7 +351,7 @@ app = re.sub(r'<meta property="og:title"[^>]*>\s*<meta property="og:description"
 app = app.replace("fetch('cards.json')", "fetch('/cards.json')").replace("fetch('themes.json')", "fetch('/themes.json')")
 app = app.replace('href="cards.json"', 'href="/cards.json"')
 ld_site = {"@context":"https://schema.org","@type":"WebSite","name":"유희왕 정보포털","url":SITE+'/',"inLanguage":"ko","potentialAction":{"@type":"SearchAction","target":SITE+'/?q={search_term_string}',"query-input":"required name=search_term_string"}}
-app = app.replace('</body>', '<script src="/assets/stats.js" defer></script>\n</body>', 1)
+app = app.replace('</body>', f'<script src="/assets/stats.js?v={VSTATS}" defer></script>\n</body>', 1)
 app = app.replace('</head>', f'<script type="application/ld+json">{json.dumps(ld_site,ensure_ascii=False)}</script>\n</head>', 1)
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(app)
 

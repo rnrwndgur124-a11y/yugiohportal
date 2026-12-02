@@ -153,6 +153,34 @@
     ".write": "auth != null && auth.uid === $uid",
     ".validate": "newData.val() === now"
    }
+  },
+  "stats": {
+   ".read": true,
+   "d": {
+    "$day": {
+     ".validate": "$day.matches(/^20[0-9]{6}$/)",
+     "$k": {
+      ".write": true,
+      ".validate": "$k.matches(/^(pv|uv|ret|dur|durn|s_[a-z]{3,10})$/) && newData.isNumber() && newData.val() > (data.exists() ? data.val() : 0) && newData.val() <= (data.exists() ? data.val() : 0) + 600"
+     }
+    }
+   },
+   "p": {
+    "$day": {
+     ".validate": "$day.matches(/^20[0-9]{6}$/)",
+     "$k": {
+      ".write": true,
+      ".validate": "$k.length <= 40 && newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
+     }
+    }
+   },
+   "on": {
+    ".indexOn": ".value",
+    "$sid": {
+     ".write": true,
+     ".validate": "$sid.length <= 16 && (!newData.exists() || newData.val() === now)"
+    }
+   }
   }
  }
 }

@@ -520,6 +520,17 @@ input,select,textarea{border-radius:6px}
 .dvc .lim{position:absolute;left:4px;top:4px;background:rgba(11,12,15,.85);color:#ffb4b6;font-style:normal;font-size:10.5px;padding:0 5px;border-radius:3px;border:1px solid var(--red)}
 .bwf.wide{max-width:980px}.fh{margin:0;font-size:20px;color:#fff}.bwf em{color:var(--red2);font-style:normal}
 @media(max-width:980px){.ddet{grid-template-columns:1fr}.dside{position:static;order:-1}}
+
+.hhot{margin-top:40px}.hsub{margin:-4px 0 14px;color:var(--mute);font-size:13.5px}
+.hrk{position:absolute;z-index:2;margin:6px 0 0 6px;min-width:26px;height:26px;padding:0 6px;border-radius:6px;background:rgba(11,12,15,.88);border:1px solid var(--line2);color:#fff;font:700 13px "Inter",sans-serif;display:grid;place-items:center}
+.hrk.top{background:var(--red);border-color:var(--red)}
+.gc{position:relative}
+.pimg{display:block;width:84px;flex:none;padding:0;border:0;background:none;cursor:pointer}.pimg .cimg{width:84px;height:auto;aspect-ratio:421/614}
+.it .t{display:flex;gap:16px;align-items:flex-start}
+.rkimg{display:block;width:100%;max-width:140px;margin:8px 0 10px;padding:0;border:0;background:none;cursor:pointer}.rkimg .cimg{aspect-ratio:421/614;height:auto}
+.hli{grid-template-columns:44px 40px minmax(0,1fr) auto!important;align-items:center}
+.hlimg{width:36px;padding:0;border:0;background:none;cursor:pointer}.hlimg .cimg{width:36px;height:52px;border-radius:3px}.hlimg .ph b{font-size:7px}.hlimg .ph small{display:none}
+@media(max-width:560px){.pimg,.pimg .cimg{width:64px}}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "유희왕 정보포털", "url": "https://tuzaworld.com/", "inLanguage": "ko", "potentialAction": {"@type": "SearchAction", "target": "https://tuzaworld.com/?q={search_term_string}", "query-input": "required name=search_term_string"}}</script>
 </head>
@@ -558,6 +569,7 @@ input,select,textarea{border-radius:6px}
     <div class="hbox"><div class="hh"><h2>최근 한글판 발매</h2><a href="#packs">전체 보기 →</a></div><div id="h-packs"></div></div>
     <div class="hbox"><div class="hh"><h2>가장 비싼 일판 버전</h2><a href="#price">시세 보기 →</a></div><div id="h-rank"></div></div>
   </div>
+  <section class="hhot"><div class="hh"><h2>인기 카드 시세</h2><a href="#price">시세 전체 보기 →</a></div><p class="hsub">대회 필수 카드와 레전드 카드의 한글판 시세(번개장터 매물 중간값) 순서예요. 카드를 누르면 버전별 가격과 구매처가 나와요.</p><div class="rs gg" id="h-hot"><p class="note">시세를 불러오는 중…</p></div></section>
   <a class="colcta" href="#mycol"><span><small>매일 확인하는 내 카드 가치</small><b>내 카드, 지금 얼마일까?</b><em>가진 카드를 담아두면 총 가치와 어제 대비 변동을 매일 보여드려요</em></span><span class="go">내 컬렉션 →</span></a>
   <section class="hdecks"><div class="hh"><h2>인기 덱</h2><a href="#decks">덱 공유 전체 보기 →</a></div><div class="dlist" id="h-decks"></div></section>
   <div class="cmcta"><a href="#decks"><small>커뮤니티</small><b>덱 공유</b><em>남의 덱 보고, 내 덱 올리고, 그대로 가져가기</em></a><a href="#trade"><small>커뮤니티</small><b>카드 거래</b><em>팝니다·삽니다·교환, 시세와 바로 비교</em></a><a href="#talk"><small>커뮤니티</small><b>토론·질문</b><em>환경 토론, 덱·룰 질문</em></a></div>
@@ -572,12 +584,7 @@ input,select,textarea{border-radius:6px}
       <div class="wy"><span class="wn">06</span><h3>판정·구매처까지 한 번에</h3><p>카드마다 공식 판정 Q&amp;A, 번개장터·중고나라·네이버쇼핑·유유테이 바로가기가 붙어 있어요. 금제와 덱은 이미지 한 장으로 저장돼요. 가입 없이 무료예요.</p></div>
     </div>
   </section>
-  <section class="ra" aria-label="운영자 채널 라의익신룡">
-    <div class="ra-art" aria-hidden="true"><span class="seal xl">라</span></div>
-    <div class="ra-in"><span class="kicker">포털 운영자 채널</span><h2>라의익신룡</h2>
-      <p>이 포털을 만든 사람이 직접 하는 유희왕 채널이에요. 카드 시세, 팩 개봉, 일판·한판 재테크 이야기를 영상으로 풀어요. 사이트에 올라가는 시세 조사도 여기서 먼저 공개해요.</p>
-      <div class="ra-b"><a class="btn" href="https://www.youtube.com/@%EB%9D%BC%EC%9D%98%EC%9D%B5%EC%8B%A0%EB%A3%A1?sub_confirmation=1" target="_blank" rel="noopener">구독하기</a><a class="btn ghost" href="https://www.youtube.com/@%EB%9D%BC%EC%9D%98%EC%9D%B5%EC%8B%A0%EB%A3%A1/videos" target="_blank" rel="noopener">최신 영상 보기</a></div></div>
-  </section>
+  
 
 </div></section></div>
 <div class="pv" id="v-cards" hidden><section id="search" class="band"><div class="wrap">
@@ -615,6 +622,11 @@ input,select,textarea{border-radius:6px}
   <h3 class="rtitle">가장 비싼 버전</h3>
   <p class="rsub">조사한 카드 중 최고가 버전 순위</p>
   <div class="rank" id="rank"></div>
+  <h3 class="rtitle" style="margin-top:48px">시세 랭킹 · 전체 카드</h3>
+  <p class="rsub">한글판이 나온 카드를 해외 판매 최저가(원화 환산) 순으로 줄 세웠어요. 매일 새벽 자동 갱신돼요.</p>
+  <div class="vtog" id="hotf" role="group" aria-label="카드 종류" style="justify-content:flex-start"><button type="button" data-ht="" aria-pressed="true">전체</button><button type="button" data-ht="M" aria-pressed="false">몬스터</button><button type="button" data-ht="S" aria-pressed="false">마법</button><button type="button" data-ht="T" aria-pressed="false">함정</button><button type="button" data-ht="L" aria-pressed="false">금제 카드</button></div>
+  <div class="rs gg" id="hotall"></div>
+  <div style="text-align:center;margin-top:18px"><button type="button" class="mini" id="hotmore">더 보기</button></div>
 </div></section><section id="mycol" class="band"><div class="wrap">
   <div class="head"><span class="orn"></span><h2>내 컬렉션</h2><p>가진 카드를 담으면 지금 총 가치와 어제 대비 변동을 보여줘요. 가입 없이 내 브라우저에만 저장돼요.</p></div>
   <div class="colsum" id="colsum"></div>
@@ -728,11 +740,7 @@ input,select,textarea{border-radius:6px}
   </div>
 </div></section><section id="community" class="band"><div class="wrap">
   <div class="head"><span class="orn"></span><h2>공식·링크</h2><p>운영자 채널과 공식 사이트, 카페 바로가기.</p></div>
-  <section class="ra" aria-label="운영자 채널 라의익신룡">
-    <div class="ra-art" aria-hidden="true"><span class="seal xl">라</span></div>
-    <div class="ra-in"><span class="kicker">포털 운영자 채널</span><h2>라의익신룡</h2><p>유희왕 카드 시세, 팩 개봉, 재테크 이야기. 포털의 시세 조사를 영상으로 가장 먼저 공개해요.</p>
-      <div class="ra-b"><a class="btn" href="https://www.youtube.com/@%EB%9D%BC%EC%9D%98%EC%9D%B5%EC%8B%A0%EB%A3%A1?sub_confirmation=1" target="_blank" rel="noopener">구독하기</a><a class="btn ghost" href="https://www.youtube.com/@%EB%9D%BC%EC%9D%98%EC%9D%B5%EC%8B%A0%EB%A3%A1/videos" target="_blank" rel="noopener">최신 영상 보기</a></div></div>
-  </section>
+  
 
   <div class="hh" style="margin-top:46px"><h2>공식·커뮤니티</h2></div>
   <div class="cards" id="comm"></div>
@@ -740,7 +748,6 @@ input,select,textarea{border-radius:6px}
 <div class="pv" id="v-board" hidden><div class="subnav" role="tablist"><a href="#decks" data-sub="decks" role="tab">덱 공유</a><a href="#trade" data-sub="trade" role="tab">카드 거래</a><a href="#talk" data-sub="talk" role="tab">토론·질문</a></div>
 <section id="decks" class="band"><div class="wrap">
   <div class="head"><span class="orn"></span><h2>덱 공유</h2><p>듀얼리스트들이 올린 덱 레시피. 마음에 들면 추천하고, 버튼 한 번으로 내 덱 빌더에 가져가세요.</p></div>
-  <p class="bmode" hidden>지금은 미리보기 모드예요. 글이 이 브라우저에만 저장되고, 사이트를 공개하면 모든 방문자가 함께 써요.</p>
   <div id="bx-decks"><div class="btop"><div class="vtog" role="group" aria-label="덱 종류"><button type="button" data-bf="decks" data-v="" aria-pressed="true">전체</button><button type="button" data-bf="decks" data-v="대회용">대회용</button><button type="button" data-bf="decks" data-v="엔조이">엔조이</button><button type="button" data-bf="decks" data-v="저예산">저예산</button><button type="button" data-bf="decks" data-v="입문">입문</button></div>
     <div class="dsort"><button type="button" data-dsort="new" aria-pressed="true">최신</button><button type="button" data-dsort="hot" aria-pressed="false">추천순</button><button type="button" data-dsort="view" aria-pressed="false">조회순</button><input id="dthq" list="thlist" placeholder="덱 이름·카드군 검색" autocomplete="off"></div>
     <a class="btn" href="#deck">덱 만들어서 올리기</a></div>
@@ -762,7 +769,6 @@ input,select,textarea{border-radius:6px}
 </div></section>
 <section id="trade" class="band"><div class="wrap">
   <div class="head"><span class="orn"></span><h2>카드 거래</h2><p>팝니다·삽니다·교환. 올린 가격 옆에 시세가 같이 떠서, 비싸게 사거나 싸게 팔 일이 줄어요.</p></div>
-  <p class="bmode" hidden>지금은 미리보기 모드예요. 글이 이 브라우저에만 저장되고, 사이트를 공개하면 모든 방문자가 함께 써요.</p>
   <div id="bx-trade"><div class="btop"><div class="vtog" role="group" aria-label="거래 종류"><button type="button" data-bf="trade" data-v="" aria-pressed="true">전체</button><button type="button" data-bf="trade" data-v="팝니다">팝니다</button><button type="button" data-bf="trade" data-v="삽니다">삽니다</button><button type="button" data-bf="trade" data-v="교환">교환</button><button type="button" data-bf="trade" data-v="open">거래중만</button></div><button type="button" class="btn" data-write="trade">거래 글쓰기</button></div>
     <div class="safe"><b>안전 수칙</b> 선입금만 요구하면 거절 · 안전결제나 직거래 이용 · 실물 사진은 날짜·닉네임 쪽지와 함께 · 너무 싼 매물은 의심부터. <a href="#essentials">자세히 →</a></div>
     <div id="bl-trade" class="blist"></div></div>
@@ -782,7 +788,6 @@ input,select,textarea{border-radius:6px}
 </div></section>
 <section id="talk" class="band"><div class="wrap">
   <div class="head"><span class="orn"></span><h2>토론·질문</h2><p>환경 토론, 덱 질문, 룰 질문. 덱은 공유 링크로 붙여 넣으면 바로 열려요.</p></div>
-  <p class="bmode" hidden>지금은 미리보기 모드예요. 글이 이 브라우저에만 저장되고, 사이트를 공개하면 모든 방문자가 함께 써요.</p>
   <div id="bx-talk"><div class="btop"><div class="vtog" role="group" aria-label="말머리"><button type="button" data-bf="talk" data-v="" aria-pressed="true">전체</button><button type="button" data-bf="talk" data-v="환경 토론">환경 토론</button><button type="button" data-bf="talk" data-v="덱 질문">덱 질문</button><button type="button" data-bf="talk" data-v="룰 질문">룰 질문</button><button type="button" data-bf="talk" data-v="정보">정보</button><button type="button" data-bf="talk" data-v="잡담">잡담</button></div><button type="button" class="btn" data-write="talk">글쓰기</button></div>
     <div id="bl-talk" class="blist"></div></div>
   <div id="bw-talk" hidden><form class="bwf" data-b="talk" autocomplete="off">
@@ -855,14 +860,14 @@ function rows(){
   const list=CARDS.filter(c=>(filter==='all'||c.t===filter)&&(!q||c.n.includes(q)||c.j.includes(q)));
   if(!list.length){$('#rows').innerHTML='<div class="empty">아직 시세를 조사하지 않은 카드예요. <a href="'+dbl(q)+'" target="_blank" rel="noopener">공식 카드 DB에서 찾아보기</a></div>';$('#count').textContent='';return}
   $('#rows').innerHTML=list.map(c=>'<div class="it">'+
-    '<div class="t"><a class="thumb" href="'+dbl(c.n)+'" target="_blank" rel="noopener" aria-label="'+esc(c.n)+' 그림 보기 (공식 카드 DB)"><span>그림<br>보기</span></a><div><h3>'+esc(c.n)+'</h3><span class="jp">'+esc(c.j)+(c.cnt?' · '+c.cnt+'개 버전':'')+'</span><a class="view" href="'+dbl(c.n)+'" target="_blank" rel="noopener">공식 DB에서 그림 보기 ↗</a></div></div>'+
+    '<div class="t">'+(byName(c.n)?'<button type="button" class="pimg" data-open="'+byName(c.n).i+'">'+imgTag(byName(c.n),'cimg')+'</button>':'<a class="thumb" href="'+dbl(c.n)+'" target="_blank" rel="noopener" aria-label="'+esc(c.n)+' 그림 보기 (공식 카드 DB)"><span>그림<br>보기</span></a>')+'<div><h3>'+esc(c.n)+'</h3><span class="jp">'+esc(c.j)+(c.cnt?' · '+c.cnt+'개 버전':'')+'</span><a class="view" href="'+dbl(c.n)+'" target="_blank" rel="noopener">공식 DB에서 그림 보기 ↗</a></div></div>'+
     krCell(c)+'<div><span class="lab">일판 가장 싸게 · '+(c.part?'확인된 버전 중':'재고 있음')+'</span><div class="yen">'+yen(c.lo[2])+'</div><div class="won">'+won(c.lo[2])+'</div><div class="ver">'+esc(c.lo[0])+' · '+esc(c.lo[1])+'</div></div>'+
     '<div class="hi"><span class="lab">일판 최고가 버전</span><div class="yen">'+yen(c.hi[2])+'</div><div class="won">'+won(c.hi[2])+'</div><div class="ver">'+esc(c.hi[0])+' · '+esc(c.hi[1])+' · '+stock(c.hi[3])+'</div></div>'+
     '<span style="display:grid;gap:8px;justify-self:end"><a class="src" href="'+bsrc(c)+'" target="_blank" rel="noopener">번개장터 ↗</a><a class="src" href="'+ysrc(c.j)+'" target="_blank" rel="noopener">유유테이 ↗</a></span></div>').join('');
   $('#count').textContent='조사 카드 '+CARDS.length+'장 · 한판: 번개장터 판매 매물 가격(실거래가 아님) · 일판: 유유테이 판매가 · '+DATE+' 조사 · 일판 원화는 100엔 = '+rate.toLocaleString('ko-KR')+'원 기준';
 }
 function rank(){
-  $('#rank').innerHTML=[...CARDS].sort((a,b)=>b.hi[2]-a.hi[2]).slice(0,4).map((c,i)=>'<div><span class="n">'+(i+1)+'위</span><h4>'+esc(c.n)+'</h4><div class="yen">'+yen(c.hi[2])+'</div><div class="won">'+won(c.hi[2])+'</div><div class="ver">'+esc(c.hi[0])+' · '+esc(c.hi[1])+'</div></div>').join('');
+  $('#rank').innerHTML=[...CARDS].sort((a,b)=>b.hi[2]-a.hi[2]).slice(0,4).map((c,i)=>'<div><span class="n">'+(i+1)+'위</span>'+(byName(c.n)?'<button type="button" class="rkimg" data-open="'+byName(c.n).i+'">'+imgTag(byName(c.n),'cimg')+'</button>':'')+'<h4>'+esc(c.n)+'</h4><div class="yen">'+yen(c.hi[2])+'</div><div class="won">'+won(c.hi[2])+'</div><div class="ver">'+esc(c.hi[0])+' · '+esc(c.hi[1])+'</div></div>').join('');
 }
 
 /* ---------- 팩 (공식 카드 DB) ---------- */
@@ -975,11 +980,11 @@ const kindName=c=>c.x?'엑스트라':c.t==='M'?'몬스터':c.t==='S'?'마법':'�
 
 /* ---------- 가격·그림 ---------- */
 let PX=null;
-function loadPrices(){fetch('prices.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.p){PX=j;frender();colRender();if($('#dlg').open){const m=location.hash.match(/^#c-(\d+)$/);if(m)openCard(+m[1],true)}}}).catch(()=>{})}
+function loadPrices(){fetch('prices.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.p){PX=j;frender();colRender();hotRender();if($('#dlg').open){const m=location.hash.match(/^#c-(\d+)$/);if(m)openCard(+m[1],true)}}}).catch(()=>{})}
 const ovs=id=>PX&&PX.p[id]||null;
 const krOf=c=>{const t=tracked(c.k);return t&&t.kr?t.kr.m:null};
 const W=n=>Math.round(n).toLocaleString('ko-KR');
-function chgTag(now,prev){if(!prev||!now||now===prev)return prev&&now?'<span class="cg">0%</span>':'';const p=(now-prev)/prev*100;return '<span class="cg '+(p>0?'up':'dn')+'">'+(p>0?'▲':'▼')+Math.abs(p).toFixed(1)+'%</span>'}
+function chgTag(now,prev){if(!prev||!now||now===prev)return '';const p=(now-prev)/prev*100;return '<span class="cg '+(p>0?'up':'dn')+'">'+(p>0?'▲':'▼')+Math.abs(p).toFixed(1)+'%</span>'}
 function priceLines(c){const k=krOf(c),o=ovs(c.i);let h='';
   h+=k?'<div class="gpk">국내 <b>'+W(k)+'원</b></div>':'<div class="gpk none">국내 정보 없음</div>';
   h+=o?'<div class="gpo">해외 약 '+W(o[0])+'원 '+chgTag(o[0],o[1])+'</div>':'<div class="gpo none">해외 '+(PX?'정보 없음':'시세 매일 갱신 예정')+'</div>';
@@ -989,6 +994,18 @@ const imgTag=(c,cls)=>'<img class="'+cls+'" src="img/'+c.i+'.jpg" alt="'+esc(c.k
 function gcard(c){return '<div class="gc"><button type="button" class="gi" data-open="'+c.i+'" aria-label="'+esc(c.k)+' 자세히">'+imgTag(c,'cimg')+(c.l?'<span class="gb">'+esc(c.l)+'</span>':'')+'</button>'+
   '<button type="button" class="gn" data-open="'+c.i+'">'+esc(c.k)+'</button><div class="gp">'+priceLines(c)+'</div>'+
   '<div class="ga"><button type="button" data-col="'+c.i+'">＋ 컬렉션'+(COL[c.i]?' ('+COL[c.i]+')':'')+'</button><button type="button" data-fav="'+c.i+'" aria-label="관심 카드">'+(FAV.has(c.i)?'★':'☆')+'</button></div></div>'}
+
+/* ---------- 시세 랭킹 (그림) ---------- */
+let HOTF='',HOTN=30;
+function hotList(){if(!PX||!ALL.length)return [];const seen=new Set();
+  return ALL.filter(c=>PX.p[c.i]&&c.ks&&!c.nk&&(!HOTF||(HOTF==='L'?c.l:c.t===HOTF))).sort((a,b)=>PX.p[b.i][0]-PX.p[a.i][0]).filter(c=>!seen.has(c.k)&&seen.add(c.k))}
+function hotTile(c,i){return gcard(c).replace('<div class="gc">','<div class="gc"><span class="hrk'+(i<3?' top':'')+'">'+(i+1)+'</span>')}
+function hotRender(){const L=hotList();if(!L.length)return;
+  const h=$('#h-hot');if(h){const P=CARDS.filter(c=>c.kr&&byName(c.n)).sort((a,b)=>b.kr.m-a.kr.m).map(c=>byName(c.n));h.innerHTML=P.slice(0,12).map(hotTile).join('')}
+  const a=$('#hotall');if(a){a.innerHTML=L.slice(0,HOTN).map(hotTile).join('');$('#hotmore').hidden=HOTN>=L.length}}
+$('#hotf').addEventListener('click',e=>{const b=e.target.closest('[data-ht]');if(!b)return;HOTF=b.dataset.ht;HOTN=30;document.querySelectorAll('#hotf button').forEach(x=>x.setAttribute('aria-pressed',x===b));hotRender()});
+$('#hotmore').addEventListener('click',()=>{HOTN+=30;hotRender()});
+const byName=n=>ALL.find(c=>c.k===n);
 
 /* ---------- 내 컬렉션 ---------- */
 let COL=store.get('yp-col',{});
@@ -1227,7 +1244,7 @@ function loadThemes(){fetch('/themes.json').then(r=>r.ok?r.json():[]).then(t=>{T
   $('#thlist').innerHTML=t.map(x=>'<option value="'+esc(x[0])+'">'+esc(x[1])+' · '+x[3].length+'장</option>').join('');if($('#dlg').open){const m=location.hash.match(/^#c-(\d+)$/);if(m)openCard(+m[1],true)}}).catch(()=>{})}
 function loadData(){if(LOADING)return;LOADING=true;loadThemes();loadPrices();
 fetch('/cards.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{ALL=d;d.forEach(c=>BYID.set(c.i,c));
-  if($('#allcnt'))$('#allcnt').textContent=d.length.toLocaleString('ko-KR');fillFilters();colRender();setView(VMODE);fsearch();renderBan();renderDeck();hashCard();const nb=d.filter(c=>c.l==='금지').length;$('#t-ban').textContent='금지 '+nb+'장';$('#t-cards').textContent=d.length.toLocaleString('ko-KR')+'장';const nu=d.filter(c=>c.u).length;if($('#w-u'))$('#w-u').textContent=nu;recentFill();if(location.hash.startsWith('#d-'))hashDeck()})
+  if($('#allcnt'))$('#allcnt').textContent=d.length.toLocaleString('ko-KR');fillFilters();colRender();setView(VMODE);hotRender();rows();rank();homeFill();fsearch();renderBan();renderDeck();hashCard();const nb=d.filter(c=>c.l==='금지').length;$('#t-ban').textContent='금지 '+nb+'장';$('#t-cards').textContent=d.length.toLocaleString('ko-KR')+'장';const nu=d.filter(c=>c.u).length;if($('#w-u'))$('#w-u').textContent=nu;recentFill();if(location.hash.startsWith('#d-'))hashDeck()})
  .catch(()=>{LOADING=false;$('#fmeta').textContent='카드 데이터를 불러오지 못했어요. 새로고침해 주세요.';$('#banl').innerHTML='<p class="note" style="padding:20px">불러오지 못했어요.</p>'});
 }
 renderDeck();calc();
@@ -1266,13 +1283,13 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-ft]');if(
 function homeFill(){
   const rec=PACKS.filter(p=>!['대회','프로모션','동봉'].includes(p[1])).slice(0,5);
   $('#h-packs').innerHTML=rec.map(p=>'<div class="hl"><time>'+p[0].slice(5).replace('/','.')+'</time><span>'+esc(p[2])+'</span><span class="m">'+esc(p[1].replace(' 부스터 팩',' 부스터'))+'</span></div>').join('');
-  $('#h-rank').innerHTML=[...CARDS].sort((a,b)=>b.hi[2]-a.hi[2]).slice(0,5).map((c,i)=>'<div class="hl"><time>'+(i+1)+'위</time><span>'+esc(c.n)+' <span class="m">'+esc(c.hi[0])+'</span></span><span class="r">'+yen(c.hi[2])+'</span></div>').join('');
+  $('#h-rank').innerHTML=[...CARDS].sort((a,b)=>b.hi[2]-a.hi[2]).slice(0,5).map((c,i)=>{const x=byName(c.n);return '<div class="hl hli"><time>'+(i+1)+'위</time>'+(x?'<button type="button" class="hlimg" data-open="'+x.i+'">'+imgTag(x,'cimg')+'</button>':'')+'<span>'+esc(c.n)+' <span class="m">'+esc(c.hi[0])+'</span></span><span class="r">'+yen(c.hi[2])+'</span></div>'}).join('');
   $('#t-pack').textContent=rec[0][2];$('#t-packd').textContent=rec[0][0].replace(/\//g,'.')+' 발매 · 연대표 보기';
 }
 /* ================= 커뮤니티 (거래·토론) =================
    FB 값이 비어 있으면 미리보기 모드: 글이 이 브라우저에만 저장된다.
    FB를 채우면 Firebase Realtime Database(REST)로 모든 방문자가 함께 쓴다. */
-const FB={apiKey:'',db:''};   // 예: {apiKey:'AIza...', db:'https://yugiohportal-default-rtdb.asia-southeast1.firebasedatabase.app'}
+const FB={apiKey:'AIzaSyDAc4iBtdhCECMB2qkF83g59wLHmcG_K-Y',db:'https://yugiohportal-default-rtdb.asia-southeast1.firebasedatabase.app'};   // 예: {apiKey:'AIza...', db:'https://yugiohportal-default-rtdb.asia-southeast1.firebasedatabase.app'}
 const LIVE=!!(FB.apiKey&&FB.db);
 const BOARDS={decks:'덱 공유',trade:'카드 거래',talk:'토론·질문'};
 const TCAT=['팝니다','삽니다','교환'],QCAT=['환경 토론','덱 질문','룰 질문','정보','잡담'];

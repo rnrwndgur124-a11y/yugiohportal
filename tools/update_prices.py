@@ -32,7 +32,8 @@ for c in data:
     pr = (c.get('card_prices') or [{}])[0]
     tcg = float(pr.get('tcgplayer_price') or 0)
     cm = float(pr.get('cardmarket_price') or 0)
-    usd = tcg if tcg > 0 else (cm / eur if cm > 0 else 0)
+    cands = [x for x in (tcg, cm / eur if cm > 0 else 0) if x > 0]
+    usd = min(cands) if cands else 0   # 두 시장 중 싼 쪽: 한쪽 시장의 이상한 고가 매물 걸러내기
     if usd > 0:
         now = int(round(usd * krw / 10.0) * 10)
         o = old['p'].get(str(kid))

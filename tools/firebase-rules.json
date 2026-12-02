@@ -10,7 +10,7 @@
     ],
     "$pid": {
      ".write": "auth != null && ($b === 'trade' || $b === 'talk' || $b === 'decks') && (!data.exists() ? (root.child('rl').child(auth.uid).val() == null || root.child('rl').child(auth.uid).val() < now - 30000) : false)",
-     ".validate": "newData.hasChildren(['nick','title','cat','ts','uid']) && newData.child('uid').val() === auth.uid && newData.child('ts').val() === now && newData.child('nick').isString() && newData.child('nick').val().length >= 1 && newData.child('nick').val().length <= 12 && newData.child('title').isString() && newData.child('title').val().length >= 1 && newData.child('title').val().length <= 60",
+     ".validate": "data.exists() || (newData.hasChildren(['nick','title','cat','ts','uid']) && newData.child('uid').val() === auth.uid && newData.child('ts').val() === now && newData.child('nick').isString() && newData.child('nick').val().length >= 1 && newData.child('nick').val().length <= 12 && newData.child('title').isString() && newData.child('title').val().length >= 1 && newData.child('title').val().length <= 60)",
      "body": {
       ".validate": "newData.isString() && newData.val().length <= 4000"
      },

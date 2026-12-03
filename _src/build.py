@@ -121,7 +121,7 @@ def page(title, desc, path, body, active='', jsonld=None, og_type='website', noi
 <main class="wrap pg">{bc}{body}</main>
 <footer><div class="wrap fw">
 <div><a class="fbrand" href="/">유희왕 정보포털</a><p>카드 검색 · 시세 · 금제 · 덱 빌더 · 팩 발매 정보를 모은 비공식 팬 포털이에요.</p></div>
-<div><p class="fl"><a href="/about/">소개</a><a href="/guide/">가이드</a><a href="/ban/">금제 리스트</a><a href="/meta/">대회 채용률</a><a href="/recipe/">덱 레시피</a><a href="/packs/">팩별 카드</a><a href="/unreleased/">한판 미발매 카드</a><a href="/theme/">카드군</a><a href="/#decks">덱 공유</a><a href="/#trade">카드 거래</a><a href="/#talk">토론</a><a href="/updates/">업데이트 기록</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/contact/">문의</a></p>
+<div><p class="fl"><a href="/about/">소개</a><a href="/guide/">가이드</a><a href="/ban/">금제 리스트</a><a href="/meta/">대회 채용률</a><a href="/recipe/">덱 레시피</a><a href="/rank/">랭킹</a><a href="/packs/">팩별 카드</a><a href="/unreleased/">한판 미발매 카드</a><a href="/theme/">카드군</a><a href="/#decks">덱 공유</a><a href="/#trade">카드 거래</a><a href="/#talk">토론</a><a href="/updates/">업데이트 기록</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/contact/">문의</a></p>
 <p>이 사이트는 코나미 및 권리자와 관계없는 비공식 팬 사이트예요. 카드 그림은 YGOPRODeck에서 받아 참고용으로 보여주며, 저작권자가 요청하면 바로 내려요. 시세는 조사일 기준 참고 정보이며 실제 거래가와 다를 수 있어요.</p>
 <p>카드 데이터 · <a href="https://github.com/DawnbrandBots/yaml-yugi" rel="noopener">YAML Yugi</a> (AGPL-3.0), 가공 데이터 <a href="/cards.json">cards.json</a> 공개 · 유희왕 관련 명칭의 권리는 ©Studio Dice/SHUEISHA, TV TOKYO, KONAMI에 있어요.</p></div>
 <p class="credit">카드 이름·이미지의 저작권은 ©Studio Dice/SHUEISHA, TV TOKYO, KONAMI에 있어요. 이미지 삭제를 원하시면 <a href="/contact/">문의</a>로 알려주세요.</p></div></footer><script src="/assets/price.js?v={VPRICE}" defer></script><script src="/assets/stats.js?v={VSTATS}" defer></script>
@@ -642,7 +642,55 @@ if TDECKS:
           f'<header class="phead"><h1>유희왕 덱 레시피 모음</h1><p class="lead2">최근 대회 상위권 덱 {META.get("total",0)}개를 테마별로 묶어, 실제로 많이 쓰인 카드와 매수로 표준 레시피를 만들었어요. 덱 빌더로 바로 가져갈 수 있어요.</p></header><table class="tb"><thead><tr><th>덱</th><th>분석한 덱</th><th>최고 성적</th><th>표준 덱 가격</th></tr></thead><tbody>{li}</tbody></table><p class="mute"><a href="/meta/">대회 덱 분포·카드 채용률 순위 →</a></p>',
           crumbs=[('홈','/'),('덱 레시피','/recipe/')]))
 
-main_urls = ['/', '/meta/', '/recipe/'] + [f'/recipe/{r[1]}/' for r in RECIPES] + [ '/ban/', '/packs/', '/unreleased/', '/theme/', '/community/', '/updates/', '/guide/'] + [f'/theme/{x[2]}/' for x in THEMES] + [f'/guide/{a["slug"]}/' for a in ARTICLES] + ['/about/', '/contact/', '/privacy/', '/terms/']
+
+# ---------- /rank/ 랭킹 (매일 시세로 다시 만들어짐) ----------
+RANKS = []
+if PRICES.get('p') and META.get('cards'):
+    _pp = PRICES['p']; _N = META['n']
+    def _use(c):
+        m = META['cards'].get(str(c['i'])) or {}
+        o = (m.get('o') or [0])[0] / _N['o'] if _N.get('o') else 0
+        t = (m.get('t') or [0])[0] / _N['t'] if _N.get('t') else 0
+        return o, t
+    # 1) 대회에서 쓰이는 카드 중 비싼 카드
+    L = []
+    for k, v in META['cards'].items():
+        c = BYID.get(int(k)); pv = (_pp.get(k) or [0])[0]
+        if not c or not pv: continue
+        o, t = _use(c)
+        if max(o, t) >= 0.05: L.append((pv, c, o, t))
+    L.sort(key=lambda x: -x[0]); L = L[:60]
+    if L:
+        rows = ''.join(f'<tr><td>{n+1}</td><td><a href="/card/{c["i"]}/">{e(c["k"])}</a>{" <small>(한판 미발매)</small>" if c.get("nk") or not c.get("ks") else ""}</td><td><b>{int(pv):,}원</b></td><td>{o*100:.0f}%</td><td>{t*100:.0f}%</td><td>{e(c.get("l") or "제한 없음")}</td></tr>' for n, (pv, c, o, t) in enumerate(L))
+        avg_top = sum(x[0] for x in L[:10]) / min(10, len(L))
+        write('/rank/meta-price/', page(f'유희왕 비싼 카드 순위 · 대회에서 쓰는 카드 시세 TOP {len(L)} ({PRICES.get("d","")}) | 유희왕 정보포털',
+          f'유희왕 대회 덱에 실제로 쓰이는 카드 중 비싼 카드 순위 TOP {len(L)}. 1위 {L[0][1]["k"]} 약 {int(L[0][0]):,}원. 해외 시세 원화 환산, 대회 채용률·금제 함께 표시, 매일 갱신.', '/rank/meta-price/',
+          f"""<header class="phead"><p class="kick">랭킹 · 매일 갱신</p><h1>대회에서 쓰는 비싼 카드 순위</h1><p class="lead2">최근 대회 상위권 덱에서 5% 이상 쓰인 카드만 골라, 해외 시세(TCGplayer·Cardmarket 중 낮은 값, 원화 환산) 순으로 줄 세웠어요. 덱을 짤 때 어디에 돈이 드는지 바로 보여요. 상위 10장 평균 약 <b>{int(avg_top):,}원</b>.</p></header>
+<table class="tb mtb"><thead><tr><th>#</th><th>카드</th><th>해외 시세(1장)</th><th>OCG 채용률</th><th>TCG 채용률</th><th>OCG 금제</th></tr></thead><tbody>{rows}</tbody></table>
+<section class="sec"><h2>이 표 보는 법</h2><ul><li>가격은 영문판 최저 판매가를 {PRICES.get("d","")} 환율로 바꾼 값이라, 한글판 실제 가격과 다를 수 있어요. 카드를 누르면 한판·일판 시세 바로가기가 있어요.</li><li>채용률은 상위권 덱 중 그 카드를 넣은 덱의 비율이에요(OCG {_N.get("o",0)}덱 · TCG {_N.get("t",0)}덱).</li><li>비싸면서 채용률이 높은 카드는 여러 덱에서 쓰여서 오래 값이 유지되는 편이에요.</li></ul></section>
+<p class="mute"><a href="/rank/">다른 랭킹</a> · <a href="/recipe/">덱 레시피</a> · <a href="/meta/">전체 채용률</a></p>""", crumbs=[('홈','/'),('랭킹','/rank/'),('비싼 카드','/rank/meta-price/')]))
+        RANKS.append(('/rank/meta-price/', '대회에서 쓰는 비싼 카드 순위', f'1위 {L[0][1]["k"]}'))
+    # 2) 어제보다 오른·내린 카드
+    ch = []
+    for k, v in _pp.items():
+        c = BYID.get(int(k))
+        if not c or not v[1] or v[0] < 1000 or v[0] == v[1] or c.get('nk') or not c.get('ks'): continue
+        ch.append(((v[0]-v[1])/v[1], v[0], v[1], c))
+    up = sorted([x for x in ch if x[0] > 0], key=lambda x: -x[0])[:30]; dn = sorted([x for x in ch if x[0] < 0], key=lambda x: x[0])[:30]
+    def _ct(L2):
+        return '<table class="tb mtb"><thead><tr><th>카드</th><th>오늘</th><th>어제</th><th>변동</th></tr></thead><tbody>' + ''.join(f'<tr><td><a href="/card/{c["i"]}/">{e(c["k"])}</a></td><td><b>{int(a):,}원</b></td><td>{int(b):,}원</td><td class="{"up" if r>0 else "dn"}">{"▲" if r>0 else "▼"}{abs(r)*100:.1f}%</td></tr>' for r, a, b, c in L2) + '</tbody></table>'
+    if up or dn:
+        write('/rank/price-change/', page(f'유희왕 카드 시세 변동 · 오늘 오른 카드·내린 카드 ({PRICES.get("d","")}) | 유희왕 정보포털',
+          f'유희왕 카드 시세 변동 {PRICES.get("d","")}: 어제보다 오른 카드 {len(up)}장, 내린 카드 {len(dn)}장. 한글판 발매 카드 중 1,000원 이상, 해외 시세 원화 환산, 매일 아침 갱신.', '/rank/price-change/',
+          f'<header class="phead"><p class="kick">랭킹 · 매일 갱신</p><h1>오늘의 시세 변동</h1><p class="lead2">한글판이 나온 카드 중 1,000원 이상인 카드의 해외 시세를 어제와 비교했어요({PRICES.get("d","")} 기준).</p></header><section class="sec"><h2>오른 카드 {len(up)}장</h2>{_ct(up) if up else "<p>오른 카드가 없어요.</p>"}</section><section class="sec"><h2>내린 카드 {len(dn)}장</h2>{_ct(dn) if dn else "<p>내린 카드가 없어요.</p>"}</section><p class="mute">시세는 영문판 기준이라 한글판 실거래가와 다를 수 있어요. <a href="/rank/">다른 랭킹</a></p>',
+          crumbs=[('홈','/'),('랭킹','/rank/'),('시세 변동','/rank/price-change/')]))
+        RANKS.append(('/rank/price-change/', '오늘 오른 카드·내린 카드', f'오른 {len(up)} · 내린 {len(dn)}'))
+    RANKS.append(('/meta/', '대회 카드 채용률 순위', f'상위권 덱 {META.get("total",0)}개'))
+    RANKS.append(('/recipe/', '테마별 덱 레시피', f'{len(RECIPES)}종'))
+    write('/rank/', page('유희왕 랭킹 · 비싼 카드·시세 변동·채용률 순위 | 유희왕 정보포털', '유희왕 랭킹 모음: 대회에서 쓰는 비싼 카드 순위, 오늘 오른 카드·내린 카드, 대회 카드 채용률 순위, 테마별 덱 레시피. 매일 갱신.', '/rank/',
+      '<header class="phead"><h1>유희왕 랭킹</h1><p class="lead2">매일 아침 새 시세와 대회 데이터로 다시 매기는 순위예요.</p></header><ul class="alist">' + ''.join(f'<li><a href="{u}"><b>{e(t)}</b><span>{e(x)}</span></a></li>' for u, t, x in RANKS) + '</ul>' + (('<section class="sec"><h2>대회에서 쓰는 비싼 카드 TOP 10</h2><ol class="rk10">' + ''.join(f'<li><a href="/card/{c["i"]}/">{e(c["k"])}</a> <b>{int(pv):,}원</b></li>' for pv, c, o, t in L[:10]) + '</ol><p><a href="/rank/meta-price/">TOP ' + str(len(L)) + ' 전체 보기 →</a></p></section>') if L else '') + ('<section class="sec"><h2>대회 채용률 TOP 10 (OCG)</h2><ol class="rk10">' + ''.join(f'<li><a href="/card/{x}/">{e(BYID[x]["k"])}</a> <b>{n/_N["o"]*100:.0f}%</b></li>' for n, x in sorted(((v['o'][0], int(k2)) for k2, v in META['cards'].items() if v.get('o')), reverse=True)[:10] if x in BYID) + '</ol><p><a href="/meta/">전체 채용률 순위 →</a></p></section>' if _N.get('o') else '') + ('<section class="sec"><h2>덱 레시피 많이 쓰인 순</h2><ol class="rk10">' + ''.join(f'<li><a href="/recipe/{sl}/">{e(ko)} 덱 레시피</a> <b>{n}덱</b></li>' for ko, sl, n, *_ in RECIPES[:10]) + '</ol></section>' if RECIPES else ''), crumbs=[('홈','/'),('랭킹','/rank/')]))
+
+main_urls = ['/', '/meta/', '/rank/'] + [u for u, _, _ in RANKS if u.startswith('/rank/')] + ['/recipe/'] + [f'/recipe/{r[1]}/' for r in RECIPES] + [ '/ban/', '/packs/', '/unreleased/', '/theme/', '/community/', '/updates/', '/guide/'] + [f'/theme/{x[2]}/' for x in THEMES] + [f'/guide/{a["slug"]}/' for a in ARTICLES] + ['/about/', '/contact/', '/privacy/', '/terms/']
 open(os.path.join(OUT,'sitemap-main.xml'),'w').write(urlset(main_urls))
 open(os.path.join(OUT,'sitemap-packs.xml'),'w').write(urlset([f'/pack/{p}/' for p in sorted(packs) if len({r[1] for r in packs[p]}) >= 3]))
 card_urls = [f'/card/{c["i"]}/' for c in cards if c.get('i') and not is_thin(c)]

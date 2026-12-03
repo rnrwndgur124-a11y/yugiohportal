@@ -133,3 +133,4 @@ h2{font-weight:700!important}
 .tagb{font-style:normal;font-size:12px;font-weight:800;padding:3px 8px;border-radius:3px;background:#e5484d;color:#fff;border:0!important}.tagb.pop{background:#e0b25a;color:#111}
 .efl{list-style:none;padding:0;margin:8px 0}.efl li{padding:10px 0;border-top:1px solid var(--line,#2a2d35)}.efl p{margin:4px 0 0;font-size:14px;line-height:1.7;color:var(--mute,#bbb)}
 .cpbox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.cpbtn{background:#e5484d;color:#fff!important;border-color:#e5484d}.cpnote{flex-basis:100%;font-size:12px;color:var(--mute,#999);margin:4px 0 0}.cpwrap iframe{max-width:100%}
+.rk10{padding-left:22px;line-height:2}.rk10 b{margin-left:6px;font-variant-numeric:tabular-nums}

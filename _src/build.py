@@ -174,6 +174,13 @@ def ovp(i):
         return f'<div class="ovp" data-id="{i}"><span class="lab">해외 시세 · TCGplayer·Cardmarket 중 낮은 값 원화 환산</span><b>약 {v[0]:,}원</b><small>영문판 기준 · {e(PRICES.get("d",""))}</small></div>'
     return f'<div class="ovp" data-id="{i}"><span class="lab">해외 시세</span><small>매일 자동으로 갱신돼요</small></div>'
 NKNOTE = '<p class="unote"><b>한글명 미정</b> 아직 한글판으로 나오지 않아 공식 한국어 이름이 없어요. 일본어 이름으로 표시하고, 한글판이 나오면 한국어 이름으로 바꿔요.</p>'
+def cp_card(c):
+    if is_thin(c) or not c.get('ks'): return ''
+    codes = list(dict.fromkeys(k[0].split('-')[0] for k in c['ks'] if k and '-' in k[0]))
+    items = [(cp_pack_query(pc), f'{pname(pc)} 쿠팡에서 보기') for pc in codes[:2] if len({r[1] for r in packs.get(pc, [])}) >= 3]
+    b = cp_block(items)
+    return f'<section class="sec"><h2>이 카드가 들어 있는 상품 사기</h2>{b}</section>' if b else ''
+
 def effect_sec(c):
     t = TEXTS.get(str(c['i']))
     if not t: return ''
@@ -208,6 +215,33 @@ def meta_sec(c):
             f'<table class="tb"><thead><tr><th>대회</th><th>채용률</th><th>넣은 장수</th><th>사이드 채용</th></tr></thead><tbody>{rows}</tbody></table>'
             + (f'<p class="mute" style="margin-top:10px">주로 쓰인 덱</p><div class="tags">{th}</div>' if th else '')
             + (f'<h3 class="eh">같이 자주 쓰이는 카드</h3><ul class="grid2">{wi}</ul>' if wi else '') + _dt + '</section>')
+
+# ---------- 쿠팡 파트너스 ----------
+def _jl(n, d):
+    fp = os.path.join(BUILD, n)
+    try: return json.load(open(fp))
+    except Exception: return d
+CP_CFG = _jl('coupang.json', {})            # {"tracking":"AF1234567","banner_id":123456} : 가입 후 채움
+CP_LINKS = {**_jl('coupang_links.json', {}), **_jl('coupang_manual.json', {})}   # 검색어 → 파트너스 링크
+CP_QUERIES = set()
+CP_NOTE = '<p class="cpnote">이 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>'
+def cp_q(q):
+    CP_QUERIES.add(q); return CP_LINKS.get(q)
+def cp_btn(q, label):
+    u = cp_q(q)
+    if not u or not u.startswith('https://link.coupang.com/'): return ''
+    return f'<a class="btn cpbtn" href="{e(u)}" target="_blank" rel="sponsored nofollow noopener">{e(label)}</a>'
+def cp_banner():
+    bid, tr = CP_CFG.get('banner_id'), CP_CFG.get('tracking')
+    if not (isinstance(bid, int) and isinstance(tr, str) and re.fullmatch(r'AF\d{5,10}', tr)): return ''
+    return (f'<section class="sec cpwrap"><h2>관련 상품</h2><script src="https://ads-partners.coupang.com/g.js"></script>'
+            f'<script>new PartnersCoupang.G({{"id":{bid},"template":"carousel","trackingCode":"{tr}","width":"680","height":"140","tsource":""}});</script>{CP_NOTE}</section>')
+def cp_pack_query(p):
+    nm = pname(p)
+    return f'유희왕 {nm}' if re.search(r'[가-힣]', nm) else f'유희왕 {p}'
+def cp_block(items):
+    btns = ''.join(cp_btn(q, l) for q, l in items)
+    return f'<div class="cpbox">{btns}{CP_NOTE}</div>' if btns else ''
 
 NAMEEN = __import__('collections').Counter((c['k'], c.get('e')) for c in cards)
 def eff_list(cs, lim=40, n=150):
@@ -278,7 +312,7 @@ def card_page(c):
 <div><p class="kick">{e(kind_text(c))}</p><h1>{e(k)}</h1>{f'<p class="alt">{e(alt)}</p>' if alt else ''}<div class="tags">{tags}</div>{stats}</div></header>
 <p class="lead2">{first}</p>{NKNOTE if c.get('nk') else ''}{UNOTE if c.get('u') else ''}{''.join(f'<a class="thl" href="/theme/{sl}/">카드군 · {e(ko)} 전체 보기 →</a>' for ko, sl in THC.get(i, []))}
 <div class="acts"><a class="btn" href="/#c-{i}">덱 빌더에 담기 · 관심 카드</a><a class="btn ghost" href="/ban/">금제 리스트 보기</a></div>
-{effect_sec(c)}{meta_sec(c)}<section class="sec"><h2>시세</h2>{ovp(i)}{price}{links}<p class="mute">시세 보는 법이 궁금하다면 <a href="/guide/price/">한판·일판 시세 보는 법</a>을 읽어보세요.</p></section>
+{effect_sec(c)}{meta_sec(c)}{cp_card(c)}{cp_banner() if not is_thin(c) else ''}<section class="sec"><h2>시세</h2>{ovp(i)}{price}{links}<p class="mute">시세 보는 법이 궁금하다면 <a href="/guide/price/">한판·일판 시세 보는 법</a>을 읽어보세요.</p></section>
 <section class="sec"><h2>한글판 수록 버전 {len(ks)}개</h2>{vt}<p class="mute">같은 카드도 카드 번호와 레어도에 따라 가격이 달라요. <a href="/guide/card-number/">카드 번호 읽는 법</a></p></section>
 <section class="sec"><h2>금제</h2><p>현재 OCG 기준 <b>{e(lim_txt)}</b>. 메인·엑스트라·사이드 덱을 합쳐 {mx}장까지 넣을 수 있어요. <span class="mute">데이터 {DATE_DOT} 기준</span></p></section>
 {ptxt}{rel}
@@ -314,7 +348,7 @@ for p, rows in packs.items():
     dt = PDATE.get(p)
     body = f'''<header class="phead"><p class="kick">팩 코드 {e(p)}{" · 한글판 " + dt + " 발매" if dt else ""}</p><h1>{e(nm)} 수록 카드 목록</h1>
 <p class="lead2">{e(nm)}({e(p)})에 들어 있는 한글판 카드 {uniq}종을 카드 번호 순으로 정리했어요. 카드 이름을 누르면 시세와 금제, 다른 수록 버전을 볼 수 있어요.</p></header>
-<table class="tb"><thead><tr><th>카드 번호</th><th>카드 이름</th><th>레어도</th></tr></thead><tbody>{trs}</tbody></table>
+{cp_block([(cp_pack_query(p), '쿠팡에서 이 상품 보기')]) if uniq >= 3 else ''}<table class="tb"><thead><tr><th>카드 번호</th><th>카드 이름</th><th>레어도</th></tr></thead><tbody>{trs}</tbody></table>
 {_packhot(rows)}<section class="sec"><h2>레어도 구성</h2><p>{e(' · '.join(f'{k2} {v2}장' for k2, v2 in __import__('collections').Counter(r or '레어도 미상' for _, _, _, r in rows).most_common()))}</p></section>
 {('<section class="sec"><h2>수록 카드 효과 미리보기</h2>' + eff_list([BYID[x] for x in dict.fromkeys(r[1] for r in rows) if x in BYID]) + '</section>') if eff_list([BYID[x] for x in dict.fromkeys(r[1] for r in rows) if x in BYID]) else ''}'''
     write(f'/pack/{p}/', page((f'유희왕 {nm} ({p})' if nm != p else f'유희왕 {p}') + ' 수록 카드 목록·시세·레어도 | 유희왕 정보포털', f'{nm}({p}) 한글판 수록 카드 {uniq}종 목록. 카드 번호, 레어도, 시세 바로가기.', f'/pack/{p}/', body, active='news', crumbs=[('홈','/'),('팩별 카드','/packs/'),(f'{nm}', f'/pack/{p}/')], noindex=uniq < 3))
@@ -341,7 +375,7 @@ write('/ban/', page(f'유희왕 금제 리스트 {DATE[:7].replace("-",".")} 최
 
 # ---------- guide ----------
 gl = ''.join(f'<li><a href="/guide/{a["slug"]}/"><b>{e(a["title"])}</b><span>{e(a["desc"])}</span></a></li>' for a in ARTICLES)
-write('/guide/', page('유희왕 가이드: 티어덱·덱 레시피·패트랩·입문·시세·금제 | 유희왕 정보포털', '유희왕 2026년 12월 티어덱, 대회 우승 덱 레시피, 패트랩·범용 카드 채용률, 덱 장수, 입문 규칙, 시세 보는 법, 금제, 중고 거래 안전 수칙까지.', '/guide/', f'<header class="phead"><h1>유희왕 가이드</h1><p class="lead2">처음 시작하는 사람부터 카드를 사고파는 사람까지, 꼭 알아야 할 내용을 직접 정리했어요.</p></header><ul class="alist">{gl}</ul>', active='guide', crumbs=[('홈','/'),('가이드','/guide/')]))
+write('/guide/', page('유희왕 가이드: 티어덱·덱 레시피·패트랩·입문·시세·금제 | 유희왕 정보포털', '유희왕 2026년 12월 티어덱, 대회 우승 덱 레시피, 패트랩·범용 카드 채용률, 덱 장수, 입문 규칙, 시세 보는 법, 금제, 중고 거래 안전 수칙까지.', '/guide/', f'<header class="phead"><h1>유희왕 가이드</h1><p class="lead2">처음 시작하는 사람부터 카드를 사고파는 사람까지, 꼭 알아야 할 내용을 직접 정리했어요.</p></header><ul class="alist">{gl}</ul>' + (('<section class="sec"><h2>덱 준비물</h2>' + _gb + '</section>') if (_gb := cp_block([('유희왕 카드 슬리브','카드 슬리브'),('유희왕 덱 케이스','덱 케이스'),('유희왕 플레이매트','플레이매트'),('유희왕 스트럭처 덱','스트럭처 덱')])) else ''), active='guide', crumbs=[('홈','/'),('가이드','/guide/')]))
 for idx, a in enumerate(ARTICLES):
     others = ''.join(f'<li><a href="/guide/{b["slug"]}/">{e(b["title"])}</a></li>' for b in ARTICLES if b is not a)[:4000]
     ld = {"@context":"https://schema.org","@type":"Article","headline":a['title'],"description":a['desc'],"datePublished":a.get('date',DATE),"dateModified":a.get('date',DATE),"inLanguage":"ko","author":{"@type":"Organization","name":"유희왕 정보포털 편집부"},"publisher":{"@type":"Organization","name":"유희왕 정보포털"},"mainEntityOfPage":SITE+f'/guide/{a["slug"]}/'}
@@ -370,7 +404,7 @@ write('/about/', page('유희왕 정보포털 소개 · 운영 원칙 | 유희�
 <li>확인된 사실만 싣고, 출처와 기준일을 함께 적어요. 시세는 참고용이며 실제 거래가와 다를 수 있어요.</li>
 <li>틀린 정보는 <a href="/contact/">문의</a>로 알려주시면 확인 후 바로 고쳐요.</li>
 <li>게시판은 가품·프록시 거래, 개인정보 노출, 욕설·도배를 막고 있어요. 신고 3번이 쌓인 글은 자동으로 가려지고, 운영자가 매일 확인해요. 자세한 내용은 <a href="/terms/">이용약관</a>과 <a href="/community/">커뮤니티 이용 안내</a>를 확인하세요.</li>
-<li>광고가 실릴 수 있으며, 광고는 콘텐츠와 구분해 표시해요. 광고 쿠키에 대한 내용은 <a href="/privacy/">개인정보처리방침</a>에 있어요.</li></ul>
+{'<li>쿠팡 파트너스 활동으로 상품 링크를 통한 구매에 대해 일정액의 수수료를 받을 수 있어요. 수수료 여부와 관계없이 정보는 같은 기준으로 써요.</li>' if (CP_LINKS or CP_CFG) else ''}<li>광고가 실릴 수 있으며, 광고는 콘텐츠와 구분해 표시해요. 광고 쿠키에 대한 내용은 <a href="/privacy/">개인정보처리방침</a>에 있어요.</li></ul>
 <h2>운영자</h2><p>유희왕 플레이어이자 카드 수집가가 직접 만들고 관리해요. 직접 카드를 사고팔며 겪은 불편함에서 출발했어요. 연락: <a href="/contact/">문의 페이지</a></p>
 <p class="mute">이 사이트는 코나미 및 권리자와 관계없는 비공식 팬 사이트예요. 카드 이름·그림의 저작권은 ©Studio Dice/SHUEISHA, TV TOKYO, KONAMI에 있어요.</p></article>''', crumbs=[('홈','/'),('소개','/about/')]))
 write('/privacy/', page('개인정보처리방침 | 유희왕 정보포털', '유희왕 정보포털 개인정보처리방침: 수집하는 정보, 게시판 저장 정보, 방문 통계, Google 광고 쿠키와 맞춤 광고 끄는 방법을 안내해요.', '/privacy/', f'''<article class="prose"><h1>개인정보처리방침</h1><p class="mute">시행일 {DATE_DOT}</p>
@@ -528,3 +562,6 @@ open(os.path.join(OUT,'_headers'),'w').write('/assets/*\n  Cache-Control: public
 
 total = sum(len(fs) for _,_,fs in os.walk(OUT))
 print(f'cards={n_cards} packs={len(packs)} articles={len(ARTICLES)} files={total}')
+
+json.dump(sorted(CP_QUERIES), open(os.path.join(BUILD, 'coupang_queries.json'), 'w'), ensure_ascii=False, indent=0)
+print('coupang queries', len(CP_QUERIES), 'links', len(CP_LINKS))

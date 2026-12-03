@@ -40,6 +40,11 @@ jobs:
           python3 _src/themes_fix.py /tmp/themes_raw.json themes.json /tmp/data/themes.json
           python3 _src/texts.py /tmp/master.json _src/texts.json
           python3 -c "import json,sys;n=len(json.load(open('/tmp/data/cards.json')));print('cards',n);sys.exit(0 if n>=14000 else 1)"
+      - name: Coupang Partners links (키가 있을 때만)
+        env:
+          COUPANG_ACCESS_KEY: ${{ secrets.COUPANG_ACCESS_KEY }}
+          COUPANG_SECRET_KEY: ${{ secrets.COUPANG_SECRET_KEY }}
+        run: python3 _src/coupang.py || true
       - name: Build site
         run: |
           python3 _src/build.py --site https://tuzaworld.com --email rnrwndgur124@naver.com --data /tmp/data --prices prices.json --out /tmp/out

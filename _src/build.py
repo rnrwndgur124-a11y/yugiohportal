@@ -391,7 +391,7 @@ cols = ''.join(f'<section class="bcol"><h2>{k} <small>{len(v)}장 · {"0장" if 
 body = f'''<header class="phead"><h1>유희왕 최신 금제 리스트 (OCG)</h1><p class="lead2">한국과 일본에서 쓰는 OCG 기준 금지 {len(g["금지"])}장, 제한 {len(g["제한"])}장, 준제한 {len(g["준제한"])}장이에요. 카드 이름을 누르면 시세와 수록 버전을 볼 수 있어요. 데이터 {DATE_DOT} 기준이며, 대회 전에는 공식 발표를 꼭 확인하세요.</p>
 <p><a href="/guide/banlist/">금제 읽는 법 보기 →</a> · <a href="/#deck">덱 빌더에서 금제 자동 확인 →</a></p></header>
 <div class="ban3">{cols}</div>'''
-write('/ban/', page(f'유희왕 금제 리스트 {DATE[:7].replace("-",".")} 최신 (금지·제한·준제한) | 유희왕 정보포털', f'유희왕 OCG 최신 금제. 금지 {len(g["금지"])}장, 제한 {len(g["제한"])}장, 준제한 {len(g["준제한"])}장 전체 목록과 카드별 시세.', '/ban/', body, active='deck', crumbs=[('홈','/'),('금제 리스트','/ban/')]))
+write('/ban/', page(f'유희왕 금제 리스트 {DATE[:7].replace("-",".")} 최신 · 금지카드·제한카드 목록 | 유희왕 정보포털', f'유희왕 OCG 최신 금제. 금지 {len(g["금지"])}장, 제한 {len(g["제한"])}장, 준제한 {len(g["준제한"])}장 전체 목록과 카드별 시세.', '/ban/', body, active='deck', crumbs=[('홈','/'),('금제 리스트','/ban/')]))
 
 # ---------- guide ----------
 gl = ''.join(f'<li><a href="/guide/{a["slug"]}/"><b>{e(a["title"])}</b><span>{e(a["desc"])}</span></a></li>' for a in ARTICLES)
@@ -720,7 +720,7 @@ if KPACKS:
 <section class="sec"><h2>상품 종류 안내</h2><ul><li><b>정규 부스터 팩</b>: 3개월마다 나오는 기본 팩. 새 테마와 카드가 가장 많이 들어 있어요.</li><li><b>기타 부스터 팩</b>: 특정 테마를 모은 팩, 재록 팩, 디럭스 팩 등.</li><li><b>대회·프로모션</b>: 공인 대회 참가 상품이나 이벤트 배포 카드라 일반 판매가 아니에요.</li><li><b>동봉</b>: 다른 상품·잡지·게임에 들어 있는 카드예요.</li></ul></section>
 """ + ''.join(f'<section class="sec"><h2>{y}년 발매 ({len(L)}개)</h2>{_rl(L)}</section>' for y, L in _yrs.items()) + '<p class="mute">발매 정보는 유희왕 공식 카드 데이터베이스의 한국 상품 목록을 기준으로 해요. <a href="/packs/">팩별 수록 카드 전체 보기</a></p>'
     write('/release/', page(f'유희왕 한글판 발매 일정·신상품 목록 ({KPACKS[0][0][:4]}년 최신) | 유희왕 정보포털',
-      f'유희왕 한글판 신상품 발매 목록 {len(KPACKS)}개: 최근 발매 {KPACKS[0][2]}({KPACKS[0][0].replace("/", ".")}). 정규 부스터·기타 부스터·스트럭처 덱·대회 상품을 연도별로 정리하고 수록 카드로 연결.', '/release/', _body,
+      f'유희왕 한글판 신상품 발매 목록 {len(KPACKS)}개: 최근 부스터 {_latest[0][2] if _latest else KPACKS[0][2]}({(_latest[0][0] if _latest else KPACKS[0][0]).replace("/", ".")}). 정규 부스터·기타 부스터·스트럭처 덱·대회 상품을 연도별로 정리하고 수록 카드로 연결.', '/release/', _body,
       crumbs=[('홈','/'),('발매 목록','/release/')]))
 
 # ---------- /rank/ 랭킹 (매일 시세로 다시 만들어짐) ----------

@@ -298,11 +298,11 @@ write('/ban/', page(f'유희왕 금제 리스트 {DATE[:7].replace("-",".")} 최
 
 # ---------- guide ----------
 gl = ''.join(f'<li><a href="/guide/{a["slug"]}/"><b>{e(a["title"])}</b><span>{e(a["desc"])}</span></a></li>' for a in ARTICLES)
-write('/guide/', page('유희왕 가이드: 입문·시세·금제·덱 짜기 | 유희왕 정보포털', '유희왕 입문 규칙, 카드 번호 읽는 법, 레어도, 시세 보는 법, 금제, 첫 패 확률, 중고 거래 안전 수칙까지.', '/guide/', f'<header class="phead"><h1>유희왕 가이드</h1><p class="lead2">처음 시작하는 사람부터 카드를 사고파는 사람까지, 꼭 알아야 할 내용을 직접 정리했어요.</p></header><ul class="alist">{gl}</ul>', active='guide', crumbs=[('홈','/'),('가이드','/guide/')]))
+write('/guide/', page('유희왕 가이드: 티어덱·덱 레시피·패트랩·입문·시세·금제 | 유희왕 정보포털', '유희왕 2026년 12월 티어덱, 대회 우승 덱 레시피, 패트랩·범용 카드 채용률, 덱 장수, 입문 규칙, 시세 보는 법, 금제, 중고 거래 안전 수칙까지.', '/guide/', f'<header class="phead"><h1>유희왕 가이드</h1><p class="lead2">처음 시작하는 사람부터 카드를 사고파는 사람까지, 꼭 알아야 할 내용을 직접 정리했어요.</p></header><ul class="alist">{gl}</ul>', active='guide', crumbs=[('홈','/'),('가이드','/guide/')]))
 for idx, a in enumerate(ARTICLES):
     others = ''.join(f'<li><a href="/guide/{b["slug"]}/">{e(b["title"])}</a></li>' for b in ARTICLES if b is not a)[:4000]
-    ld = {"@context":"https://schema.org","@type":"Article","headline":a['title'],"description":a['desc'],"datePublished":DATE,"dateModified":DATE,"inLanguage":"ko","author":{"@type":"Organization","name":"유희왕 정보포털 편집부"},"publisher":{"@type":"Organization","name":"유희왕 정보포털"},"mainEntityOfPage":SITE+f'/guide/{a["slug"]}/'}
-    body = f'<article class="prose"><p class="kick">가이드 · {DATE_DOT} · 유희왕 정보포털 편집부</p><h1>{e(a["title"])}</h1>{a["body"]}<aside class="sec"><h2>다른 가이드</h2><ul>{others}</ul></aside></article>'
+    ld = {"@context":"https://schema.org","@type":"Article","headline":a['title'],"description":a['desc'],"datePublished":a.get('date',DATE),"dateModified":a.get('date',DATE),"inLanguage":"ko","author":{"@type":"Organization","name":"유희왕 정보포털 편집부"},"publisher":{"@type":"Organization","name":"유희왕 정보포털"},"mainEntityOfPage":SITE+f'/guide/{a["slug"]}/'}
+    body = f'<article class="prose"><p class="kick">가이드 · {a.get('date',DATE).replace('-','.')} · 유희왕 정보포털 편집부</p><h1>{e(a["title"])}</h1>{a["body"]}<aside class="sec"><h2>다른 가이드</h2><ul>{others}</ul></aside></article>'
     write(f'/guide/{a["slug"]}/', page(a['title'] + ' | 유희왕 정보포털', a['desc'], f'/guide/{a["slug"]}/', body, active='guide', jsonld=ld, og_type='article', crumbs=[('홈','/'),('가이드','/guide/'),(a['title'], f'/guide/{a["slug"]}/')]))
 
 # ---------- legal & info ----------
@@ -459,7 +459,7 @@ card_urls = [f'/card/{c["i"]}/' for c in cards if c.get('i')]
 open(os.path.join(OUT,'sitemap-cards.xml'),'w').write(urlset(card_urls))
 open(os.path.join(OUT,'sitemap.xml'),'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<sitemap><loc>{SITE}/{n}</loc><lastmod>{DATE}</lastmod></sitemap>\n' for n in ['sitemap-main.xml','sitemap-packs.xml','sitemap-cards.xml']) + '</sitemapindex>\n')
 open(os.path.join(OUT,'robots.txt'),'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
-items = ''.join(f'<item><title>{e(a["title"])}</title><link>{SITE}/guide/{a["slug"]}/</link><guid>{SITE}/guide/{a["slug"]}/</guid><description>{e(a["desc"])}</description><pubDate>Wed, 25 Nov 2026 12:00:00 +0900</pubDate></item>' for a in ARTICLES)
+items = ''.join(f'<item><title>{e(a["title"])}</title><link>{SITE}/guide/{a["slug"]}/</link><guid>{SITE}/guide/{a["slug"]}/</guid><description>{e(a["desc"])}</description><pubDate>{__import__('datetime').datetime.strptime(a.get('date',DATE),'%Y-%m-%d').strftime('%a, %d %b %Y 12:00:00 +0900')}</pubDate></item>' for a in ARTICLES)
 items += ''.join(f'<item><title>{e(pname(p))} ({p}) 수록 카드 목록</title><link>{SITE}/pack/{p}/</link><guid>{SITE}/pack/{p}/</guid><description>{e(pname(p))} 한글판 수록 카드 목록</description></item>' for p in recent[:10])
 open(os.path.join(OUT,'rss.xml'),'w').write(f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>유희왕 정보포털</title><link>{SITE}/</link><description>유희왕 카드 검색·시세·금제·덱 빌더·가이드</description><language>ko</language>{items}</channel></rss>\n')
 pub = A.adsense.replace('ca-', '') if A.adsense else ''

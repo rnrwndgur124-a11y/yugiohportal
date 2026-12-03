@@ -1621,7 +1621,8 @@ $('#th5').addEventListener('click',()=>thDraw(5));$('#th6').addEventListener('cl
 let PASS=null;
 async function passMap(){if(PASS)return PASS;const L=await fetch('/pass.json').then(r=>r.json());PASS={p2k:new Map(),k2p:new Map()};L.forEach(([k,p])=>{PASS.p2k.set(p,k);if(!PASS.k2p.has(k))PASS.k2p.set(k,p)});return PASS}
 let NIDX=null;
-function nameIdx(){if(NIDX)return NIDX;NIDX=new Map();ALL.forEach(c=>{[c.k,c.j,c.e].forEach(x=>{const n=norm(x);if(n&&!NIDX.has(n))NIDX.set(n,c)})});return NIDX}
+const nkey=x=>norm(x).replace(/[^0-9a-z\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7a3]/g,'');
+function nameIdx(){if(NIDX)return NIDX;NIDX=new Map();ALL.forEach(c=>{[c.k,c.j,c.e].forEach(x=>{const n=nkey(x);if(n&&!NIDX.has(n))NIDX.set(n,c)})});return NIDX}
 async function deckImport(txt){if(!ALL.length){loadData();toast('카드 데이터를 불러오는 중이에요. 잠시 후 다시 눌러 주세요');return}
   const D={m:{},e:{},s:{}},miss=[];let zone='m',n=0;const isYdk=/^\s*#(main|extra)|^\s*!side/im.test(txt);const P=isYdk||/^\s*\d{5,9}\s*$/m.test(txt)?await passMap():null;
   for(let line of txt.split(/\r?\n/)){line=line.trim();if(!line)continue;
@@ -1631,13 +1632,13 @@ async function deckImport(txt){if(!ALL.length){loadData();toast('카드 데이�
     if(/^!side|^사이드(덱)?$|^side(deck)?$/i.test(line)||hl==='사이드덱'||hl==='사이드'){zone='s';continue}
     if(/^#/.test(line))continue;
     let c=null,q=1;
-    if(/^\d{5,9}$/.test(line)&&P){const k=P.p2k.get(+line);c=k?BYID.get(k):null;if(!c){miss.push(line);continue}}
+    if(/^\d{5,9}$/.test(line)&&P){let k=P.p2k.get(+line);for(let d=1;!k&&d<=6;d++)k=P.p2k.get(+line-d);c=k?BYID.get(k):null;if(!c){miss.push(line);continue}}
     else{let m,name=line;
       if((m=line.match(/^(\d)\s*[x×X]?\s+(.+)$/)))q=+m[1],name=m[2];
       else if((m=line.match(/^(.+?)\s*[x×X]\s*(\d)$/)))q=+m[2],name=m[1];
       else if((m=line.match(/^(.+?)\s+(\d)\s*장?$/)))q=+m[2],name=m[1];
-      name=name.replace(/^[-*•·]\s*/,'').replace(/\s*\(.*?\)\s*$/,'');const key=norm(name);c=nameIdx().get(key);
-      if(!c){const cand=ALL.filter(x=>norm(x.k).startsWith(key)||norm(x.e).startsWith(key));if(cand.length===1)c=cand[0]}
+      name=name.replace(/^[-*•·]\s*/,'').replace(/\s*\(.*?\)\s*$/,'');const key=nkey(name);c=key?nameIdx().get(key):null;
+      if(!c&&key.length>=2){const st=ALL.filter(x=>nkey(x.k).startsWith(key)||nkey(x.e).startsWith(key));const ct=st.length?st:ALL.filter(x=>nkey(x.k).includes(key));if(ct.length)c=ct.sort((a,b)=>(a.nk?1:0)-(b.nk?1:0)||a.k.length-b.k.length)[0]}
       if(!c){miss.push(name);continue}}
     const z=zone==='s'?'s':(c.x?'e':'m');D[z][c.i]=(D[z][c.i]||0)+q;n+=q}
   if(!n){$('#dimres').textContent='알아본 카드가 없어요. 카드 이름이 한 줄에 하나씩 있는지 확인해 주세요.';return}

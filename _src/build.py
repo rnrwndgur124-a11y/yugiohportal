@@ -189,6 +189,25 @@ def cp_card(c):
 
 THMEM = {}
 for _t in THEMES: THMEM[_t[2]] = _t[3]
+def card_faq(c):
+    m = META.get('cards', {}).get(str(c['i']))
+    if not m: return ''
+    k = c['k']; lim = c.get('l') or ''
+    mx = {'금지': 0, '제한': 1, '준제한': 2}.get(lim, 3)
+    qa = []
+    qa.append((f'{k}는 덱에 몇 장까지 넣을 수 있나요?', f'현재 OCG 금제 기준 <b>{lim or "제한 없음"}</b>이라 {"덱에 넣을 수 없어요" if mx == 0 else f"메인·엑스트라·사이드를 합쳐 {mx}장까지 넣을 수 있어요"}. 금제는 1·4·7·10월에 바뀌니 <a href="/ban/">최신 금제</a>를 확인하세요.'))
+    th = [x for x in m.get('th', []) if x in REC_AVAIL][:3]
+    o = m.get('o'); N = META['n']
+    if o and N.get('o'):
+        qa.append((f'{k}는 대회에서 얼마나 쓰이나요?', f'최근 일본·아시아 OCG 대회 상위권 덱 {N["o"]}개 중 {o[0]}개({o[0]/N["o"]*100:.0f}%)가 넣었고, 넣은 덱은 평균 {o[1]:.1f}장을 썼어요.' + (f' 주로 {", ".join(f"<a href=\"/recipe/{REC_AVAIL[x]}/\">{e(x)}</a>" for x in th)} 덱에서 쓰여요.' if th else '')))
+    elif th:
+        qa.append((f'{k}는 어떤 덱에서 쓰나요?', '최근 대회에서는 ' + ', '.join(f'<a href="/recipe/{REC_AVAIL[x]}/">{e(x)}</a>' for x in th) + ' 덱에서 쓰였어요.'))
+    pv = (PRICES.get('p') or {}).get(str(c['i']))
+    ks = c.get('ks', [])
+    if pv or ks:
+        qa.append((f'{k} 가격은 얼마인가요?', (f'해외 시세는 1장에 약 {int(pv[0]):,}원이에요({PRICES.get("d","")} 기준, 영문판 최저가 원화 환산). ' if pv else '') + (f'한글판은 {len(ks)}개 버전이 있어서 카드 번호와 레어도에 따라 값이 달라요. 아래 「시세」의 한판 시세 바로가기로 같은 번호 매물을 비교하세요.' if ks else '아직 한글판이 없어요.')))
+    return '<section class="sec"><h2>자주 묻는 질문</h2>' + ''.join(f'<h3 class="eh">{e(q)}</h3><p>{a2}</p>' for q, a2 in qa) + '</section>'
+
 def sib_sec(c):
     th = THC.get(c['i'], [])
     if not th: return ''
@@ -332,7 +351,7 @@ def card_page(c):
 <div><p class="kick">{e(kind_text(c))}</p><h1>{e(k)}</h1>{f'<p class="alt">{e(alt)}</p>' if alt else ''}<div class="tags">{tags}</div>{stats}</div></header>
 <p class="lead2">{first}</p>{NKNOTE if c.get('nk') else ''}{UNOTE if c.get('u') else ''}{''.join(f'<a class="thl" href="/theme/{sl}/">카드군 · {e(ko)} 전체 보기 →</a>' for ko, sl in THC.get(i, []))}
 <div class="acts"><a class="btn" href="/#c-{i}">덱 빌더에 담기 · 관심 카드</a><a class="btn ghost" href="/ban/">금제 리스트 보기</a></div>
-{effect_sec(c)}{meta_sec(c)}{sib_sec(c)}{cp_card(c)}{cp_banner() if not is_thin(c) else ''}<section class="sec"><h2>시세</h2>{ovp(i)}{price}{links}<p class="mute">시세 보는 법이 궁금하다면 <a href="/guide/price/">한판·일판 시세 보는 법</a>을 읽어보세요.</p></section>
+{effect_sec(c)}{meta_sec(c)}{card_faq(c)}{sib_sec(c)}{cp_card(c)}{cp_banner() if not is_thin(c) else ''}<section class="sec"><h2>시세</h2>{ovp(i)}{price}{links}<p class="mute">시세 보는 법이 궁금하다면 <a href="/guide/price/">한판·일판 시세 보는 법</a>을 읽어보세요.</p></section>
 <section class="sec"><h2>한글판 수록 버전 {len(ks)}개</h2>{vt}<p class="mute">같은 카드도 카드 번호와 레어도에 따라 가격이 달라요. <a href="/guide/card-number/">카드 번호 읽는 법</a></p></section>
 <section class="sec"><h2>금제</h2><p>현재 OCG 기준 <b>{e(lim_txt)}</b>. 메인·엑스트라·사이드 덱을 합쳐 {mx}장까지 넣을 수 있어요. <span class="mute">데이터 {DATE_DOT} 기준</span></p></section>
 {ptxt}{rel}

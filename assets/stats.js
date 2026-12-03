@@ -54,3 +54,15 @@ function panel(){
     document.getElementById('ypsb').innerHTML=h;Promise.all(['decks','trade','talk'].map(function(b){return g('posts/'+b,'orderBy=%22ts%22&limitToLast=100').then(function(j){return [b,j||{}]})})).then(function(R){var t0=new Date(new Date(Date.now()+9*3600e3).toISOString().slice(0,10)+'T00:00:00+09:00').getTime();var nm2={decks:'덱',trade:'거래',talk:'토론'};var nw=[],rep=[];R.forEach(function(x){var b=x[0];Object.keys(x[1]).forEach(function(k){var p=x[1][k];if(p.del)return;if(p.ts>=t0)nw.push(b);if((p.rp||0)>0)rep.push('<a style="display:block;color:#e8e8ea" href="/#p-'+b+'-'+k+'">['+nm2[b]+'] '+String(p.title).replace(/</g,'&lt;').slice(0,24)+' <b style="color:#e5484d">신고 '+p.rp+'</b></a>')})});
  var el=document.createElement('div');el.innerHTML='<div style="margin-top:8px;color:#999">게시판 (오늘 새 글 '+nw.length+'개)</div>'+['decks','trade','talk'].map(function(b){return row(nm2[b],nw.filter(function(x){return x===b}).length+'개')}).join('')+'<div style="margin-top:8px;color:#999">신고 쌓인 글</div>'+(rep.length?rep.join(''):'<div>없음</div>');document.getElementById('ypsb').appendChild(el)});g('stats/on','orderBy=%22$value%22&endAt='+(Date.now()-86400000)+'&limitToFirst=500').then(function(old){if(old&&Object.keys(old).length){var o={};Object.keys(old).forEach(function(k){o[k]=null});patch('stats/on',o)}});window.__ypstat={today:t,total:tot,online:Object.keys(ON).length}})}
 })();
+/* 앱 설치(PWA) */
+(function(){
+  if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}
+  var dp=null;
+  function btns(){return document.querySelectorAll('[data-install]')}
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;btns().forEach(function(b){b.hidden=false})});
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.navigator.standalone;
+  if(ios)addEventListener('load',function(){btns().forEach(function(b){b.hidden=false})});
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-install]');if(!b)return;e.preventDefault();
+    if(dp){dp.prompt();dp.userChoice.finally(function(){dp=null;btns().forEach(function(x){x.hidden=true})})}
+    else if(ios){var m=document.getElementById('iosinst');if(m)m.hidden=!m.hidden}});
+})();

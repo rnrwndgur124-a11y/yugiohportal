@@ -98,7 +98,7 @@ def head_common(title, desc, path, og_type='website', noindex=False, og_image=''
          f'<meta property="og:description" content="{e(desc)}">', f'<meta property="og:type" content="{og_type}">',
          f'<meta property="og:url" content="{e(url)}">', f'<meta property="og:locale" content="ko_KR">',
          f'<meta property="og:image" content="{e(og_image or SITE + "/assets/og.png")}">', '<meta name="twitter:card" content="summary_large_image">', '<meta name="theme-color" content="#0a0a0b">',
-         '<link rel="icon" href="/favicon.svg" type="image/svg+xml">', '<link rel="manifest" href="/manifest.webmanifest">',
+         '<link rel="icon" href="/favicon.svg" type="image/svg+xml">', '<link rel="apple-touch-icon" href="/icon-192.png">', '<link rel="manifest" href="/manifest.webmanifest">',
          '<link rel="alternate" type="application/rss+xml" title="유희왕 정보포털" href="/rss.xml">']
     if noindex: h.append('<meta name="robots" content="noindex">')
     if A.gsc: h.append(f'<meta name="google-site-verification" content="{e(A.gsc)}">')
@@ -134,7 +134,7 @@ def page(title, desc, path, body, active='', jsonld=None, og_type='website', noi
 <body>
 <div class="topbar"><div class="tin"><a class="brand" href="/">유희왕 <b>정보포털</b><small>비공식 팬 포털</small></a><nav class="mainnav" aria-label="메뉴">{nav}</nav></div></div>
 <main class="wrap pg">{bc}{body}{adfit_slot() if (not noindex and path not in ("/about/","/privacy/","/terms/","/contact/","/404.html")) else ""}</main>
-<footer><div class="wrap fw">
+<footer><div class="wrap fw"><div class="instb"><button type="button" class="btn" data-install hidden>📱 유희왕 정보포털 앱으로 설치</button><p id="iosinst" class="mute" hidden>아이폰: Safari 아래 공유 버튼 → 「홈 화면에 추가」를 누르세요.</p></div>
 <div><a class="fbrand" href="/">유희왕 정보포털</a><p>카드 검색 · 시세 · 금제 · 덱 빌더 · 팩 발매 정보를 모은 비공식 팬 포털이에요.</p></div>
 <div><p class="fl"><a href="/about/">소개</a><a href="/guide/">가이드</a><a href="/ban/">금제 리스트</a><a href="/meta/">대회 채용률</a><a href="/recipe/">덱 레시피</a><a href="/rank/">랭킹</a><a href="/release/">발매 목록</a><a href="/quiz/">카드 퀴즈</a><a href="/packs/">팩별 카드</a><a href="/unreleased/">한판 미발매 카드</a><a href="/theme/">카드군</a><a href="/#decks">덱 공유</a><a href="/#trade">카드 거래</a><a href="/#talk">토론</a><a href="/updates/">업데이트 기록</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/contact/">문의</a></p>
 <p>이 사이트는 코나미 및 권리자와 관계없는 비공식 팬 사이트예요. 카드 그림은 YGOPRODeck에서 받아 참고용으로 보여주며, 저작권자가 요청하면 바로 내려요. 시세는 조사일 기준 참고 정보이며 실제 거래가와 다를 수 있어요.</p>
@@ -540,7 +540,9 @@ shutil.copy(os.path.join(BUILD, 'stats.js'), os.path.join(OUT, 'assets', 'stats.
 if os.path.exists(os.path.join(BUILD, 'og.png')): shutil.copy(os.path.join(BUILD, 'og.png'), os.path.join(OUT, 'assets', 'og.png'))
 if os.path.isdir(os.path.join(BUILD, 'repo_extra')): shutil.copytree(os.path.join(BUILD, 'repo_extra'), OUT, dirs_exist_ok=True)
 open(os.path.join(OUT, 'favicon.svg'), 'w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#0a0a0b"/><rect x="18" y="10" width="28" height="44" rx="3" fill="none" stroke="#e0323d" stroke-width="3"/><path d="M32 22 36 30 44 32 36 34 32 42 28 34 20 32 28 30Z" fill="#e0323d"/></svg>')
-json.dump({"name":"유희왕 정보포털","short_name":"유희왕포털","start_url":"/","display":"standalone","background_color":"#0a0a0b","theme_color":"#0a0a0b","lang":"ko","icons":[{"src":"/favicon.svg","sizes":"any","type":"image/svg+xml"}]}, open(os.path.join(OUT,'manifest.webmanifest'),'w'), ensure_ascii=False)
+json.dump({"name":"유희왕 정보포털","short_name":"유희왕포털","description":"유희왕 카드 효과·시세·금제·덱 빌더·덱 레시피","start_url":"/?src=app","scope":"/","display":"standalone","background_color":"#0a0a0b","theme_color":"#0a0a0b","lang":"ko","icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"},{"src":"/favicon.svg","sizes":"any","type":"image/svg+xml"}],"shortcuts":[{"name":"덱 빌더","url":"/#deck"},{"name":"카드 검색","url":"/#cards"},{"name":"덱 레시피","url":"/recipe/"},{"name":"시세","url":"/#price"}]}, open(os.path.join(OUT,'manifest.webmanifest'),'w'), ensure_ascii=False)
+for _f in ('sw.js','icon-192.png','icon-512.png'):
+    if os.path.exists(os.path.join(BUILD,_f)): shutil.copy(os.path.join(BUILD,_f), os.path.join(OUT,_f))
 shutil.copy(os.path.join(A.data,'cards.json'), os.path.join(OUT, 'cards.json'))
 if META.get('cards'):
     _mt=sorted(((v['o'][0],int(c)) for c,v in META['cards'].items() if v.get('o') and v['o'][0]),reverse=True)[:40]
@@ -865,6 +867,9 @@ _nf = os.path.join(BUILD, 'naver_file.txt')   # 네이버 소유확인 HTML 파�
 if os.path.exists(_nf):
     _fn = open(_nf).read().strip()
     if re.fullmatch(r'naver[0-9a-f]{10,64}\.html', _fn): open(os.path.join(OUT, _fn), 'w').write(f'naver-site-verification: {_fn}')
+_pm = os.path.join(BUILD, 'passmap.json')
+if os.path.exists(_pm):
+    json.dump([[k, int(p)] for p, k in json.load(open(_pm)).items()], open(os.path.join(OUT, 'pass.json'), 'w'), separators=(',', ':'))
 _ik = os.path.join(BUILD, 'indexnow_key.txt')
 if os.path.exists(_ik):
     _k = open(_ik).read().strip(); open(os.path.join(OUT, _k + '.txt'), 'w').write(_k)

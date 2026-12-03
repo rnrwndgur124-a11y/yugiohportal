@@ -193,10 +193,21 @@ def meta_sec(c):
     if not rows: return ''
     th = ''.join(f'<span>{e(x)}</span>' for x in m.get('th',[])[:6])
     wi = ''.join(f'<li><a href="/card/{x}/">{e(BYID[x]["k"])}</a></li>' for x in m.get('w',[]) if x in BYID)[:4000]
+    _PL={'Winner':'우승','Runner-Up':'준우승','3rd Place':'3위','Top 4':'4강','Top 8':'8강','Top 16':'16강','Top 32':'32강','Top 64':'64강'}
+    def _pl(x):
+        for k2,v2 in _PL.items():
+            if k2 in x: return v2
+        return ''
+    def _rk(x):
+        for n2,k2 in enumerate(_PL):
+            if k2 in x: return n2
+        return 9
+    _dl = sorted([d for d in TDECKS if str(c['i']) in d['m'] or str(c['i']) in d['e'] or c['i'] in d['m'] or c['i'] in d['e']], key=lambda d: (d['f'] != 'O', _rk(d['place']), -int(re.sub(r'[^0-9]','',d['pl']) or 0)))[:8]
+    _dt = ('<h3 class="eh">이 카드가 들어간 대회 입상 덱</h3><table class="tb"><thead><tr><th>대회</th><th>순위</th><th>덱</th><th>넣은 장수</th></tr></thead><tbody>' + ''.join(f'<tr><td>{e(d["tn"])} <small>{e(d["date"])}</small></td><td>{_pl(d["place"])}</td><td><a href="https://ygoprodeck.com/deck/{e(d["slug"])}" target="_blank" rel="noopener nofollow">{e(" ".join(d["arch"][:3]))}</a></td><td>{(d["m"].get(str(c["i"])) or d["m"].get(c["i"]) or d["e"].get(str(c["i"])) or d["e"].get(c["i"]) or 0)}장</td></tr>' for d in _dl) + '</tbody></table>') if _dl else ''
     return (f'<section class="sec"><h2>대회에서 얼마나 쓰이나</h2><p class="mute">최근 대회 상위 덱 {META.get("total",0)}개({e(META.get("range",""))}) 중 메인·엑스트라에 넣은 비율이에요. <a href="/meta/">전체 채용률 순위 보기 →</a></p>'
             f'<table class="tb"><thead><tr><th>대회</th><th>채용률</th><th>넣은 장수</th><th>사이드 채용</th></tr></thead><tbody>{rows}</tbody></table>'
             + (f'<p class="mute" style="margin-top:10px">주로 쓰인 덱</p><div class="tags">{th}</div>' if th else '')
-            + (f'<h3 class="eh">같이 자주 쓰이는 카드</h3><ul class="grid2">{wi}</ul>' if wi else '') + '</section>')
+            + (f'<h3 class="eh">같이 자주 쓰이는 카드</h3><ul class="grid2">{wi}</ul>' if wi else '') + _dt + '</section>')
 
 NAMEEN = __import__('collections').Counter((c['k'], c.get('e')) for c in cards)
 def eff_list(cs, lim=40, n=150):
@@ -289,6 +300,12 @@ def _tmeta(ko):
     o = sum(1 for d in L if d['f'] == 'O'); w = sum(1 for d in L if d['place'].startswith('Winner'))
     return f'<section class="sec"><h2>{e(ko)} 대회 성적</h2><p>최근 대회 상위권 덱 {META.get("total",0)}개 중 <b>{len(L)}개</b>가 「{e(ko)}」를 썼어요(일본·아시아 OCG {o}개{f", 우승 {w}번" if w else ""}). <a href="/meta/">대회 덱 분포·채용률 전체 보기 →</a></p></section>'
 
+def _packhot(rows):
+    ids = list(dict.fromkeys(r[1] for r in rows))
+    L = sorted(((META['cards'][str(x)]['o'][0], x) for x in ids if str(x) in META.get('cards', {}) and META['cards'][str(x)].get('o')), reverse=True)[:8]
+    if not L or not META['n'].get('o'): return ''
+    return '<section class="sec"><h2>이 팩에서 대회에 많이 쓰이는 카드</h2><p class="mute">최근 일본·아시아 OCG 대회 상위권 덱 기준 채용률이에요.</p><table class="tb"><thead><tr><th>카드</th><th>대회 채용률</th></tr></thead><tbody>' + ''.join(f'<tr><td><a href="/card/{x}/">{e(BYID[x]["k"])}</a></td><td>{n/META["n"]["o"]*100:.0f}%</td></tr>' for n, x in L if x in BYID) + '</tbody></table></section>'
+
 # ---------- pack pages ----------
 for p, rows in packs.items():
     nm = pname(p)
@@ -298,7 +315,7 @@ for p, rows in packs.items():
     body = f'''<header class="phead"><p class="kick">팩 코드 {e(p)}{" · 한글판 " + dt + " 발매" if dt else ""}</p><h1>{e(nm)} 수록 카드 목록</h1>
 <p class="lead2">{e(nm)}({e(p)})에 들어 있는 한글판 카드 {uniq}종을 카드 번호 순으로 정리했어요. 카드 이름을 누르면 시세와 금제, 다른 수록 버전을 볼 수 있어요.</p></header>
 <table class="tb"><thead><tr><th>카드 번호</th><th>카드 이름</th><th>레어도</th></tr></thead><tbody>{trs}</tbody></table>
-<section class="sec"><h2>레어도 구성</h2><p>{e(' · '.join(f'{k2} {v2}장' for k2, v2 in __import__('collections').Counter(r or '레어도 미상' for _, _, _, r in rows).most_common()))}</p></section>
+{_packhot(rows)}<section class="sec"><h2>레어도 구성</h2><p>{e(' · '.join(f'{k2} {v2}장' for k2, v2 in __import__('collections').Counter(r or '레어도 미상' for _, _, _, r in rows).most_common()))}</p></section>
 {('<section class="sec"><h2>수록 카드 효과 미리보기</h2>' + eff_list([BYID[x] for x in dict.fromkeys(r[1] for r in rows) if x in BYID]) + '</section>') if eff_list([BYID[x] for x in dict.fromkeys(r[1] for r in rows) if x in BYID]) else ''}'''
     write(f'/pack/{p}/', page((f'유희왕 {nm} ({p})' if nm != p else f'유희왕 {p}') + ' 수록 카드 목록·시세·레어도 | 유희왕 정보포털', f'{nm}({p}) 한글판 수록 카드 {uniq}종 목록. 카드 번호, 레어도, 시세 바로가기.', f'/pack/{p}/', body, active='news', crumbs=[('홈','/'),('팩별 카드','/packs/'),(f'{nm}', f'/pack/{p}/')], noindex=uniq < 3))
 

@@ -187,6 +187,20 @@ def cp_card(c):
     b = cp_block(items)
     return f'<section class="sec"><h2>이 카드가 들어 있는 상품 사기</h2>{b}</section>' if b else ''
 
+THMEM = {}
+for _t in THEMES: THMEM[_t[2]] = _t[3]
+def sib_sec(c):
+    th = THC.get(c['i'], [])
+    if not th: return ''
+    ko, sl = th[0]
+    ids = [x for x in THMEM.get(sl, []) if x != c['i'] and x in BYID and not is_thin(BYID[x])]
+    if not ids: return ''
+    # 대회 채용 많은 순 → 나머지
+    sc = lambda x: -((META.get('cards', {}).get(str(x)) or {}).get('o') or [0])[0]
+    ids = sorted(ids, key=sc)[:12]
+    rec = f' · <a href="/recipe/{REC_AVAIL[ko]}/">{e(ko)} 덱 레시피 →</a>' if ko in REC_AVAIL else ''
+    return f'<section class="sec"><h2>「{e(ko)}」 카드군의 다른 카드</h2><ul class="grid2">' + ''.join(f'<li><a href="/card/{x}/">{e(BYID[x]["k"])}</a></li>' for x in ids) + f'</ul><p><a href="/theme/{sl}/">{e(ko)} 카드 {len(THMEM.get(sl, []))}장 전체 보기 →</a>{rec}</p></section>'
+
 def effect_sec(c):
     t = TEXTS.get(str(c['i']))
     if not t: return ''
@@ -318,7 +332,7 @@ def card_page(c):
 <div><p class="kick">{e(kind_text(c))}</p><h1>{e(k)}</h1>{f'<p class="alt">{e(alt)}</p>' if alt else ''}<div class="tags">{tags}</div>{stats}</div></header>
 <p class="lead2">{first}</p>{NKNOTE if c.get('nk') else ''}{UNOTE if c.get('u') else ''}{''.join(f'<a class="thl" href="/theme/{sl}/">카드군 · {e(ko)} 전체 보기 →</a>' for ko, sl in THC.get(i, []))}
 <div class="acts"><a class="btn" href="/#c-{i}">덱 빌더에 담기 · 관심 카드</a><a class="btn ghost" href="/ban/">금제 리스트 보기</a></div>
-{effect_sec(c)}{meta_sec(c)}{cp_card(c)}{cp_banner() if not is_thin(c) else ''}<section class="sec"><h2>시세</h2>{ovp(i)}{price}{links}<p class="mute">시세 보는 법이 궁금하다면 <a href="/guide/price/">한판·일판 시세 보는 법</a>을 읽어보세요.</p></section>
+{effect_sec(c)}{meta_sec(c)}{sib_sec(c)}{cp_card(c)}{cp_banner() if not is_thin(c) else ''}<section class="sec"><h2>시세</h2>{ovp(i)}{price}{links}<p class="mute">시세 보는 법이 궁금하다면 <a href="/guide/price/">한판·일판 시세 보는 법</a>을 읽어보세요.</p></section>
 <section class="sec"><h2>한글판 수록 버전 {len(ks)}개</h2>{vt}<p class="mute">같은 카드도 카드 번호와 레어도에 따라 가격이 달라요. <a href="/guide/card-number/">카드 번호 읽는 법</a></p></section>
 <section class="sec"><h2>금제</h2><p>현재 OCG 기준 <b>{e(lim_txt)}</b>. 메인·엑스트라·사이드 덱을 합쳐 {mx}장까지 넣을 수 있어요. <span class="mute">데이터 {DATE_DOT} 기준</span></p></section>
 {ptxt}{rel}

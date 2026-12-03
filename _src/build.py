@@ -121,7 +121,7 @@ def page(title, desc, path, body, active='', jsonld=None, og_type='website', noi
 <main class="wrap pg">{bc}{body}</main>
 <footer><div class="wrap fw">
 <div><a class="fbrand" href="/">유희왕 정보포털</a><p>카드 검색 · 시세 · 금제 · 덱 빌더 · 팩 발매 정보를 모은 비공식 팬 포털이에요.</p></div>
-<div><p class="fl"><a href="/about/">소개</a><a href="/guide/">가이드</a><a href="/ban/">금제 리스트</a><a href="/meta/">대회 채용률</a><a href="/packs/">팩별 카드</a><a href="/unreleased/">한판 미발매 카드</a><a href="/theme/">카드군</a><a href="/#decks">덱 공유</a><a href="/#trade">카드 거래</a><a href="/#talk">토론</a><a href="/updates/">업데이트 기록</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/contact/">문의</a></p>
+<div><p class="fl"><a href="/about/">소개</a><a href="/guide/">가이드</a><a href="/ban/">금제 리스트</a><a href="/meta/">대회 채용률</a><a href="/recipe/">덱 레시피</a><a href="/packs/">팩별 카드</a><a href="/unreleased/">한판 미발매 카드</a><a href="/theme/">카드군</a><a href="/#decks">덱 공유</a><a href="/#trade">카드 거래</a><a href="/#talk">토론</a><a href="/updates/">업데이트 기록</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/contact/">문의</a></p>
 <p>이 사이트는 코나미 및 권리자와 관계없는 비공식 팬 사이트예요. 카드 그림은 YGOPRODeck에서 받아 참고용으로 보여주며, 저작권자가 요청하면 바로 내려요. 시세는 조사일 기준 참고 정보이며 실제 거래가와 다를 수 있어요.</p>
 <p>카드 데이터 · <a href="https://github.com/DawnbrandBots/yaml-yugi" rel="noopener">YAML Yugi</a> (AGPL-3.0), 가공 데이터 <a href="/cards.json">cards.json</a> 공개 · 유희왕 관련 명칭의 권리는 ©Studio Dice/SHUEISHA, TV TOKYO, KONAMI에 있어요.</p></div>
 <p class="credit">카드 이름·이미지의 저작권은 ©Studio Dice/SHUEISHA, TV TOKYO, KONAMI에 있어요. 이미지 삭제를 원하시면 <a href="/contact/">문의</a>로 알려주세요.</p></div></footer><script src="/assets/price.js?v={VPRICE}" defer></script><script src="/assets/stats.js?v={VSTATS}" defer></script>
@@ -153,6 +153,12 @@ def qa(i): return f'https://www.db.yugioh-card.com/yugiohdb/faq_search.action?op
 def nv(k): return 'https://search.shopping.naver.com/search/all?query=' + _q('유희왕 ' + k)
 def jn(k): return 'https://web.joongna.com/search/' + _q('유희왕 ' + k)
 THEMES = json.load(open(os.path.join(A.data,'themes.json')))
+_RS0 = {'앤젤레키':'angelechy','삼환마':'sacred-beasts','빛과 어둠의 의식':'light-and-darkness-ritual','참악':'fiendsmith','라이젤':'ryzeal','레이즈 문':'raise-moon','블랙 매지션':'dark-magician','스네이크아이':'snake-eye','낙인':'branded','M∀LICE':'maliss','현람한':'radiant-typhoon','천배룡':'tenpai-dragon','감옥신':'power-patron','엘펜노츠':'elfnote','하피':'harpie','아마조네스':'amazoness','아르스＝마그나':'ars-magna','미츠루기':'mitsurugi','툰':'toon','언체인드':'unchained','섬도희':'sky-striker','블리츠클리크':'blitzclique','아자미나':'azamina'}
+_TS0 = {t[0]: t[2] for t in THEMES}
+REC_AVAIL = {}
+for _ko, _n in __import__('collections').Counter(t for d in TDECKS for t in d['arch'][:2]).items():
+    _sl = _RS0.get(_ko) or _TS0.get(_ko) or (re.sub(r'[^a-z0-9]+', '-', _ko.lower()).strip('-') if re.search(r'[a-z]', _ko.lower()) else None)
+    if _n >= 2 and _sl and _sl != 'not-found': REC_AVAIL[_ko] = _sl
 THC = {}
 for ko, en, sl, ids in THEMES:
     for i in ids: THC.setdefault(i, []).append((ko, sl))
@@ -198,7 +204,7 @@ def meta_sec(c):
         if v and N.get(key):
             rows += f'<tr><td>{lab}</td><td><b>{v[0]/N[key]*100:.1f}%</b> <small>({v[0]}/{N[key]}덱)</small></td><td>평균 {v[1]:.1f}장</td><td>{"사이드 " + str(v[2]) + "덱" if len(v)>2 and v[2] else "-"}</td></tr>'
     if not rows: return ''
-    th = ''.join(f'<span>{e(x)}</span>' for x in m.get('th',[])[:6])
+    th = ''.join((f'<a href="/recipe/{REC_AVAIL[x]}/">{e(x)} 덱 레시피</a>' if x in REC_AVAIL else f'<span>{e(x)}</span>') for x in m.get('th',[])[:6])
     wi = ''.join(f'<li><a href="/card/{x}/">{e(BYID[x]["k"])}</a></li>' for x in m.get('w',[]) if x in BYID)[:4000]
     _PL={'Winner':'우승','Runner-Up':'준우승','3rd Place':'3위','Top 4':'4강','Top 8':'8강','Top 16':'16강','Top 32':'32강','Top 64':'64강'}
     def _pl(x):
@@ -476,7 +482,7 @@ for ko, en, sl, ids in THEMES:
     nb = sum(1 for c in mem if c.get('l')); nu = sum(1 for c in mem if c.get('u'))
     body = f'''<header class="phead"><p class="kick">카드군 · {e(en)}</p><h1>{e(ko)} 카드 목록</h1>
 <p class="lead2">「{e(ko)}」 카드군({e(en)})에 속한 카드 {len(mem)}장을 몬스터·마법·함정으로 나눠 정리했어요. 금제에 걸린 카드는 {nb}장{f", 한글판이 아직 없는 카드는 {nu}장" if nu else ""}이에요. 카드 이름을 누르면 한판·일판 시세와 수록 팩을 볼 수 있어요. 데이터 {DATE_DOT} 기준.</p>
-<p><a href="/#cards">앱에서 카드군 「{e(ko)}」로 검색·덱 짜기 →</a></p></header>{secs}{_tmeta(ko)}{('<section class="sec"><h2>' + e(ko) + ' 카드 효과 한눈에</h2><p class="mute">한글판 공식 텍스트 앞부분이에요. 카드를 누르면 전체 효과와 시세가 나와요.</p>' + eff_list(mem) + '</section>') if eff_list(mem) else ''}'''
+<p><a href="/#cards">앱에서 카드군 「{e(ko)}」로 검색·덱 짜기 →</a>{(' · <a href="/recipe/' + REC_AVAIL[ko] + '/"><b>대회 덱 레시피 보기 →</b></a>') if ko in REC_AVAIL else ''}</p></header>{secs}{_tmeta(ko)}{('<section class="sec"><h2>' + e(ko) + ' 카드 효과 한눈에</h2><p class="mute">한글판 공식 텍스트 앞부분이에요. 카드를 누르면 전체 효과와 시세가 나와요.</p>' + eff_list(mem) + '</section>') if eff_list(mem) else ''}'''
     write(f'/theme/{sl}/', page(f'유희왕 {ko} 덱 카드 목록·덱 레시피 ({en}) {len(mem)}장 | 유희왕 정보포털', f'유희왕 {ko}({en}) 카드군 {len(mem)}장 전체 목록. 금제, 한글판 카드 번호, 한판·일판 시세 바로가기.', f'/theme/{sl}/', body, active='cards', crumbs=[('홈','/'),('카드군','/theme/'),(ko, f'/theme/{sl}/')]))
 TH_SORT = sorted(THEMES, key=lambda x: x[0])
 tl = ''.join(f'<li><a href="/theme/{sl}/"><b>{e(ko)}</b> {e(en)}</a><small>{len(ids)}장</small></li>' for ko, en, sl, ids in TH_SORT)
@@ -536,7 +542,7 @@ if TDECKS and META.get('cards'):
     write('/meta/', page('유희왕 티어덱·대회 우승 덱·카드 채용률 순위 (2026년 12월 환경) | 유희왕 정보포털',
       f'최근 대회 상위 덱 {META["total"]}개를 분석한 유희왕 환경 덱 분포와 카드 채용률 순위. YCSJ 도쿄 등 OCG 대회와 해외 TCG 대회 입상 덱.','/meta/',
       f"""<header class="phead"><h1>대회 덱 분포 · 카드 채용률</h1><p class="lead2">{e(META["range"])} 열린 대회 상위권 덱 <b>{META["total"]}개</b>(OCG {N["o"]}개 · TCG {N["t"]}개)의 카드 리스트를 직접 집계했어요. 한국은 OCG 금제를 따르니 <b>OCG 표</b>를 먼저 보세요.</p>
-<div class="acts"><a class="btn" href="/#decks">대회 덱 바로 가져오기</a><a class="btn ghost" href="/ban/">현재 금제</a></div></header>
+<div class="acts"><a class="btn" href="/recipe/">테마별 덱 레시피</a><a class="btn ghost" href="/#decks">대회 덱 바로 가져오기</a><a class="btn ghost" href="/ban/">현재 금제</a></div></header>
 <section class="sec"><h2>OCG 대회 (일본·아시아) 상위권 덱</h2><p class="mute">YCSJ 도쿄(약 5,033명) 등 {len(set(d["tn"] for d in TDECKS if d["f"]=="O"))}개 대회</p>{_arch_tbl('O')}</section>
 <section class="sec"><h2>OCG 카드 채용률 TOP 40</h2><p class="mute">상위권 덱 중 메인·엑스트라에 넣은 덱의 비율이에요. 카드를 누르면 덱 테마별 채용 정보와 같이 쓰는 카드가 나와요.</p>{_card_tbl('o',40)}</section>
 <section class="sec"><h2>OCG 입상 덱 목록</h2>{_deck_tbl('O',60)}</section>
@@ -546,7 +552,97 @@ if TDECKS and META.get('cards'):
 <p class="mute">대회 결과·덱 리스트 출처: <a href="https://ygoprodeck.com/tournaments/" rel="noopener nofollow" target="_blank">YGOPRODeck 대회 기록</a>. 덱 분류와 채용률은 이 사이트가 직접 계산했어요.</p>""",
       crumbs=[('홈','/'),('대회 채용률','/meta/')]))
 
-main_urls = ['/', '/meta/', '/ban/', '/packs/', '/unreleased/', '/theme/', '/community/', '/updates/', '/guide/'] + [f'/theme/{x[2]}/' for x in THEMES] + [f'/guide/{a["slug"]}/' for a in ARTICLES] + ['/about/', '/contact/', '/privacy/', '/terms/']
+
+# ---------- /recipe/ 테마별 덱 레시피 (대회 데이터로 직접 계산) ----------
+RECIPE_SLUG = {'앤젤레키':'angelechy','삼환마':'sacred-beasts','빛과 어둠의 의식':'light-and-darkness-ritual','참악':'fiendsmith','라이젤':'ryzeal','레이즈 문':'raise-moon','블랙 매지션':'dark-magician','스네이크아이':'snake-eye','낙인':'branded','M∀LICE':'maliss','현람한':'radiant-typhoon','천배룡':'tenpai-dragon','감옥신':'power-patron','엘펜노츠':'elfnote','하피':'harpie','아마조네스':'amazoness','아르스＝마그나':'ars-magna','미츠루기':'mitsurugi','툰':'toon','언체인드':'unchained','섬도희':'sky-striker','블리츠클리크':'blitzclique','아자미나':'azamina'}
+_TH_SLUG = {t[0]: t[2] for t in THEMES}
+GUIDE_FOR = {'하피':'harpie-amazoness','아마조네스':'harpie-amazoness','삼환마':'sacred-beasts','빛과 어둠의 의식':'light-and-darkness-ritual','아르스＝마그나':'ars-magna-power-patron-artmage','감옥신':'elfnote-power-patron','엘펜노츠':'elfnote-power-patron','앤젤레키':'angelechy'}
+def _rslug(ko):
+    if ko in RECIPE_SLUG: return RECIPE_SLUG[ko]
+    if ko in _TH_SLUG: return _TH_SLUG[ko]
+    sl = re.sub(r'[^a-z0-9]+', '-', ko.lower()).strip('-')
+    return sl if sl and re.search(r'[a-z]', sl) and sl != 'not-found' else None
+_PLK = {'Winner':'우승','Runner-Up':'준우승','3rd Place':'3위','Top 4':'4강','Top 8':'8강','Top 16':'16강','Top 32':'32강','Top 64':'64강'}
+def _plk(x):
+    for k2, v2 in _PLK.items():
+        if k2 in x: return v2
+    return '입상'
+def _rkk(x):
+    for n2, k2 in enumerate(_PLK):
+        if k2 in x: return n2
+    return 9
+RECIPES = []
+if TDECKS:
+    _groups = __import__('collections').defaultdict(list)
+    for d in TDECKS:
+        for t in d['arch'][:2]: _groups[t].append(d)
+    _pp = PRICES.get('p') or {}
+    for ko, L in sorted(_groups.items(), key=lambda x: -len(x[1])):
+        sl = _rslug(ko)
+        if len(L) < 2 or not sl: continue
+        n = len(L); no = sum(1 for d in L if d['f'] == 'O'); wins = [d for d in L if d['place'].startswith('Winner')]
+        def _adopt(z):
+            cnt, cp = __import__('collections').Counter(), __import__('collections').Counter()
+            for d in L:
+                for k, v in d[z].items(): cnt[int(k)] += 1; cp[int(k)] += v
+            return sorted(((cnt[k]/n, cp[k]/cnt[k], k) for k in cnt if k in BYID), key=lambda x: (-x[0], -x[1]))
+        mA, eA = _adopt('m'), _adopt('e')
+        sides = [d for d in L if d['s']]
+        sA = []
+        if sides:
+            sc = __import__('collections').Counter()
+            for d in sides:
+                for k in d['s']: sc[int(k)] += 1
+            sA = [(v/len(sides), k) for k, v in sc.most_common(12) if k in BYID]
+        core_m = [(r, max(1, min(3, round(a))), k) for r, a, k in mA if r >= 0.5]
+        core_e = [(r, max(1, min(3, round(a))), k) for r, a, k in eA if r >= 0.5][:15]
+        flex = [(r, a, k) for r, a, k in mA if 0.2 <= r < 0.5][:15]
+        tot_m = sum(q for _, q, _ in core_m); tot_e = sum(q for _, q, _ in core_e)
+        price = sum(q * (_pp.get(str(k)) or [0])[0] for _, q, k in core_m + core_e)
+        def _f36(x):
+            a2 = '0123456789abcdefghijklmnopqrstuvwxyz'; o = ''
+            while True:
+                x, r2 = divmod(x, 36); o = a2[r2] + o
+                if x == 0: return o
+        dcode = '_'.join(_f36(k) + (f'.{q}' if q > 1 else '') for _, q, k in core_m) + '~' + '_'.join(_f36(k) + (f'.{q}' if q > 1 else '') for _, q, k in core_e) + '~'
+        TY = {'M': '몬스터', 'S': '마법', 'T': '함정'}
+        def _row(r, q, k, show_q=True):
+            c = BYID[k]; pv = (_pp.get(str(k)) or [0])[0]
+            return f'<tr><td><a href="/card/{k}/">{e(c["k"])}</a></td><td>{TY.get(c.get("t"), "")}</td><td>{"<b>" + str(q) + "장</b>" if show_q else f"평균 {q:.1f}장"}</td><td><span class="mbar" style="width:{max(3, round(r*90))}px"></span>{r*100:.0f}%</td><td>{f"{int(pv):,}원" if pv else "-"}</td></tr>'
+        TH = '<table class="tb mtb"><thead><tr><th>카드</th><th>종류</th><th>매수</th><th>채용률</th><th>해외 시세(1장)</th></tr></thead><tbody>'
+        core_tbl = TH + ''.join(_row(r, q, k) for r, q, k in sorted(core_m, key=lambda x: ('MST'.find(BYID[x[2]].get('t', 'M')), -x[0]))) + '</tbody></table>'
+        ext_tbl = (TH + ''.join(_row(r, q, k) for r, q, k in core_e) + '</tbody></table>') if core_e else '<p class="mute">공통으로 쓰는 엑스트라 덱 카드가 없어요(덱마다 달라요).</p>'
+        flex_tbl = (TH + ''.join(_row(r, a, k, False) for r, a, k in flex) + '</tbody></table>') if flex else ''
+        side_tbl = ('<ul class="grid2">' + ''.join(f'<li><a href="/card/{k}/">{e(BYID[k]["k"])}</a> <small>{r*100:.0f}%</small></li>' for r, k in sA) + '</ul>') if sA else ''
+        stp = set(META.get('staple', []))
+        keyc = [k for r, a, k in mA if k not in stp and str(k) in TEXTS][:6]
+        key_html = eff_list([BYID[k] for k in keyc], lim=6, n=220)
+        Ls = sorted(L, key=lambda d: (d['f'] != 'O', _rkk(d['place']), -int(re.sub(r'[^0-9]', '', d['pl']) or 0)))
+        res_tbl = '<table class="tb"><thead><tr><th>대회</th><th>순위</th><th>구성</th><th>플레이어</th><th>리스트</th></tr></thead><tbody>' + ''.join(f'<tr><td>{e(d["tn"])} <small>{e(d["date"])} · {"OCG" if d["f"]=="O" else "TCG"}</small></td><td>{_plk(d["place"])}</td><td>{e(" ".join(d["arch"][:3]))}</td><td>{e(d["player"])}</td><td><a href="https://ygoprodeck.com/deck/{e(d["slug"])}" target="_blank" rel="noopener nofollow">보기 ↗</a></td></tr>' for d in Ls[:20]) + '</tbody></table>'
+        best = _plk(Ls[0]['place']) if Ls else ''
+        links = ''.join(x for x in [f'<a class="btn ghost" href="/theme/{_TH_SLUG[ko]}/">{e(ko)} 카드 전체</a>' if ko in _TH_SLUG else '', f'<a class="btn ghost" href="/guide/{GUIDE_FOR[ko]}/">{e(ko)} 운영 가이드</a>' if ko in GUIDE_FOR else ''])
+        title = f'유희왕 {ko} 덱 레시피 2026년 12월 · 대회 덱 {n}개로 본 핵심 카드 | 유희왕 정보포털'
+        desc = f'유희왕 {ko} 덱 레시피: 최근 대회 상위권 {ko} 덱 {n}개(OCG {no}개{f", 우승 {len(wins)}번" if wins else ""})를 분석한 표준 덱 리스트, 카드별 채용률·매수, 선택 카드, 사이드, 덱 가격.'[:160]
+        body = f"""<header class="phead"><p class="kick">덱 레시피 · 대회 데이터</p><h1>{e(ko)} 덱 레시피</h1><p class="lead2">{e(META.get("range",""))} 대회 상위권에 오른 「{e(ko)}」 덱 <b>{n}개</b>(일본·아시아 OCG {no}개 · 해외 TCG {n-no}개)의 카드 리스트를 모아 계산한 레시피예요. 최고 성적 <b>{best}</b>{f", 우승 {len(wins)}번" if wins else ""}.</p>
+<div class="acts"><a class="btn" href="/#d-{dcode}">이 레시피 덱 빌더로 가져오기</a>{links}</div></header>
+<section class="sec"><h2>한눈에 보기</h2><table class="tb"><tbody><tr><th>분석한 덱</th><td>{n}개 (OCG {no} · TCG {n-no})</td></tr><tr><th>표준 메인 덱</th><td>{tot_m}장 (채용률 50% 이상 카드)</td></tr><tr><th>표준 엑스트라 덱</th><td>{tot_e}장</td></tr><tr><th>표준 덱 가격</th><td>{f"약 {int(price):,}원 (해외 시세 원화 환산, 메인+엑스트라)" if price else "-"}</td></tr></tbody></table>
+<p class="mute">채용률 = 이 테마 덱 중 그 카드를 넣은 덱의 비율. 매수는 넣은 덱들의 평균을 반올림했어요. 해외 대회 덱은 한국(OCG)과 금제가 다를 수 있으니 <a href="/ban/">현재 금제</a>를 확인하세요.</p></section>
+<section class="sec"><h2>표준 메인 덱 ({tot_m}장)</h2>{"<p class='mute'>40장이 안 되는 부분은 아래 선택 카드나 패 트랩으로 채워요.</p>" if tot_m < 40 else ""}{core_tbl}</section>
+<section class="sec"><h2>엑스트라 덱</h2>{ext_tbl}</section>
+{f'<section class="sec"><h2>선택 카드 (덱마다 다르게 쓰는 카드)</h2>{flex_tbl}</section>' if flex_tbl else ''}
+{f'<section class="sec"><h2>자주 쓰는 사이드 덱 카드</h2><p class="mute">사이드 덱이 공개된 {len(sides)}개 덱 기준</p>{side_tbl}</section>' if side_tbl else ''}
+{f'<section class="sec"><h2>{e(ko)} 핵심 카드 효과</h2>{key_html}</section>' if key_html else ''}
+<section class="sec"><h2>입상 덱 목록</h2>{res_tbl}</section>
+<p class="mute">대회 결과·덱 리스트 출처: YGOPRODeck 대회 기록. 레시피와 채용률은 이 사이트가 직접 계산했어요. <a href="/recipe/">다른 덱 레시피 보기</a> · <a href="/meta/">전체 대회 채용률</a></p>"""
+        write(f'/recipe/{sl}/', page(title, desc, f'/recipe/{sl}/', body, crumbs=[('홈','/'),('덱 레시피','/recipe/'),(ko, f'/recipe/{sl}/')]))
+        RECIPES.append((ko, sl, n, no, len(wins), best, int(price)))
+    if RECIPES:
+        li = ''.join(f'<tr><td><a href="/recipe/{sl}/"><b>{e(ko)}</b> 덱 레시피</a></td><td>{n}개 <small>(OCG {no})</small></td><td>{best}{f" · 우승 {w}" if w else ""}</td><td>{f"약 {pr:,}원" if pr else "-"}</td></tr>' for ko, sl, n, no, w, best, pr in RECIPES)
+        write('/recipe/', page('유희왕 덱 레시피 모음 2026년 12월 · 대회 상위권 덱 테마별 정리 | 유희왕 정보포털', f'유희왕 덱 레시피 {len(RECIPES)}종: 최근 대회 상위권 덱 {META.get("total",0)}개를 테마별로 묶어 표준 덱 리스트·채용률·덱 가격을 정리했어요.', '/recipe/',
+          f'<header class="phead"><h1>유희왕 덱 레시피 모음</h1><p class="lead2">최근 대회 상위권 덱 {META.get("total",0)}개를 테마별로 묶어, 실제로 많이 쓰인 카드와 매수로 표준 레시피를 만들었어요. 덱 빌더로 바로 가져갈 수 있어요.</p></header><table class="tb"><thead><tr><th>덱</th><th>분석한 덱</th><th>최고 성적</th><th>표준 덱 가격</th></tr></thead><tbody>{li}</tbody></table><p class="mute"><a href="/meta/">대회 덱 분포·카드 채용률 순위 →</a></p>',
+          crumbs=[('홈','/'),('덱 레시피','/recipe/')]))
+
+main_urls = ['/', '/meta/', '/recipe/'] + [f'/recipe/{r[1]}/' for r in RECIPES] + [ '/ban/', '/packs/', '/unreleased/', '/theme/', '/community/', '/updates/', '/guide/'] + [f'/theme/{x[2]}/' for x in THEMES] + [f'/guide/{a["slug"]}/' for a in ARTICLES] + ['/about/', '/contact/', '/privacy/', '/terms/']
 open(os.path.join(OUT,'sitemap-main.xml'),'w').write(urlset(main_urls))
 open(os.path.join(OUT,'sitemap-packs.xml'),'w').write(urlset([f'/pack/{p}/' for p in sorted(packs) if len({r[1] for r in packs[p]}) >= 3]))
 card_urls = [f'/card/{c["i"]}/' for c in cards if c.get('i') and not is_thin(c)]
@@ -563,5 +659,8 @@ open(os.path.join(OUT,'_headers'),'w').write('/assets/*\n  Cache-Control: public
 total = sum(len(fs) for _,_,fs in os.walk(OUT))
 print(f'cards={n_cards} packs={len(packs)} articles={len(ARTICLES)} files={total}')
 
+_ik = os.path.join(BUILD, 'indexnow_key.txt')
+if os.path.exists(_ik):
+    _k = open(_ik).read().strip(); open(os.path.join(OUT, _k + '.txt'), 'w').write(_k)
 json.dump(sorted(CP_QUERIES), open(os.path.join(BUILD, 'coupang_queries.json'), 'w'), ensure_ascii=False, indent=0)
 print('coupang queries', len(CP_QUERIES), 'links', len(CP_LINKS))

@@ -57,6 +57,12 @@ jobs:
           git config user.name "yugiohportal-bot"
           git config user.email "actions@users.noreply.github.com"
           git add -A
-          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          if git diff --cached --quiet; then echo "no changes"; else
           git commit -q -m "아침 자동 갱신: 카드 DB·금제·효과·시세 $(TZ=Asia/Seoul date +%F)"
-          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin main && exit 0; sleep 10; done; exit 1
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin main && break; sleep 10; done
+          fi
+      - name: IndexNow (네이버·빙 알림)
+        run: |
+          sleep 90
+          python3 _src/indexnow.py . || true
+          if [ -f _src/indexnow_full_done ] && ! git ls-files --error-unmatch _src/indexnow_full_done >/dev/null 2>&1; then git add _src/indexnow_full_done && git commit -q -m "IndexNow 전체 알림 완료" && git push -q origin main || true; fi

@@ -75,7 +75,7 @@ _ADP = os.path.join(BUILD, 'adsense.txt')
 if not A.adsense and os.path.exists(_ADP):
     _v = open(_ADP).read().strip()
     if re.fullmatch(r'ca-pub-\d{10,20}', _v): A.adsense = _v
-def head_common(title, desc, path, og_type='website', noindex=False):
+def head_common(title, desc, path, og_type='website', noindex=False, og_image=''):
     url = SITE + path
     h = ['<meta charset="utf-8">','<meta name="viewport" content="width=device-width, initial-scale=1">',
          f'<title>{e(title)}</title>', f'<meta name="description" content="{e(desc)}">',
@@ -83,7 +83,7 @@ def head_common(title, desc, path, og_type='website', noindex=False):
          f'<meta property="og:site_name" content="유희왕 정보포털">', f'<meta property="og:title" content="{e(title)}">',
          f'<meta property="og:description" content="{e(desc)}">', f'<meta property="og:type" content="{og_type}">',
          f'<meta property="og:url" content="{e(url)}">', f'<meta property="og:locale" content="ko_KR">',
-         '<meta name="twitter:card" content="summary">', '<meta name="theme-color" content="#0a0a0b">',
+         f'<meta property="og:image" content="{e(og_image or SITE + "/assets/og.png")}">', '<meta name="twitter:card" content="summary_large_image">', '<meta name="theme-color" content="#0a0a0b">',
          '<link rel="icon" href="/favicon.svg" type="image/svg+xml">', '<link rel="manifest" href="/manifest.webmanifest">',
          '<link rel="alternate" type="application/rss+xml" title="유희왕 정보포털" href="/rss.xml">']
     if noindex: h.append('<meta name="robots" content="noindex">')
@@ -97,7 +97,7 @@ def _ver(fn):
     try: return _hl.md5(open(os.path.join(BUILD, fn),'rb').read()).hexdigest()[:8]
     except Exception: return '1'
 VCSS, VPRICE, VSTATS = _ver('site.css'), _ver('price.js'), _ver('stats.js')
-def page(title, desc, path, body, active='', jsonld=None, og_type='website', noindex=False, crumbs=None):
+def page(title, desc, path, body, active='', jsonld=None, og_type='website', noindex=False, crumbs=None, og_image=''):
     nav = ''.join(f'<a href="{href}"{" aria-current=\"page\"" if k==active else ""}><svg viewBox="0 0 24 24" aria-hidden="true">{ICON[k]}</svg><span>{l}</span></a>' for k,l,href in NAV)
     ld = []
     if crumbs:
@@ -110,7 +110,7 @@ def page(title, desc, path, body, active='', jsonld=None, og_type='website', noi
     return f'''<!DOCTYPE html>
 <html lang="ko">
 <head>
-{head_common(title, desc, path, og_type, noindex)}
+{head_common(title, desc, path, og_type, noindex, og_image)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css?v={VCSS}">
@@ -358,7 +358,7 @@ def card_page(c):
 <p class="report">정보가 틀렸나요? 카드 이름과 바로잡을 내용을 <a href="/contact/">문의</a>로 보내주시면 확인 후 고칠게요.</p>
 </article>'''
     crumbs = [('홈','/'),('카드','/#cards'),(k, f'/card/{i}/')]
-    return page(title, desc, f'/card/{i}/', body, active='cards', crumbs=crumbs, noindex=is_thin(c))
+    return page(title, desc, f'/card/{i}/', body, active='cards', crumbs=crumbs, noindex=is_thin(c), og_image=f'{SITE}/img/{i}.jpg')
 
 n_cards = 0
 if os.path.exists(OUT): shutil.rmtree(OUT)
@@ -522,6 +522,7 @@ os.makedirs(os.path.join(OUT, 'assets'), exist_ok=True)
 shutil.copy(os.path.join(BUILD, 'site.css'), os.path.join(OUT, 'assets', 'site.css'))
 shutil.copy(os.path.join(BUILD, 'price.js'), os.path.join(OUT, 'assets', 'price.js'))
 shutil.copy(os.path.join(BUILD, 'stats.js'), os.path.join(OUT, 'assets', 'stats.js'))
+if os.path.exists(os.path.join(BUILD, 'og.png')): shutil.copy(os.path.join(BUILD, 'og.png'), os.path.join(OUT, 'assets', 'og.png'))
 if os.path.isdir(os.path.join(BUILD, 'repo_extra')): shutil.copytree(os.path.join(BUILD, 'repo_extra'), OUT, dirs_exist_ok=True)
 open(os.path.join(OUT, 'favicon.svg'), 'w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#0a0a0b"/><rect x="18" y="10" width="28" height="44" rx="3" fill="none" stroke="#e0323d" stroke-width="3"/><path d="M32 22 36 30 44 32 36 34 32 42 28 34 20 32 28 30Z" fill="#e0323d"/></svg>')
 json.dump({"name":"유희왕 정보포털","short_name":"유희왕포털","start_url":"/","display":"standalone","background_color":"#0a0a0b","theme_color":"#0a0a0b","lang":"ko","icons":[{"src":"/favicon.svg","sizes":"any","type":"image/svg+xml"}]}, open(os.path.join(OUT,'manifest.webmanifest'),'w'), ensure_ascii=False)

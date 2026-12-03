@@ -121,7 +121,7 @@ def page(title, desc, path, body, active='', jsonld=None, og_type='website', noi
 <main class="wrap pg">{bc}{body}</main>
 <footer><div class="wrap fw">
 <div><a class="fbrand" href="/">유희왕 정보포털</a><p>카드 검색 · 시세 · 금제 · 덱 빌더 · 팩 발매 정보를 모은 비공식 팬 포털이에요.</p></div>
-<div><p class="fl"><a href="/about/">소개</a><a href="/guide/">가이드</a><a href="/ban/">금제 리스트</a><a href="/meta/">대회 채용률</a><a href="/recipe/">덱 레시피</a><a href="/rank/">랭킹</a><a href="/packs/">팩별 카드</a><a href="/unreleased/">한판 미발매 카드</a><a href="/theme/">카드군</a><a href="/#decks">덱 공유</a><a href="/#trade">카드 거래</a><a href="/#talk">토론</a><a href="/updates/">업데이트 기록</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/contact/">문의</a></p>
+<div><p class="fl"><a href="/about/">소개</a><a href="/guide/">가이드</a><a href="/ban/">금제 리스트</a><a href="/meta/">대회 채용률</a><a href="/recipe/">덱 레시피</a><a href="/rank/">랭킹</a><a href="/release/">발매 목록</a><a href="/packs/">팩별 카드</a><a href="/unreleased/">한판 미발매 카드</a><a href="/theme/">카드군</a><a href="/#decks">덱 공유</a><a href="/#trade">카드 거래</a><a href="/#talk">토론</a><a href="/updates/">업데이트 기록</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/contact/">문의</a></p>
 <p>이 사이트는 코나미 및 권리자와 관계없는 비공식 팬 사이트예요. 카드 그림은 YGOPRODeck에서 받아 참고용으로 보여주며, 저작권자가 요청하면 바로 내려요. 시세는 조사일 기준 참고 정보이며 실제 거래가와 다를 수 있어요.</p>
 <p>카드 데이터 · <a href="https://github.com/DawnbrandBots/yaml-yugi" rel="noopener">YAML Yugi</a> (AGPL-3.0), 가공 데이터 <a href="/cards.json">cards.json</a> 공개 · 유희왕 관련 명칭의 권리는 ©Studio Dice/SHUEISHA, TV TOKYO, KONAMI에 있어요.</p></div>
 <p class="credit">카드 이름·이미지의 저작권은 ©Studio Dice/SHUEISHA, TV TOKYO, KONAMI에 있어요. 이미지 삭제를 원하시면 <a href="/contact/">문의</a>로 알려주세요.</p></div></footer><script src="/assets/price.js?v={VPRICE}" defer></script><script src="/assets/stats.js?v={VSTATS}" defer></script>
@@ -382,11 +382,55 @@ write('/ban/', page(f'유희왕 금제 리스트 {DATE[:7].replace("-",".")} 최
 # ---------- guide ----------
 gl = ''.join(f'<li><a href="/guide/{a["slug"]}/"><b>{e(a["title"])}</b><span>{e(a["desc"])}</span></a></li>' for a in ARTICLES)
 write('/guide/', page('유희왕 가이드: 티어덱·덱 레시피·패트랩·입문·시세·금제 | 유희왕 정보포털', '유희왕 2026년 12월 티어덱, 대회 우승 덱 레시피, 패트랩·범용 카드 채용률, 덱 장수, 입문 규칙, 시세 보는 법, 금제, 중고 거래 안전 수칙까지.', '/guide/', f'<header class="phead"><h1>유희왕 가이드</h1><p class="lead2">처음 시작하는 사람부터 카드를 사고파는 사람까지, 꼭 알아야 할 내용을 직접 정리했어요.</p></header><ul class="alist">{gl}</ul>' + (('<section class="sec"><h2>덱 준비물</h2>' + _gb + '</section>') if (_gb := cp_block([('유희왕 카드 슬리브','카드 슬리브'),('유희왕 덱 케이스','덱 케이스'),('유희왕 플레이매트','플레이매트'),('유희왕 스트럭처 덱','스트럭처 덱')])) else ''), active='guide', crumbs=[('홈','/'),('가이드','/guide/')]))
-for idx, a in enumerate(ARTICLES):
-    others = ''.join(f'<li><a href="/guide/{b["slug"]}/">{e(b["title"])}</a></li>' for b in ARTICLES if b is not a)[:4000]
-    ld = {"@context":"https://schema.org","@type":"Article","headline":a['title'],"description":a['desc'],"datePublished":a.get('date',DATE),"dateModified":a.get('date',DATE),"inLanguage":"ko","author":{"@type":"Organization","name":"유희왕 정보포털 편집부"},"publisher":{"@type":"Organization","name":"유희왕 정보포털"},"mainEntityOfPage":SITE+f'/guide/{a["slug"]}/'}
-    body = f'<article class="prose"><p class="kick">가이드 · {a.get('date',DATE).replace('-','.')} · 유희왕 정보포털 편집부</p><h1>{e(a["title"])}</h1>{a["body"]}<aside class="sec"><h2>다른 가이드</h2><ul>{others}</ul></aside></article>'
-    write(f'/guide/{a["slug"]}/', page(a['title'] + ' | 유희왕 정보포털', a['desc'], f'/guide/{a["slug"]}/', body, active='guide', jsonld=ld, og_type='article', crumbs=[('홈','/'),('가이드','/guide/'),(a['title'], f'/guide/{a["slug"]}/')]))
+# ---------- 기본 가이드에 사이트 데이터로 만든 최신 섹션 덧붙이기 ----------
+from math import comb as _comb
+def _p1(N, K, n):
+    return 1 - (_comb(N-K, n) / _comb(N, n)) if K > 0 else 0
+def _faq(qs):
+    return '<section class="sec"><h2>자주 묻는 질문</h2>' + ''.join(f'<h3 class="eh">{e(q)}</h3><p>{a2}</p>' for q, a2 in qs) + '</section>'
+def guide_extra(slug):
+    C = cards; out = ''
+    if slug == 'rarity':
+        rc = __import__('collections').Counter()
+        for c in C:
+            for k in c.get('ks', []):
+                if len(k) > 1:
+                    for r in k[1].split('/'): rc[r.strip()] += 1
+        out += '<section class="sec"><h2>한글판 레어도별 카드 수</h2><p>이 포털 데이터에 있는 한글판 수록 정보 전체를 레어도별로 센 숫자예요(한 버전이 여러 레어도로 나오면 각각 셌어요). 아래로 갈수록 드문 레어도예요.</p><table class="tb"><thead><tr><th>레어도</th><th>수록 수</th></tr></thead><tbody>' + ''.join(f'<tr><td>{e(r)}</td><td>{n:,}</td></tr>' for r, n in rc.most_common(18)) + '</tbody></table></section>'
+        out += _faq([('같은 카드인데 레어도가 다르면 성능도 다른가요?', '아니요. 레어도는 가공 차이일 뿐이라 효과와 공격력·수비력은 똑같아요. 대회에서는 어떤 레어도든 똑같이 쓸 수 있어요.'), ('쿼터센추리 시크릿은 언제부터 나왔나요?', '유희왕 OCG 25주년 무렵의 상품부터 쓰이기 시작했어요. 같은 상품 안에서도 가장 드물게 들어 있어서 인기 카드는 가격 차이가 커요.'), ('레어도는 어디서 확인하나요?', '카드 페이지의 「한글판 수록」 표에 카드 번호별 레어도가 나와요. 팩 페이지에서는 그 팩의 레어도 구성을 한눈에 볼 수 있어요.')])
+    elif slug == 'banlist':
+        bl = {x: [c for c in C if c.get('l') == x] for x in ('금지', '제한', '준제한')}
+        hot = [(META['cards'][str(c['i'])]['o'][0], c) for c in bl['제한'] + bl['준제한'] if str(c['i']) in META.get('cards', {}) and META['cards'][str(c['i'])].get('o')]
+        hot.sort(key=lambda x: -x[0])
+        out += f'<section class="sec"><h2>지금 금제 숫자 ({DATE} 기준)</h2><table class="tb"><tbody><tr><th>금지</th><td>{len(bl["금지"])}장</td></tr><tr><th>제한 (1장)</th><td>{len(bl["제한"])}장</td></tr><tr><th>준제한 (2장)</th><td>{len(bl["준제한"])}장</td></tr></tbody></table><p>전체 목록은 <a href="/ban/">금제 리스트</a>에서 볼 수 있어요. 이 숫자는 매일 아침 공개 데이터베이스에서 자동으로 갱신돼요.</p></section>'
+        if hot and META['n'].get('o'):
+            out += '<section class="sec"><h2>제한·준제한인데도 대회에서 많이 쓰는 카드</h2><p>장수가 묶여 있어도 넣을 가치가 있다는 뜻이에요. 최근 일본·아시아 OCG 대회 상위권 덱 기준이에요.</p><ul>' + ''.join(f'<li><a href="/card/{c["i"]}/">{e(c["k"])}</a> ({e(c["l"])}) — 채용률 {n/META["n"]["o"]*100:.0f}%</li>' for n, c in hot[:10]) + '</ul></section>'
+        out += _faq([('금제는 언제 바뀌나요?', 'OCG 금제는 보통 1월·4월·7월·10월에 새로 시행돼요. 발표는 시행 몇 주 전에 나와요.'), ('친구랑 할 때도 금제를 지켜야 하나요?', '친선 듀얼은 서로 합의하면 자유예요. 공인 대회와 카드샵 대회는 반드시 지켜야 해요.'), ('해외(TCG) 금제를 따라도 되나요?', '한국 대회는 OCG 금제 기준이에요. 해외 덱 레시피를 참고할 때는 이 포털 덱 빌더에 넣어 OCG 금제 위반을 확인하세요.')])
+    elif slug == 'probability':
+        rows = ''
+        for N in (40, 41, 42, 45, 50, 60):
+            rows += f'<tr><td>{N}장</td>' + ''.join(f'<td>{_p1(N, K, 5)*100:.1f}%</td>' for K in (1, 2, 3, 6, 9)) + '</tr>'
+        out += f'<section class="sec"><h2>덱 장수별 선공 첫 패 확률 (5장)</h2><p>같은 역할 카드를 몇 장 넣었을 때, 선공 첫 패 5장에 1장 이상 들어올 확률이에요. 6장·9장은 비슷한 역할의 카드를 여러 종류 합친 경우예요.</p><table class="tb mtb"><thead><tr><th>덱</th><th>1장</th><th>2장</th><th>3장</th><th>6장</th><th>9장</th></tr></thead><tbody>{rows}</tbody></table><p>40장에서 45장으로 늘리면 3장 넣은 카드를 첫 패에 볼 확률이 {_p1(40,3,5)*100:.1f}%에서 {_p1(45,3,5)*100:.1f}%로 떨어져요. 대회 상위권 덱 대부분이 40~41장인 이유예요(<a href="/guide/deck-size/">대회 덱 장수 통계</a>).</p></section>'
+        ht = sum(1 for k, v in META.get('cards', {}).items() if v.get('o') and META['n'].get('o') and v['o'][0] / META['n']['o'] >= 0.5)
+        out += f'<section class="sec"><h2>패 트랩은 몇 장 넣을까</h2><p>패 트랩을 합쳐 9장 넣으면 선공 첫 패에 1장 이상 들어올 확률은 {_p1(40,9,5)*100:.1f}%, 12장이면 {_p1(40,12,5)*100:.1f}%예요. 최근 OCG 대회 상위권 덱에서 절반 이상이 쓰는 카드는 {ht}종이에요. 종류별 채용률은 <a href="/guide/hand-traps/">패 트랩 총정리</a>에서 볼 수 있어요.</p></section>'
+    elif slug == 'card-number':
+        kc = __import__('collections').Counter(k[0].split('-')[0] for c in C for k in c.get('ks', []) if '-' in k[0])
+        out += f'<section class="sec"><h2>한글판 상품 코드 통계</h2><p>이 포털 데이터에는 한글판 상품 코드가 <b>{len(kc)}종</b>, 한글판 카드 번호가 <b>{sum(kc.values()):,}개</b> 있어요. 카드가 많이 들어 있는 상품 순서예요.</p><table class="tb"><thead><tr><th>상품 코드</th><th>상품</th><th>수록 번호</th></tr></thead><tbody>' + ''.join(f'<tr><td><a href="/pack/{p2}/">{e(p2)}</a></td><td>{e(pname(p2))}</td><td>{n}</td></tr>' for p2, n in kc.most_common(12) if p2 in packs) + '</tbody></table><p>최근 상품 순서는 <a href="/release/">한글판 발매 목록</a>에서 볼 수 있어요.</p></section>'
+        out += _faq([('KR 대신 JP나 EN이 찍힌 카드도 한국 대회에서 쓸 수 있나요?', '한국 공인 대회는 한글판(KR) 카드 사용이 원칙이에요. 대회마다 규정이 다를 수 있으니 참가 전 공지를 확인하세요.'), ('번호 맨 끝이 000인 카드는 뭔가요?', '상품의 대표 카드나 특별판에 붙는 경우가 많아요. 일반 번호보다 수량이 적어 가격이 높은 편이에요.')])
+    elif slug == 'beginner':
+        if RECIPES:
+            out += '<section class="sec"><h2>첫 덱 고르기: 지금 대회에서 강한 덱</h2><p>규칙을 익혔다면 대회에서 실제로 쓰이는 덱을 보고 따라 짜는 게 가장 빨라요. 아래는 최근 대회 상위권 덱으로 계산한 레시피예요. 누르면 카드 리스트와 덱 가격이 나오고 덱 빌더로 바로 가져갈 수 있어요.</p><ul>' + ''.join(f'<li><a href="/recipe/{sl}/">{e(ko)} 덱 레시피</a> — 상위권 {n}덱, 표준 덱 가격 약 {pr:,}원</li>' for ko, sl, n, no, w, best, pr in RECIPES[:8] if pr) + '</ul></section>'
+        out += _faq([('처음엔 무엇부터 사야 하나요?', '같은 테마의 스트럭처 덱이나 덱 단위 상품을 사서 규칙을 익히고, 그다음 원하는 테마의 부스터·싱글 카드를 모으는 게 일반적이에요. 최근 상품은 <a href="/release/">발매 목록</a>에 있어요.'), ('카드 효과는 어디서 보나요?', '모든 카드 페이지에 한글판 공식 효과가 있어요. 처리가 헷갈리면 카드 페이지의 공식 판정 Q&A 링크를 확인하세요.'), ('덱이 금제에 맞는지 어떻게 확인하나요?', '<a href="/#deck">덱 빌더</a>에 카드를 넣으면 현재 OCG 금제 위반을 자동으로 알려줘요.')])
+    elif slug == 'price':
+        usd = PRICES.get('usd')
+        out += f'<section class="sec"><h2>이 포털의 시세 기준 ({PRICES.get("d", DATE)})</h2><ul><li>해외 시세: TCGplayer와 Cardmarket 중 낮은 값을 그날 환율로 바꿨어요' + (f'(1달러 = {usd:,.0f}원)' if usd else '') + '. 매일 새벽 갱신돼요.</li><li>한판 시세: 모든 카드 페이지에서 번개장터·중고나라 검색으로 바로 이동해요. 우리 게시판 거래 글이 있으면 판매 희망가 중간값도 보여줘요.</li><li>대회에서 쓰는 카드 중 비싼 카드는 <a href="/rank/meta-price/">비싼 카드 순위</a>, 오늘 오르내린 카드는 <a href="/rank/">랭킹</a>에서 볼 수 있어요.</li></ul></section>'
+        out += _faq([('해외 시세와 한판 시세가 왜 다른가요?', '발매 시기, 수록 레어도, 국내 공급량이 달라서예요. 해외 시세는 흐름을 보는 참고용으로 쓰고, 실제 거래는 한판 매물의 중간값을 기준으로 하세요.'), ('금제 발표 때 가격이 왜 움직이나요?', '금지·제한되는 카드는 수요가 줄어 값이 떨어지고, 풀리거나 새 덱에 필요한 카드는 값이 오르는 경우가 많아요.')])
+    elif slug == 'safe-trade':
+        out += _faq([('우리 게시판에서 거래할 때 주의할 점은?', '게시판은 판매자와 구매자를 이어줄 뿐 결제를 맡지 않아요. 전화번호·계좌번호는 글에 쓸 수 없게 막혀 있으니, 안전결제가 되는 플랫폼이나 직거래를 이용하세요. 문제가 있는 글은 「신고」를 눌러주세요.'), ('가품은 어떻게 구별하나요?', '정품과 나란히 놓고 글자 굵기·색, 홀로그램 반짝임, 뒷면 색과 테두리, 카드 두께를 비교하세요. 시세보다 지나치게 싼 고가 카드는 특히 조심하세요.'), ('사기를 당했다면?', '대화 기록과 입금 내역을 모아 플랫폼 고객센터와 경찰청 사이버수사국에 신고하세요.')])
+    elif slug == 'condition':
+        out += _faq([('슬리브는 꼭 써야 하나요?', '대회에서는 카드 보호와 섞기 편의 때문에 거의 모든 사람이 써요. 비싼 카드는 이너 슬리브 + 겉 슬리브 두 겹이 기본이에요.'), ('감정 카드를 받으면 대회에서 쓸 수 있나요?', '케이스에 봉인돼 있어서 덱에 넣을 수 없어요. 감정은 수집·거래용이에요.'), ('휜 카드는 펴질까요?', '두꺼운 책 사이에 며칠 끼워 두면 조금 나아지기도 하지만 완전히 돌아오진 않아요. 처음부터 습기를 피해 보관하는 게 가장 좋아요.')])
+    return out
+
 
 # ---------- legal & info ----------
 email = A.email
@@ -643,6 +687,28 @@ if TDECKS:
           crumbs=[('홈','/'),('덱 레시피','/recipe/')]))
 
 
+# ---------- /release/ 한글판 발매 목록 (앱의 공식 발매 목록에서) ----------
+_APP_TXT = open(os.path.join(A.data, 'index.html'), encoding='utf-8').read()
+_pm = re.search(r'const PACKS=\[(.*?)\n\];', _APP_TXT, re.S)
+KPACKS = re.findall(r"\['(\d{4}/\d\d/\d\d)','([^']*)','([^']*)'\]", _pm.group(1)) if _pm else []
+if KPACKS:
+    _ko2code = {}
+    for _c, _nm in PCODE_KO.items(): _ko2code.setdefault(_nm, _c)
+    _yrs = __import__('collections').OrderedDict()
+    for d, cat, nm in KPACKS: _yrs.setdefault(d[:4], []).append((d, cat, nm))
+    _cnt = __import__('collections').Counter(cat for _, cat, _ in KPACKS)
+    def _rl(L):
+        return '<table class="tb"><thead><tr><th>발매일</th><th>종류</th><th>상품</th></tr></thead><tbody>' + ''.join(
+            f'<tr><td>{d.replace("/", ".")}</td><td>{e(cat)}</td><td>' + (f'<a href="/pack/{_ko2code[nm]}/">{e(nm)}</a>' if nm in _ko2code and _ko2code[nm] in packs else e(nm)) + '</td></tr>' for d, cat, nm in L) + '</tbody></table>'
+    _latest = [x for x in KPACKS if x[1] in ('정규 부스터 팩', '기타 부스터 팩', '스트럭처 덱', '덱')][:6]
+    _body = f"""<header class="phead"><p class="kick">발매 정보</p><h1>유희왕 한글판 발매 목록</h1><p class="lead2">한국에서 나온 유희왕 OCG 상품 <b>{len(KPACKS)}개</b>를 발매일 순으로 정리했어요(최근 {KPACKS[0][0].replace("/", ".")}). 정규 부스터 {_cnt.get("정규 부스터 팩", 0)}개, 기타 부스터 {_cnt.get("기타 부스터 팩", 0)}개, 대회·프로모션 상품까지 포함해요. 상품을 누르면 수록 카드와 레어도가 나와요.</p></header>
+<section class="sec"><h2>최근 나온 부스터·덱</h2><ul class="alist">{''.join(f'<li><a href="' + (f'/pack/{_ko2code[nm]}/' if nm in _ko2code and _ko2code[nm] in packs else '/packs/') + f'"><b>{e(nm)}</b><span>{d.replace("/", ".")} · {e(cat)}</span></a></li>' for d, cat, nm in _latest)}</ul></section>
+<section class="sec"><h2>상품 종류 안내</h2><ul><li><b>정규 부스터 팩</b>: 3개월마다 나오는 기본 팩. 새 테마와 카드가 가장 많이 들어 있어요.</li><li><b>기타 부스터 팩</b>: 특정 테마를 모은 팩, 재록 팩, 디럭스 팩 등.</li><li><b>대회·프로모션</b>: 공인 대회 참가 상품이나 이벤트 배포 카드라 일반 판매가 아니에요.</li><li><b>동봉</b>: 다른 상품·잡지·게임에 들어 있는 카드예요.</li></ul></section>
+""" + ''.join(f'<section class="sec"><h2>{y}년 발매 ({len(L)}개)</h2>{_rl(L)}</section>' for y, L in _yrs.items()) + '<p class="mute">발매 정보는 유희왕 공식 카드 데이터베이스의 한국 상품 목록을 기준으로 해요. <a href="/packs/">팩별 수록 카드 전체 보기</a></p>'
+    write('/release/', page(f'유희왕 한글판 발매 일정·신상품 목록 ({KPACKS[0][0][:4]}년 최신) | 유희왕 정보포털',
+      f'유희왕 한글판 신상품 발매 목록 {len(KPACKS)}개: 최근 발매 {KPACKS[0][2]}({KPACKS[0][0].replace("/", ".")}). 정규 부스터·기타 부스터·스트럭처 덱·대회 상품을 연도별로 정리하고 수록 카드로 연결.', '/release/', _body,
+      crumbs=[('홈','/'),('발매 목록','/release/')]))
+
 # ---------- /rank/ 랭킹 (매일 시세로 다시 만들어짐) ----------
 RANKS = []
 if PRICES.get('p') and META.get('cards'):
@@ -690,7 +756,14 @@ if PRICES.get('p') and META.get('cards'):
     write('/rank/', page('유희왕 랭킹 · 비싼 카드·시세 변동·채용률 순위 | 유희왕 정보포털', '유희왕 랭킹 모음: 대회에서 쓰는 비싼 카드 순위, 오늘 오른 카드·내린 카드, 대회 카드 채용률 순위, 테마별 덱 레시피. 매일 갱신.', '/rank/',
       '<header class="phead"><h1>유희왕 랭킹</h1><p class="lead2">매일 아침 새 시세와 대회 데이터로 다시 매기는 순위예요.</p></header><ul class="alist">' + ''.join(f'<li><a href="{u}"><b>{e(t)}</b><span>{e(x)}</span></a></li>' for u, t, x in RANKS) + '</ul>' + (('<section class="sec"><h2>대회에서 쓰는 비싼 카드 TOP 10</h2><ol class="rk10">' + ''.join(f'<li><a href="/card/{c["i"]}/">{e(c["k"])}</a> <b>{int(pv):,}원</b></li>' for pv, c, o, t in L[:10]) + '</ol><p><a href="/rank/meta-price/">TOP ' + str(len(L)) + ' 전체 보기 →</a></p></section>') if L else '') + ('<section class="sec"><h2>대회 채용률 TOP 10 (OCG)</h2><ol class="rk10">' + ''.join(f'<li><a href="/card/{x}/">{e(BYID[x]["k"])}</a> <b>{n/_N["o"]*100:.0f}%</b></li>' for n, x in sorted(((v['o'][0], int(k2)) for k2, v in META['cards'].items() if v.get('o')), reverse=True)[:10] if x in BYID) + '</ol><p><a href="/meta/">전체 채용률 순위 →</a></p></section>' if _N.get('o') else '') + ('<section class="sec"><h2>덱 레시피 많이 쓰인 순</h2><ol class="rk10">' + ''.join(f'<li><a href="/recipe/{sl}/">{e(ko)} 덱 레시피</a> <b>{n}덱</b></li>' for ko, sl, n, *_ in RECIPES[:10]) + '</ol></section>' if RECIPES else ''), crumbs=[('홈','/'),('랭킹','/rank/')]))
 
-main_urls = ['/', '/meta/', '/rank/'] + [u for u, _, _ in RANKS if u.startswith('/rank/')] + ['/recipe/'] + [f'/recipe/{r[1]}/' for r in RECIPES] + [ '/ban/', '/packs/', '/unreleased/', '/theme/', '/community/', '/updates/', '/guide/'] + [f'/theme/{x[2]}/' for x in THEMES] + [f'/guide/{a["slug"]}/' for a in ARTICLES] + ['/about/', '/contact/', '/privacy/', '/terms/']
+# 가이드 글 페이지 (레시피·랭킹 데이터를 쓰므로 그 뒤에 만든다)
+for idx, a in enumerate(ARTICLES):
+    others = ''.join(f'<li><a href="/guide/{b["slug"]}/">{e(b["title"])}</a></li>' for b in ARTICLES if b is not a)[:4000]
+    ld = {"@context":"https://schema.org","@type":"Article","headline":a['title'],"description":a['desc'],"datePublished":a.get('date',DATE),"dateModified":a.get('date',DATE),"inLanguage":"ko","author":{"@type":"Organization","name":"유희왕 정보포털 편집부"},"publisher":{"@type":"Organization","name":"유희왕 정보포털"},"mainEntityOfPage":SITE+f'/guide/{a["slug"]}/'}
+    body = f'<article class="prose"><p class="kick">가이드 · {a.get('date',DATE).replace('-','.')} · 유희왕 정보포털 편집부</p><h1>{e(a["title"])}</h1>{a["body"]}{guide_extra(a["slug"])}<aside class="sec"><h2>다른 가이드</h2><ul>{others}</ul></aside></article>'
+    write(f'/guide/{a["slug"]}/', page(a['title'] + ' | 유희왕 정보포털', a['desc'], f'/guide/{a["slug"]}/', body, active='guide', jsonld=ld, og_type='article', crumbs=[('홈','/'),('가이드','/guide/'),(a['title'], f'/guide/{a["slug"]}/')]))
+
+main_urls = ['/', '/meta/', '/release/', '/rank/'] + [u for u, _, _ in RANKS if u.startswith('/rank/')] + ['/recipe/'] + [f'/recipe/{r[1]}/' for r in RECIPES] + [ '/ban/', '/packs/', '/unreleased/', '/theme/', '/community/', '/updates/', '/guide/'] + [f'/theme/{x[2]}/' for x in THEMES] + [f'/guide/{a["slug"]}/' for a in ARTICLES] + ['/about/', '/contact/', '/privacy/', '/terms/']
 open(os.path.join(OUT,'sitemap-main.xml'),'w').write(urlset(main_urls))
 open(os.path.join(OUT,'sitemap-packs.xml'),'w').write(urlset([f'/pack/{p}/' for p in sorted(packs) if len({r[1] for r in packs[p]}) >= 3]))
 card_urls = [f'/card/{c["i"]}/' for c in cards if c.get('i') and not is_thin(c)]

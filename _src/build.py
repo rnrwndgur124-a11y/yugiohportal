@@ -121,7 +121,7 @@ def page(title, desc, path, body, active='', jsonld=None, og_type='website', noi
 <main class="wrap pg">{bc}{body}</main>
 <footer><div class="wrap fw">
 <div><a class="fbrand" href="/">유희왕 정보포털</a><p>카드 검색 · 시세 · 금제 · 덱 빌더 · 팩 발매 정보를 모은 비공식 팬 포털이에요.</p></div>
-<div><p class="fl"><a href="/about/">소개</a><a href="/guide/">가이드</a><a href="/ban/">금제 리스트</a><a href="/meta/">대회 채용률</a><a href="/recipe/">덱 레시피</a><a href="/rank/">랭킹</a><a href="/release/">발매 목록</a><a href="/packs/">팩별 카드</a><a href="/unreleased/">한판 미발매 카드</a><a href="/theme/">카드군</a><a href="/#decks">덱 공유</a><a href="/#trade">카드 거래</a><a href="/#talk">토론</a><a href="/updates/">업데이트 기록</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/contact/">문의</a></p>
+<div><p class="fl"><a href="/about/">소개</a><a href="/guide/">가이드</a><a href="/ban/">금제 리스트</a><a href="/meta/">대회 채용률</a><a href="/recipe/">덱 레시피</a><a href="/rank/">랭킹</a><a href="/release/">발매 목록</a><a href="/quiz/">카드 퀴즈</a><a href="/packs/">팩별 카드</a><a href="/unreleased/">한판 미발매 카드</a><a href="/theme/">카드군</a><a href="/#decks">덱 공유</a><a href="/#trade">카드 거래</a><a href="/#talk">토론</a><a href="/updates/">업데이트 기록</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/contact/">문의</a></p>
 <p>이 사이트는 코나미 및 권리자와 관계없는 비공식 팬 사이트예요. 카드 그림은 YGOPRODeck에서 받아 참고용으로 보여주며, 저작권자가 요청하면 바로 내려요. 시세는 조사일 기준 참고 정보이며 실제 거래가와 다를 수 있어요.</p>
 <p>카드 데이터 · <a href="https://github.com/DawnbrandBots/yaml-yugi" rel="noopener">YAML Yugi</a> (AGPL-3.0), 가공 데이터 <a href="/cards.json">cards.json</a> 공개 · 유희왕 관련 명칭의 권리는 ©Studio Dice/SHUEISHA, TV TOKYO, KONAMI에 있어요.</p></div>
 <p class="credit">카드 이름·이미지의 저작권은 ©Studio Dice/SHUEISHA, TV TOKYO, KONAMI에 있어요. 이미지 삭제를 원하시면 <a href="/contact/">문의</a>로 알려주세요.</p></div></footer><script src="/assets/price.js?v={VPRICE}" defer></script><script src="/assets/stats.js?v={VSTATS}" defer></script>
@@ -723,6 +723,38 @@ if KPACKS:
       f'유희왕 한글판 신상품 발매 목록 {len(KPACKS)}개: 최근 부스터 {_latest[0][2] if _latest else KPACKS[0][2]}({(_latest[0][0] if _latest else KPACKS[0][0]).replace("/", ".")}). 정규 부스터·기타 부스터·스트럭처 덱·대회 상품을 연도별로 정리하고 수록 카드로 연결.', '/release/', _body,
       crumbs=[('홈','/'),('발매 목록','/release/')]))
 
+# ---------- /quiz/ 카드 효과 퀴즈 ----------
+_qc = []
+for k, v in sorted(META.get('cards', {}).items(), key=lambda x: -((x[1].get('o') or [0])[0] + (x[1].get('t') or [0])[0])):
+    c = BYID.get(int(k)); t = (TEXTS.get(k) or [''])[0]
+    if not c or not t or len(t) < 40 or c.get('nk'): continue
+    masked = t.replace(c['k'], '이 카드')
+    _qc.append([c['i'], c['k'], c.get('t', 'M'), masked[:260]])
+    if len(_qc) >= 300: break
+if len(_qc) >= 40:
+    json.dump(_qc, open(os.path.join(OUT, 'quiz.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+    _sample = ''.join(f'<li><a href="/card/{i}/">{e(k)}</a></li>' for i, k, _, _ in _qc[:30])
+    write('/quiz/', page('유희왕 카드 퀴즈 · 효과 보고 카드 이름 맞히기 | 유희왕 정보포털',
+      f'유희왕 카드 효과만 보고 카드 이름을 맞히는 퀴즈. 최근 대회에서 많이 쓰이는 카드 {len(_qc)}장으로 출제, 10문제 점수와 최고 기록 저장. 하루 우라라·증식의 G 같은 패 트랩부터 테마 핵심 카드까지.', '/quiz/',
+      f"""<header class="phead"><p class="kick">퀴즈</p><h1>효과 보고 카드 맞히기</h1><p class="lead2">한글판 공식 효과 문장에서 카드 이름만 가렸어요. 최근 대회에서 많이 쓰이는 카드 {len(_qc)}장 중 10문제가 나와요. 대회에서 상대 카드를 바로 알아보는 연습이 돼요.</p></header>
+<section class="sec quiz" id="qz"><div class="qtop"><span id="qn">1 / 10</span><span id="qs">점수 0</span><span id="qb"></span></div><p class="qtxt" id="qt">불러오는 중…</p><div class="qopts" id="qo"></div><p id="qr" class="qres"></p><div class="acts"><button class="btn" id="qnext" type="button" hidden>다음 문제</button><button class="btn ghost" id="qre" type="button" hidden>다시 하기</button></div></section>
+<section class="sec"><h2>출제되는 카드 (대회 채용률 순)</h2><p class="mute">최근 대회 상위권 덱에서 많이 쓰인 카드부터 출제돼요. 카드를 누르면 전체 효과와 시세를 볼 수 있어요.</p><ul class="grid2">{_sample}</ul><p><a href="/meta/">대회 채용률 전체 순위 →</a></p></section>
+<script>
+(function(){{var Q=[],L=[],i=0,sc=0,cur=null,best=0;try{{best=+localStorage.getItem('yp-quiz-best')||0}}catch(e){{}}
+var $=function(x){{return document.getElementById(x)}};function esc(s){{return String(s).replace(/[&<>"]/g,function(c){{return {{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}}[c]}})}}
+function sh(a){{for(var k=a.length-1;k>0;k--){{var j=Math.floor(Math.random()*(k+1)),t=a[k];a[k]=a[j];a[j]=t}}return a}}
+function start(){{L=sh(Q.slice()).slice(0,10);i=0;sc=0;$('qre').hidden=true;show()}}
+function show(){{cur=L[i];$('qn').textContent=(i+1)+' / 10';$('qs').textContent='점수 '+sc;$('qb').textContent=best?'최고 '+best:'';$('qt').textContent=cur[3];$('qr').innerHTML='';$('qnext').hidden=true;
+ var same=Q.filter(function(x){{return x[2]===cur[2]&&x[0]!==cur[0]}});var opts=sh(sh(same).slice(0,3).concat([cur]));
+ $('qo').innerHTML=opts.map(function(o){{return '<button type="button" data-id="'+o[0]+'">'+esc(o[1])+'</button>'}}).join('')}}
+$('qo').addEventListener('click',function(e){{var b=e.target.closest('button');if(!b||$('qnext').hidden===false)return;var ok=+b.dataset.id===cur[0];if(ok)sc++;
+ [].forEach.call($('qo').children,function(x){{x.disabled=true;if(+x.dataset.id===cur[0])x.className='ok';else if(x===b)x.className='no'}});
+ $('qr').innerHTML=(ok?'정답! ':'아쉬워요. 정답은 ')+'<a href="/card/'+cur[0]+'/">'+esc(cur[1])+'</a>'+(ok?' — 효과·시세 보기':'');$('qs').textContent='점수 '+sc;
+ if(i<9){{$('qnext').hidden=false}}else{{if(sc>best){{best=sc;try{{localStorage.setItem('yp-quiz-best',best)}}catch(e){{}}}}$('qt').textContent='끝! 10문제 중 '+sc+'개 맞혔어요.'+(sc>=8?' 대회 고수네요.':sc>=5?' 꽤 잘 아시네요.':' 카드 페이지에서 효과를 한 번 훑어보세요.');$('qre').hidden=false;$('qb').textContent='최고 '+best}}}});
+$('qnext').addEventListener('click',function(){{i++;show()}});$('qre').addEventListener('click',start);
+fetch('/quiz.json').then(function(r){{return r.json()}}).then(function(d){{Q=d;start()}}).catch(function(){{$('qt').textContent='퀴즈를 불러오지 못했어요. 새로고침해 주세요.'}});}})();
+</script>""", crumbs=[('홈','/'),('카드 퀴즈','/quiz/')]))
+
 # ---------- /rank/ 랭킹 (매일 시세로 다시 만들어짐) ----------
 RANKS = []
 if PRICES.get('p') and META.get('cards'):
@@ -777,7 +809,7 @@ for idx, a in enumerate(ARTICLES):
     body = f'<article class="prose"><p class="kick">가이드 · {a.get('date',DATE).replace('-','.')} · 유희왕 정보포털 편집부</p><h1>{e(a["title"])}</h1>{a["body"]}{guide_extra(a["slug"])}<aside class="sec"><h2>다른 가이드</h2><ul>{others}</ul></aside></article>'
     write(f'/guide/{a["slug"]}/', page(a['title'] + ' | 유희왕 정보포털', a['desc'], f'/guide/{a["slug"]}/', body, active='guide', jsonld=ld, og_type='article', crumbs=[('홈','/'),('가이드','/guide/'),(a['title'], f'/guide/{a["slug"]}/')]))
 
-main_urls = ['/', '/meta/', '/release/', '/rank/'] + [u for u, _, _ in RANKS if u.startswith('/rank/')] + ['/recipe/'] + [f'/recipe/{r[1]}/' for r in RECIPES] + [ '/ban/', '/packs/', '/unreleased/', '/theme/', '/community/', '/updates/', '/guide/'] + [f'/theme/{x[2]}/' for x in THEMES] + [f'/guide/{a["slug"]}/' for a in ARTICLES] + ['/about/', '/contact/', '/privacy/', '/terms/']
+main_urls = ['/', '/meta/', '/release/', '/quiz/', '/rank/'] + [u for u, _, _ in RANKS if u.startswith('/rank/')] + ['/recipe/'] + [f'/recipe/{r[1]}/' for r in RECIPES] + [ '/ban/', '/packs/', '/unreleased/', '/theme/', '/community/', '/updates/', '/guide/'] + [f'/theme/{x[2]}/' for x in THEMES] + [f'/guide/{a["slug"]}/' for a in ARTICLES] + ['/about/', '/contact/', '/privacy/', '/terms/']
 open(os.path.join(OUT,'sitemap-main.xml'),'w').write(urlset(main_urls))
 open(os.path.join(OUT,'sitemap-packs.xml'),'w').write(urlset([f'/pack/{p}/' for p in sorted(packs) if len({r[1] for r in packs[p]}) >= 3]))
 card_urls = [f'/card/{c["i"]}/' for c in cards if c.get('i') and not is_thin(c)]

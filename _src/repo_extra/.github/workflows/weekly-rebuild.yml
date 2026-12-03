@@ -44,6 +44,7 @@ jobs:
         run: |
           python3 _src/build.py --site https://tuzaworld.com --email rnrwndgur124@naver.com --data /tmp/data --prices prices.json --out /tmp/out
           test -f /tmp/out/index.html && test -f /tmp/out/card/4861/index.html
+          python3 _src/adsense_check.py /tmp/out || echo '::warning::애드센스 점검에서 문제 발견 (로그 확인)'
           rm -rf /tmp/out/img /tmp/out/prices.json /tmp/out/_src
           cp -r /tmp/out/. .
       - name: Commit

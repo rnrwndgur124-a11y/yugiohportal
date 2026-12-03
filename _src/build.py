@@ -75,6 +75,20 @@ _ADP = os.path.join(BUILD, 'adsense.txt')
 if not A.adsense and os.path.exists(_ADP):
     _v = open(_ADP).read().strip()
     if re.fullmatch(r'ca-pub-\d{10,20}', _v): A.adsense = _v
+_nv = os.path.join(BUILD, 'naver_verify.txt')
+NAVER_V = open(_nv).read().strip() if os.path.exists(_nv) else ''
+NAVER_V = NAVER_V if re.fullmatch(r'[0-9a-f]{20,64}', NAVER_V) else ''
+# 카카오 애드핏: _src/adfit.json = {"pc":"DAN-xxxx","mo":"DAN-yyyy"} (애드핏에서 받은 광고 단위 ID)
+try: ADFIT = json.load(open(os.path.join(BUILD, 'adfit.json')))
+except Exception: ADFIT = {}
+ADFIT = {k: v for k, v in ADFIT.items() if k in ('pc', 'mo') and isinstance(v, str) and re.fullmatch(r'DAN-[A-Za-z0-9]{6,30}', v)}
+def adfit_slot():
+    if not ADFIT: return ''
+    h = '<div class="adslot" aria-label="광고"><span class="adlab">광고</span>'
+    if ADFIT.get('pc'): h += f'<ins class="kakao_ad_area adp" style="display:none" data-ad-unit="{ADFIT["pc"]}" data-ad-width="728" data-ad-height="90"></ins>'
+    if ADFIT.get('mo'): h += f'<ins class="kakao_ad_area adm" style="display:none" data-ad-unit="{ADFIT["mo"]}" data-ad-width="320" data-ad-height="100"></ins>'
+    return h + '<script async src="https://t1.daumcdn.net/kas/static/ba.min.js"></script></div>'
+
 def head_common(title, desc, path, og_type='website', noindex=False, og_image=''):
     url = SITE + path
     h = ['<meta charset="utf-8">','<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -88,6 +102,7 @@ def head_common(title, desc, path, og_type='website', noindex=False, og_image=''
          '<link rel="alternate" type="application/rss+xml" title="유희왕 정보포털" href="/rss.xml">']
     if noindex: h.append('<meta name="robots" content="noindex">')
     if A.gsc: h.append(f'<meta name="google-site-verification" content="{e(A.gsc)}">')
+    if NAVER_V: h.append(f'<meta name="naver-site-verification" content="{e(NAVER_V)}">')
     if A.naver: h.append(f'<meta name="naver-site-verification" content="{e(A.naver)}">')
     if A.adsense: h.append(f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={e(A.adsense)}" crossorigin="anonymous"></script>')
     return '\n'.join(h)
@@ -118,7 +133,7 @@ def page(title, desc, path, body, active='', jsonld=None, og_type='website', noi
 </head>
 <body>
 <div class="topbar"><div class="tin"><a class="brand" href="/">유희왕 <b>정보포털</b><small>비공식 팬 포털</small></a><nav class="mainnav" aria-label="메뉴">{nav}</nav></div></div>
-<main class="wrap pg">{bc}{body}</main>
+<main class="wrap pg">{bc}{body}{adfit_slot() if (not noindex and path not in ("/about/","/privacy/","/terms/","/contact/","/404.html")) else ""}</main>
 <footer><div class="wrap fw">
 <div><a class="fbrand" href="/">유희왕 정보포털</a><p>카드 검색 · 시세 · 금제 · 덱 빌더 · 팩 발매 정보를 모은 비공식 팬 포털이에요.</p></div>
 <div><p class="fl"><a href="/about/">소개</a><a href="/guide/">가이드</a><a href="/ban/">금제 리스트</a><a href="/meta/">대회 채용률</a><a href="/recipe/">덱 레시피</a><a href="/rank/">랭킹</a><a href="/release/">발매 목록</a><a href="/quiz/">카드 퀴즈</a><a href="/packs/">팩별 카드</a><a href="/unreleased/">한판 미발매 카드</a><a href="/theme/">카드군</a><a href="/#decks">덱 공유</a><a href="/#trade">카드 거래</a><a href="/#talk">토론</a><a href="/updates/">업데이트 기록</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/contact/">문의</a></p>
@@ -494,7 +509,7 @@ write('/privacy/', page('개인정보처리방침 | 유희왕 정보포털', '�
 <p>유희왕 정보포털(이하 "사이트")은 이용자의 개인정보를 소중히 여기며, 관련 법령을 지켜요.</p>
 <h2>1. 수집하는 개인정보</h2><p>사이트는 회원가입을 받지 않으며 이름, 연락처 같은 개인정보를 직접 수집하지 않아요. 이용자가 문의를 위해 이메일을 보내는 경우, 답변에 필요한 범위에서 이메일 주소와 문의 내용을 보관하고 답변 후 지체 없이 삭제해요.</p>
 <h2>2. 기기에 저장되는 정보</h2><p>덱 빌더의 덱, 관심 카드, 환율 설정은 이용자의 브라우저(로컬 저장소)에만 저장돼요. 이 정보는 사이트 서버로 전송되지 않으며, 브라우저 설정에서 언제든 지울 수 있어요.</p>
-<h2>3. 쿠키와 광고</h2><p>사이트는 Google 애드센스 등 제3자 광고를 게재할 수 있어요. Google을 포함한 제3자 광고 업체는 쿠키를 사용해 이용자의 이 사이트 및 다른 사이트 방문 기록을 바탕으로 광고를 게재할 수 있어요. 이용자는 <a href="https://adssettings.google.com" rel="noopener">Google 광고 설정</a>에서 맞춤 광고를 끌 수 있고, <a href="https://www.aboutads.info" rel="noopener">www.aboutads.info</a>에서 제3자 업체의 맞춤 광고 쿠키를 거부할 수 있어요. Google의 광고 쿠키 사용에 관한 내용은 <a href="https://policies.google.com/technologies/ads" rel="noopener">Google 광고 정책</a>에서 확인할 수 있어요.</p>
+<h2>3. 쿠키와 광고</h2><p>사이트는 Google 애드센스, 카카오 애드핏 등 제3자 광고를 게재할 수 있어요. 카카오 애드핏 광고는 카카오의 개인정보처리방침에 따라 쿠키 등으로 광고를 보여줘요. Google을 포함한 제3자 광고 업체는 쿠키를 사용해 이용자의 이 사이트 및 다른 사이트 방문 기록을 바탕으로 광고를 게재할 수 있어요. 이용자는 <a href="https://adssettings.google.com" rel="noopener">Google 광고 설정</a>에서 맞춤 광고를 끌 수 있고, <a href="https://www.aboutads.info" rel="noopener">www.aboutads.info</a>에서 제3자 업체의 맞춤 광고 쿠키를 거부할 수 있어요. Google의 광고 쿠키 사용에 관한 내용은 <a href="https://policies.google.com/technologies/ads" rel="noopener">Google 광고 정책</a>에서 확인할 수 있어요.</p>
 <h2>4. 방문 통계</h2><p>사이트 개선을 위해 자체 방문 통계를 사용해요. 방문 수, 본 페이지 이름, 들어온 경로(검색·직접 등), 머문 시간 같은 <b>합계 숫자만</b> 저장하고, IP 주소나 기기 정보처럼 개인을 알아볼 수 있는 정보는 저장하지 않아요. 오늘 이미 방문했는지 구분하려고 이용자 브라우저 저장소(localStorage)에 날짜 하나를 기록하며, 브라우저 데이터를 지우면 함께 지워져요.</p>
 <h2>5. 외부 링크</h2><p>사이트에는 번개장터, 유유테이, 공식 카드 데이터베이스 등 외부 사이트 링크가 있어요. 외부 사이트의 개인정보 처리는 해당 사이트의 방침을 따라요.</p>
 <h2>6. 문의</h2><p>개인정보 관련 문의는 <a href="/contact/">문의 페이지</a>로 연락해 주세요.</p>
@@ -846,6 +861,10 @@ open(os.path.join(OUT,'_headers'),'w').write('/assets/*\n  Cache-Control: public
 total = sum(len(fs) for _,_,fs in os.walk(OUT))
 print(f'cards={n_cards} packs={len(packs)} articles={len(ARTICLES)} files={total}')
 
+_nf = os.path.join(BUILD, 'naver_file.txt')   # 네이버 소유확인 HTML 파일 이름 (예: naver1234abcd.html)
+if os.path.exists(_nf):
+    _fn = open(_nf).read().strip()
+    if re.fullmatch(r'naver[0-9a-f]{10,64}\.html', _fn): open(os.path.join(OUT, _fn), 'w').write(f'naver-site-verification: {_fn}')
 _ik = os.path.join(BUILD, 'indexnow_key.txt')
 if os.path.exists(_ik):
     _k = open(_ik).read().strip(); open(os.path.join(OUT, _k + '.txt'), 'w').write(_k)

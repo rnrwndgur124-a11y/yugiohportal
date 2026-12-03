@@ -667,6 +667,7 @@ def _rkk(x):
         if k2 in x: return n2
     return 9
 RECIPES = []
+RJSON = []
 if TDECKS:
     _groups = __import__('collections').defaultdict(list)
     for d in TDECKS:
@@ -731,6 +732,8 @@ if TDECKS:
 <p class="mute">대회 결과·덱 리스트 출처: YGOPRODeck 대회 기록. 레시피와 채용률은 이 사이트가 직접 계산했어요. <a href="/recipe/">다른 덱 레시피 보기</a> · <a href="/meta/">전체 대회 채용률</a></p>"""
         write(f'/recipe/{sl}/', page(title, desc, f'/recipe/{sl}/', body, crumbs=[('홈','/'),('덱 레시피','/recipe/'),(ko, f'/recipe/{sl}/')]))
         RECIPES.append((ko, sl, n, no, len(wins), best, int(price)))
+        RJSON.append({'ko': ko, 'sl': sl, 'n': n, 'm': [[k, q] for _, q, k in core_m], 'e': [[k, q] for _, q, k in core_e]})
+    if RJSON: json.dump(RJSON, open(os.path.join(OUT, 'recipes.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     if RECIPES:
         li = ''.join(f'<tr><td><a href="/recipe/{sl}/"><b>{e(ko)}</b> 덱 레시피</a></td><td>{n}개 <small>(OCG {no})</small></td><td>{best}{f" · 우승 {w}" if w else ""}</td><td>{f"약 {pr:,}원" if pr else "-"}</td></tr>' for ko, sl, n, no, w, best, pr in RECIPES)
         write('/recipe/', page('유희왕 덱 레시피 모음 2026년 12월 · 대회 상위권 덱 테마별 정리 | 유희왕 정보포털', f'유희왕 덱 레시피 {len(RECIPES)}종: 최근 대회 상위권 덱 {META.get("total",0)}개를 테마별로 묶어 표준 덱 리스트·채용률·덱 가격을 정리했어요.', '/recipe/',

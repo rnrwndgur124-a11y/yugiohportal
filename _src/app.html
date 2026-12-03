@@ -536,6 +536,7 @@ input,select,textarea{border-radius:6px}
 .hbadge{animation:hb 1.6s ease-in-out infinite}@keyframes hb{50%{opacity:.55}}@media(prefers-reduced-motion:reduce){.hbadge{animation:none}}
 .recg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.recg a{display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid var(--line,#2a2d35);border-radius:8px;background:rgba(255,255,255,.02);color:inherit;text-decoration:none}.recg a:hover{border-color:#e5484d}.recg b{font-size:16px}.recg span{font-size:12px;color:#e0b25a}@media(max-width:760px){.recg{grid-template-columns:repeat(2,1fr)}}
 .dtools textarea{width:100%;min-height:96px;font-size:14px;margin:6px 0}.fileb{cursor:pointer}.thand{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}.thc{display:flex;flex-direction:column;gap:3px;color:inherit;text-decoration:none;font-size:11px;line-height:1.3}.thc .thi{width:100%;aspect-ratio:59/86;object-fit:cover;border-radius:4px}.thc span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}@media(max-width:600px){.thand{grid-template-columns:repeat(3,1fr)}}
+.colrec{margin-top:18px}.crrow{display:grid;grid-template-columns:140px 1fr 46px;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line,#2a2d35)}.crrow small{grid-column:1/-1;color:var(--mute,#aaa);font-size:12.5px}.crbar{height:8px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden}.crbar i{display:block;height:100%;background:#e5484d}.crp{text-align:right;font-weight:700}
 </style>
 </head>
 <body>
@@ -638,6 +639,7 @@ input,select,textarea{border-radius:6px}
   <div class="colsum" id="colsum"></div>
   <div class="coladd"><input id="cq" type="search" placeholder="가진 카드 이름·초성·카드 번호로 찾아서 담기" autocomplete="off" aria-label="컬렉션에 담을 카드 찾기"><div class="cqr" id="cqr"></div></div>
   <div id="coll"></div>
+  <div class="box colrec"><h3>내 카드로 만들 수 있는 덱 <i class="nhot">NEW</i></h3><p class="dsp">위 컬렉션에 담은 카드를 대회 덱 레시피 31종과 비교해, 이미 가진 비율과 모자란 카드 값을 계산해요.</p><div id="colrec"></div></div>
   <p class="note" style="text-align:left;margin-top:18px">가치 계산: 국내 시세가 있는 카드는 국내 시세로, 없는 카드는 해외 시세(원화 환산)로 계산해요. 실제로 팔 수 있는 가격과 다를 수 있어요.</p>
 </div></section><section id="shops" class="band"><div class="wrap">
   <div class="head"><span class="orn"></span><h2>구매처·중고거래</h2><p>새 상품, 싱글 카드, 고가 카드, 직거래. 목적에 맞는 곳을 골라 쓰세요.</p></div>
@@ -1043,7 +1045,7 @@ const saveCol=()=>store.set('yp-col',COL);
 function addCol(id,d){const q=Math.max(0,(COL[id]||0)+d);if(q)COL[id]=q;else delete COL[id];saveCol();colRender();frender();
   if(d>0)toast('컬렉션에 담았어요 ('+q+'장)');if($('#dlg').open)openCard(id,true)}
 function valOf(c){const k=krOf(c);if(k)return [k,k,'국내'];const o=ovs(c.i);if(o)return [o[0],o[1]||o[0],'해외'];return null}
-function colRender(){const box=$('#coll');if(!box||!ALL.length)return;
+function colRender(){const box=$('#coll');setTimeout(colRec,50);if(!box||!ALL.length)return;
   const ids=Object.keys(COL).map(Number).filter(id=>BYID.has(id));
   let now=0,prev=0,cnt=0,np=0;
   const rows=ids.map(id=>{const c=BYID.get(id),q=COL[id],v=valOf(c);cnt+=q;if(v){now+=v[0]*q;prev+=v[1]*q}else np+=q;
@@ -1638,7 +1640,7 @@ async function deckImport(txt){if(!ALL.length){loadData();toast('카드 데이�
       else if((m=line.match(/^(.+?)\s*[x×X]\s*(\d)$/)))q=+m[2],name=m[1];
       else if((m=line.match(/^(.+?)\s+(\d)\s*장?$/)))q=+m[2],name=m[1];
       name=name.replace(/^[-*•·]\s*/,'').replace(/\s*\(.*?\)\s*$/,'');const key=nkey(name);c=key?nameIdx().get(key):null;
-      if(!c&&key.length>=2){const st=ALL.filter(x=>nkey(x.k).startsWith(key)||nkey(x.e).startsWith(key));const ct=st.length?st:ALL.filter(x=>nkey(x.k).includes(key));if(ct.length)c=ct.sort((a,b)=>(a.nk?1:0)-(b.nk?1:0)||a.k.length-b.k.length)[0]}
+      if(!c&&key.length>=2){const st=ALL.filter(x=>nkey(x.k).startsWith(key)||nkey(x.e).startsWith(key));const hg=(name.match(/[\uac00-\ud7a3]+/g)||[]).join(''),lt=nkey((name.match(/[A-Za-z0-9]+/g)||[]).join(''));const mx=(hg&&lt)?ALL.filter(x=>nkey(x.k).includes(hg)&&nkey(x.e).includes(lt)):[];const ct=st.length?st:mx.length?mx:ALL.filter(x=>nkey(x.k).includes(key));if(ct.length)c=ct.sort((a,b)=>(a.nk?1:0)-(b.nk?1:0)||a.k.length-b.k.length)[0]}
       if(!c){miss.push(name);continue}}
     const z=zone==='s'?'s':(c.x?'e':'m');D[z][c.i]=(D[z][c.i]||0)+q;n+=q}
   if(!n){$('#dimres').textContent='알아본 카드가 없어요. 카드 이름이 한 줄에 하나씩 있는지 확인해 주세요.';return}
@@ -1651,6 +1653,14 @@ $('#dydk').addEventListener('click',async()=>{if(!total('m')&&!total('e')){toast
   const t='#created by 유희왕 정보포털 tuzaworld.com\n#main\n'+sec('m')+'\n#extra\n'+sec('e')+'\n!side\n'+sec('s')+'\n';
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download='deck.ydk';document.body.appendChild(a);a.click();a.remove();
   toast(miss?'.ydk로 저장했어요 (변환 못 한 카드 '+miss+'장)':'.ydk 파일로 저장했어요')});
+
+/* ---- 내 카드로 만들 수 있는 덱 ---- */
+let RCP=null;
+async function colRec(){const box=$('#colrec');if(!box)return;if(!ALL.length){loadData();setTimeout(colRec,800);return}
+  if(!RCP){try{RCP=await fetch('/recipes.json').then(r=>r.json())}catch(e){box.innerHTML='<p class="note">레시피를 불러오지 못했어요.</p>';return}}
+  const ids=Object.keys(COL).filter(k=>COL[k]>0);if(!ids.length){box.innerHTML='<p class="note">컬렉션에 카드를 담으면 여기에 덱별 보유율이 나와요.</p>';return}
+  const R=RCP.map(r=>{let need=0,have=0,cost=0,miss=[];r.m.concat(r.e).forEach(([id,q])=>{const h=Math.min(q,COL[id]||0);need+=q;have+=h;if(h<q){const c=BYID.get(id),v=c?valOf(c):null;cost+=(v?v[0]:0)*(q-h);if(c)miss.push([c.k,q-h,v?v[0]:0])}});return {r,need,have,pct:need?have/need:0,cost,miss:miss.sort((a,b)=>b[2]*b[1]-a[2]*a[1])}}).sort((a,b)=>b.pct-a.pct||a.cost-b.cost).slice(0,8);
+  box.innerHTML=R.map(x=>'<div class="crrow"><a href="/recipe/'+x.r.sl+'/"><b>'+esc(x.r.ko)+'</b></a><span class="crbar"><i style="width:'+Math.round(x.pct*100)+'%"></i></span><span class="crp">'+Math.round(x.pct*100)+'%</span><small>'+x.have+'/'+x.need+'장 · 모자란 카드 약 '+Math.round(x.cost).toLocaleString('ko-KR')+'원'+(x.miss.length?' · 비싼 순: '+x.miss.slice(0,3).map(m=>esc(m[0])+' '+m[1]+'장').join(', '):'')+'</small></div>').join('')+'<p class="note">레시피의 표준 메인·엑스트라 덱 기준이에요. 덱 이름을 누르면 전체 리스트와 덱 빌더 가져오기가 있어요.</p>'}
 homeFill();route();homeDecks();setTimeout(trendRender,300);
 ['#gq','#fq','#dq'].forEach(i=>{const el=$(i);if(el)el.addEventListener('focus',loadData,{once:true})});
 if(!ALL.length){const idle=window.requestIdleCallback||(f=>setTimeout(f,1500));idle(()=>loadData(),{timeout:2500})}

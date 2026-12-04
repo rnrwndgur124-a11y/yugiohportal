@@ -23,7 +23,8 @@ function count(){
   patch('stats/d/'+day,o);
   var pk={};pk[pageKey()]=inc();patch('stats/p/'+day,pk)}
 // 체류 시간(초, 페이지당 최대 600)
-var t0=Date.now(),sent=false;function leave(){if(sent||owner)return;sent=true;var s=Math.min(600,Math.round((Date.now()-t0)/1000));if(s>=1)patch('stats/d/'+day,{dur:inc(s),durn:inc()})}
+var t0=Date.now(),sent=false,acc=0;function leave(){if(owner||!t0)return;var s=Math.round((Date.now()-t0)/1000);t0=0;s=Math.min(1800-acc,s);if(s<1)return;acc+=s;var o={dur:inc(s)};if(!sent){sent=true;o.durn=inc()}patch('stats/d/'+day,o)}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&!t0)t0=Date.now()});
 addEventListener('pagehide',leave);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')leave()});
 // 지금 보는 사람: 세션 id에 시각만 기록
 var sid=ss('yp-sid')||(Math.random().toString(36).slice(2,12));ss('yp-sid',sid);

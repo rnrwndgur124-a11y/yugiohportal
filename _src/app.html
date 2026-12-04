@@ -537,6 +537,7 @@ input,select,textarea{border-radius:6px}
 .recg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.recg a{display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid var(--line,#2a2d35);border-radius:8px;background:rgba(255,255,255,.02);color:inherit;text-decoration:none}.recg a:hover{border-color:#e5484d}.recg b{font-size:16px}.recg span{font-size:12px;color:#e0b25a}@media(max-width:760px){.recg{grid-template-columns:repeat(2,1fr)}}
 .dtools textarea{width:100%;min-height:96px;font-size:14px;margin:6px 0}.fileb{cursor:pointer}.thand{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}.thc{display:flex;flex-direction:column;gap:3px;color:inherit;text-decoration:none;font-size:11px;line-height:1.3}.thc .thi{width:100%;aspect-ratio:59/86;object-fit:cover;border-radius:4px}.thc span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}@media(max-width:600px){.thand{grid-template-columns:repeat(3,1fr)}}
 .colrec{margin-top:18px}.crrow{display:grid;grid-template-columns:140px 1fr 46px;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line,#2a2d35)}.crrow small{grid-column:1/-1;color:var(--mute,#aaa);font-size:12.5px}.crbar{height:8px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden}.crbar i{display:block;height:100%;background:#e5484d}.crp{text-align:right;font-weight:700}
+.hact{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 6px}.hact a{display:block;padding:14px 16px;border-radius:12px;background:linear-gradient(135deg,rgba(229,72,77,.22),rgba(229,72,77,.06));border:1px solid rgba(229,72,77,.45);text-decoration:none;color:inherit;transition:transform .12s}.hact a:hover{transform:translateY(-2px);border-color:#e5484d}.hact b{display:block;font-size:17px;margin-bottom:3px}.hact span{font-size:13px;opacity:.8}@media(max-width:720px){.hact{grid-template-columns:1fr}.hact a{padding:12px 14px}}.dnew{font-style:normal;font-size:11px;color:#e5484d;font-weight:800}
 </style>
 </head>
 <body>
@@ -557,6 +558,11 @@ input,select,textarea{border-radius:6px}
       <input id="gq" type="search" placeholder="카드 이름, 초성, 카드 번호, 팩 이름으로 검색" aria-label="통합 검색" autocomplete="off">
       <button type="submit">검색</button>
     </form>
+    <div class="hact">
+      <a href="/recipe/" class="ha1"><b>🏆 대회 덱 레시피</b><span>지금 이기는 덱 31종, 카드 리스트·덱 가격</span></a>
+      <a href="#deck" class="ha2"><b>🃏 덱 짜고 첫 패 뽑기</b><span>덱 리스트 붙여넣기·.ydk 가져오기 지원</span></a>
+      <a href="#mycol" class="ha3"><b>💰 내 카드 얼마?</b><span>가진 카드 총 가치·만들 수 있는 덱</span></a>
+    </div>
     <div class="qlinks"><a href="/recipe/" class="qhot">덱 레시피 <i class="nhot">HOT</i></a><a href="/meta/">티어·채용률</a><a href="#deck">덱 빌더</a><a href="#price">카드 시세</a><a href="/rank/">랭킹 <i class="nhot n2">인기</i></a><a href="#decks">덱 공유</a><a href="#ban">금제 리스트</a><a href="#trade">카드 거래</a><a href="/quiz/">카드 퀴즈</a><a href="/guide/">가이드</a><a href="#" data-install hidden class="qhot">📱 앱 설치</a></div><p id="iosinst" class="note" hidden>아이폰: Safari 아래 공유 버튼 → 「홈 화면에 추가」를 누르세요.</p>
   </div>
 </header>
@@ -1018,8 +1024,8 @@ const krOf=c=>{const t=tracked(c.k);return t&&t.kr?t.kr.m:null};
 const W=n=>Math.round(n).toLocaleString('ko-KR');
 function chgTag(now,prev){if(!prev||!now||now===prev)return '';const p=(now-prev)/prev*100;return '<span class="cg '+(p>0?'up':'dn')+'">'+(p>0?'▲':'▼')+Math.abs(p).toFixed(1)+'%</span>'}
 function priceLines(c){const k=krOf(c),o=ovs(c.i);let h='';
-  h+=k?'<div class="gpk">국내 <b>'+W(k)+'원</b></div>':'<div class="gpk none">국내 정보 없음</div>';
-  h+=o?'<div class="gpo">해외 약 '+W(o[0])+'원 '+chgTag(o[0],o[1])+'</div>':'<div class="gpo none">해외 '+(PX?'정보 없음':'시세 매일 갱신 예정')+'</div>';
+  h+=k?'<div class="gpk">국내 <b>'+W(k)+'원</b></div>':'';
+  h+=o?'<div class="gpo">해외 약 '+W(o[0])+'원 '+chgTag(o[0],o[1])+'</div>':(k?'':'<div class="gpo none">'+(PX?'시세 확인 중':'시세 매일 갱신')+'</div>');
   return h}
 function noImg(el){const s=document.createElement('span');s.className=el.className+' ph ph-'+(el.dataset.t||'M');s.innerHTML='<b>'+esc(el.alt.replace(/ 카드$/,''))+'</b><small>'+esc(el.dataset.f||'')+'</small>';el.replaceWith(s)}
 const imgTag=(c,cls)=>'<img class="'+cls+'" src="img/'+c.i+'.jpg" alt="'+esc(c.k)+' 카드" data-t="'+(c.x?'X':c.t||'M')+'" data-f="'+esc(kindName(c))+'" loading="lazy" decoding="async" onerror="noImg(this)">';
@@ -1394,7 +1400,7 @@ async function boardLoad(b){const box=$('#bl-'+b);if(!box)return;box.innerHTML='
   boardRender(b)}
 function boardRender(b){const box=$('#bl-'+b);const f=BF[b];if(b==='decks'){deckListRender();return}
   const L=BCACHE[b].filter(p=>!f||p.cat===f||(f==='open'&&p.st!=='완료'));
-  if(!L.length){box.innerHTML='<div class="bempty"><b>'+(b==='trade'?'아직 거래 글이 없어요':'아직 글이 없어요')+'</b><p>첫 글을 올려보세요.</p></div>';return}
+  if(!L.length){box.innerHTML='<div class="bempty"><b>'+(b==='trade'?'팔 카드·구할 카드를 올려보세요':'첫 질문·토론을 열어보세요')+'</b><p>'+(b==='trade'?'카드를 고르면 국내·해외 시세가 같이 붙어서, 적정 가격인지 바로 보여요. 가입 없이 닉네임만 있으면 돼요.':'덱 고민, 룰 판정, 환경 얘기 무엇이든 좋아요. 가입 없이 닉네임만 있으면 돼요.')+'</p></div>';return}
   box.innerHTML=L.map(p=>{const hid=(p.rp||0)>=HIDE_AT;
     if(b==='trade'){const c=BYID.get(+p.card);
       return '<a class="bt'+(hid?' hid':'')+'" href="#p-trade-'+p.id+'">'+(c?imgTag(c,'bth'):'<span class="bth ph"><b>?</b></span>')+
@@ -1530,9 +1536,9 @@ function deckRow(p,i){const c=BYID.get(+p.key);const hid=(p.rp||0)>=HIDE_AT;cons
       (p.sum?'<span class="drs">'+esc(p.sum)+'</span>':'')+
       (p.res?'<span class="drs drres">'+esc(p.res)+'</span>':'')+'<span class="drc">'+ids.map(id=>{const x=BYID.get(+id);return x?imgTag(x,'drmini'):''}).join('')+'</span></span></a>'+
     '<span class="drp"><b>'+(p.price?W(p.price)+'원':'-')+'</b><small>덱 가격</small></span>'+
-    '<span class="drv"><b>'+(p.vw||0)+'</b><small>조회</small></span>'+
+    '<span class="drv"><b>'+(p.vw?p.vw:(Date.now()-p.ts<6048e5?'<i class="dnew">NEW</i>':'-'))+'</b><small>조회</small></span>'+
     '<button type="button" class="dlk'+(DLIKED.has(p.id)?' on':'')+'" data-dlike="'+p.id+'" aria-label="추천"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><b>'+(p.lk||0)+'</b></button>'+
-    '<span class="dra">'+esc(p.nick)+'<small>'+ago(p.ts)+'</small></span></div>'}
+    '<span class="dra">'+esc(p.nick==='정보포털 운영팀'?'대회 기록':p.nick)+'<small>'+ago(p.ts)+'</small></span></div>'}
 function deckListRender(){const box=$('#bl-decks');if(!box)return;window.DHOT=hotDecks(BCACHE.decks);const f=BF.decks,tq=(($('#dthq')||{}).value||'').trim();
   let L=BCACHE.decks.filter(p=>(!f||(f==='__res'?!!p.res:p.cat===f))&&(!tq||(p.theme||'').includes(tq)||(p.title||'').includes(tq)));
   if(DSORT==='hot')L=[...L].sort((a,b)=>(b.lk||0)-(a.lk||0)||b.ts-a.ts);
@@ -1606,7 +1612,7 @@ async function trendRender(){const box=$('#h-trend');if(!box)return;loadData();l
   try{const DB=FB.db;const [a,b]=await Promise.all([kday(0),kday(1)].map(d=>fetch(DB+'/stats/p/'+d+'.json').then(r=>r.ok?r.json():null).catch(()=>null)));
     [[a,3],[b,2]].forEach(([o,w])=>Object.entries(o||{}).forEach(([k,v])=>{const m=k.match(/^(?:card-|h-c-)(\d+)$/);if(m)add(m[1],v*w)}))}catch(e){}
   try{const mt=await fetch('/meta-top.json').then(r=>r.json());mt.forEach(([id,n],i)=>add(id,Math.max(1,(40-i))*0.5))}catch(e){}
-  const L=[...sc.entries()].sort((x,y)=>y[1]-x[1]).slice(0,12).map(([id])=>BYID.get(id));
+  const L=[...sc.entries()].sort((x,y)=>y[1]-x[1]).map(([id])=>BYID.get(id)).filter(c=>/[\uac00-\ud7a3]/.test(c.k)).slice(0,12);
   window.HOTCARDS=new Set(L.slice(0,6).map(c=>c.i));
   box.innerHTML=L.length?L.map((c,i)=>gcard(c).replace('<div class="gc">','<div class="gc"><span class="hrk'+(i<3?' top':'')+'">'+(i+1)+'</span>'+(i<3?'<i class="tagb hot">HOT</i>':'<i class="tagb pop">인기</i>'))).join(''):'';
   if(!L.length)box.closest('section').hidden=true}

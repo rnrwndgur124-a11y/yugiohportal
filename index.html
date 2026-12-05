@@ -561,6 +561,7 @@ input,select,textarea{border-radius:6px}
 .tdk{display:flex;gap:16px;align-items:center;padding:14px;border:1px solid var(--line2,#2a2d35);border-radius:12px;text-decoration:none;color:inherit;background:rgba(255,255,255,.03)}.tdk:hover{border-color:#e5484d}.tdi{display:flex;gap:6px;flex-shrink:0}.tdi .cimg{width:58px;height:auto;border-radius:4px}.tdt{display:flex;flex-direction:column;gap:3px}.tdt b{font-size:19px}.tdt small{color:var(--mute,#a39b97);font-size:13px}.tdt em{font-style:normal;color:#e5484d;font-size:14px;margin-top:4px}@media(max-width:600px){.tdk{flex-direction:column;align-items:flex-start}.tdi .cimg{width:64px}}
 .recg a .rv{display:block;font-style:normal;font-size:11.5px;color:#ffb224;margin-top:2px}
 .fsn{font-size:12px;line-height:1.5;color:var(--mute,#a39b97);margin:4px 0 0}.fsn mark{background:rgba(255,178,36,.25);color:#ffd27a;padding:0 1px}
+.hello{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:10px 0 0;padding:9px 12px;border-radius:10px;background:rgba(255,178,36,.10);border:1px solid rgba(255,178,36,.45);font-size:14px}.hello a{color:#ffd27a;text-decoration:underline}.hello button{margin-left:auto;background:none;border:0;color:inherit;cursor:pointer;font-size:15px}
 </style>
 <script type="application/ld+json">{"alternateName": ["유희왕포털", "유희왕 정보 포털"], "@context": "https://schema.org", "@type": "WebSite", "name": "유희왕 정보포털", "url": "https://tuzaworld.com/", "inLanguage": "ko", "potentialAction": {"@type": "SearchAction", "target": "https://tuzaworld.com/?q={search_term_string}", "query-input": "required name=search_term_string"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "유희왕 정보포털", "url": "https://tuzaworld.com/", "logo": "https://tuzaworld.com/icon-512.png"}</script>
@@ -588,7 +589,7 @@ input,select,textarea{border-radius:6px}
       <a href="#deck" class="ha2"><b>🃏 덱 짜고 첫 패 뽑기</b><span>덱 리스트 붙여넣기·.ydk 가져오기 지원</span></a>
       <a href="#mycol" class="ha3"><b>💰 내 카드 얼마?</b><span>가진 카드 총 가치·만들 수 있는 덱</span></a>
     </div>
-    <div class="qlinks"><a href="/recipe/" class="qhot">덱 레시피 <i class="nhot">HOT</i></a><a href="/deck-recommend/" class="qhot">덱 추천 <i class="nhot">NEW</i></a><a href="/meta/">티어·채용률</a><a href="#deck">덱 빌더</a><a href="#price">카드 시세</a><a href="/rank/">랭킹 <i class="nhot n2">인기</i></a><a href="#decks">덱 공유</a><a href="#ban">금제 리스트</a><a href="#trade">카드 거래</a><a href="/life-calculator/" class="qhot">라이프 계산기 <i class="nhot">NEW</i></a><a href="/pack-sim/">팩 까기</a><a href="/quiz/">카드 퀴즈</a><a href="/guide/">가이드</a><a href="#" data-install hidden class="qhot">📱 앱 설치</a></div><p id="iosinst" class="note" hidden>아이폰: Safari 아래 공유 버튼 → 「홈 화면에 추가」를 누르세요.</p>
+    <div class="qlinks"><a href="/recipe/" class="qhot">덱 레시피 <i class="nhot">HOT</i></a><a href="/deck-recommend/" class="qhot">덱 추천 <i class="nhot">NEW</i></a><a href="/meta/">티어·채용률</a><a href="#deck">덱 빌더</a><a href="#price">카드 시세</a><a href="/rank/">랭킹 <i class="nhot n2">인기</i></a><a href="#decks">덱 공유</a><a href="#ban">금제 리스트</a><a href="#trade">카드 거래</a><a href="/life-calculator/" class="qhot">라이프 계산기 <i class="nhot">NEW</i></a><a href="/pack-sim/">팩 까기</a><a href="/quiz/">카드 퀴즈</a><a href="/guide/">가이드</a><a href="#" data-install hidden class="qhot">📱 앱 설치</a></div><div class="hello" id="hello" hidden>👋 유희왕이 처음이라면 <a href="/guide/beginner/">입문 가이드</a> · <a href="/guide/glossary/">용어 정리</a> · <a href="/deck-recommend/">덱 추천</a>부터 보세요<button type="button" id="helloX" aria-label="안내 닫기">✕</button></div><p id="iosinst" class="note" hidden>아이폰: Safari 아래 공유 버튼 → 「홈 화면에 추가」를 누르세요.</p>
   </div>
 </header>
 <section class="band home"><div class="wrap">
@@ -1767,6 +1768,9 @@ async function recHot(){const g=document.querySelector('.recg');if(!g)return;let
   const items=[...g.querySelectorAll('a[href^="/recipe/"]')];if(!items.length)return;
   items.forEach(x=>{const sl=x.getAttribute('href').split('/')[2],n=v[sl]||0;x.dataset.v=n;if(n>=3&&!x.querySelector('.rv'))x.insertAdjacentHTML('beforeend','<i class="rv">👀 '+n+'</i>')});
   items.sort((x,y)=>(+y.dataset.v)-(+x.dataset.v)).forEach(x=>g.appendChild(x))}
+
+/* ---- 처음 온 사람 안내 ---- */
+(function(){const h=$('#hello');if(!h)return;if(!store.get('yp-hello',0)){h.hidden=false}const done=()=>{store.set('yp-hello',1);h.hidden=true};$('#helloX').addEventListener('click',done);h.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>store.set('yp-hello',1)))})();
 /* ---- 오늘의 추천 덱 ---- */
 async function todayDeck(){const sec=$('#tdeck');if(!sec)return;let R;try{R=await fetch('/recipes.json').then(r=>r.json())}catch(e){return}if(!R||!R.length)return;
   if(!ALL.length){loadData();await new Promise(r=>{const t=setInterval(()=>{if(ALL.length){clearInterval(t);r()}},200);setTimeout(()=>{clearInterval(t);r()},9000)})}if(!ALL.length)return;

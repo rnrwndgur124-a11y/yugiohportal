@@ -1325,7 +1325,22 @@ for idx, a in enumerate(ARTICLES):
     _amin = max(1, round(len(re.sub(r'<[^>]+>', '', a["body"])) / 600))
     others = ''.join(f'<li><a href="/guide/{b["slug"]}/">{e(b["title"])}</a></li>' for b in ARTICLES if b is not a)[:4000]
     ld = {"@context":"https://schema.org","@type":"Article","headline":a['title'],"description":a['desc'],"datePublished":a.get('date',DATE),"dateModified":a.get('date',DATE),"inLanguage":"ko","author":{"@type":"Organization","name":"유희왕 정보포털 편집부"},"publisher":{"@type":"Organization","name":"유희왕 정보포털"},"mainEntityOfPage":SITE+f'/guide/{a["slug"]}/'}
-    body = f'<article class="prose"><p class="kick">가이드 · {a.get('date',DATE).replace('-','.')} · 유희왕 정보포털 편집부</p><h1>{e(a["title"])}</h1><p class="rmeta">읽는 데 약 {_amin}분</p>{_atoc}{_abody}{guide_extra(a["slug"])}<aside class="sec"><h2>다른 가이드</h2><ul>{others}</ul></aside></article>'
+    _GT = {'beginner': [('/life-calculator/', '라이프 계산기'), ('/guide/glossary/', '용어 정리'), ('/deck-recommend/', '덱 추천')],
+           'probability': [('/hand-calculator/', '첫 패 확률 계산기'), ('/#deck', '덱 빌더 첫 패 뽑기')],
+           'deck-size': [('/hand-calculator/', '첫 패 확률 계산기'), ('/deck-builder/', '덱 빌더')],
+           'hand-traps': [('/hand-calculator/', '첫 패 확률 계산기'), ('/recipe/', '덱 레시피(패트랩 확률 포함)')],
+           'price': [('/deck-price/', '덱 가격 계산'), ('/#mycol', '내 컬렉션 가치'), ('/rank/', '시세 랭킹')],
+           'rarity': [('/pack-sim/', '팩 개봉 시뮬레이터'), ('/structure-deck/', '스트럭처 덱 목록')],
+           'banlist': [('/ban/', '현재 금제'), ('/ban/history/', '금제 변경 이력')],
+           'summon': [('/guide/glossary/', '용어 정리'), ('/life-calculator/', '라이프 계산기')],
+           'turn-phase': [('/life-calculator/', '라이프 계산기'), ('/guide/glossary/', '용어 정리')],
+           'card-types': [('/guide/glossary/', '용어 정리'), ('/#cards', '효과 문장 검색')],
+           'safe-trade': [('/guide/fake-card/', '가품 구별법'), ('/#trade', '카드 거래 게시판')],
+           'condition': [('/guide/sleeve/', '슬리브·보관법'), ('/#mycol', '내 컬렉션')],
+           'meta-2026-12': [('/meta/', '티어 정리·채용률'), ('/deck-recommend/', '덱 추천')]}
+    _gtl = _GT.get(a['slug']) or ([('/recipe/', '덱 레시피 31종'), ('/deck-recommend/', '덱 추천')] if '덱 레시피' in a['title'] else [])
+    _gtool = ('<aside class="gtools"><b>같이 쓰면 좋은 도구</b> ' + ' · '.join(f'<a href="{u}">{t}</a>' for u, t in _gtl) + '</aside>') if _gtl else ''
+    body = f'<article class="prose"><p class="kick">가이드 · {a.get('date',DATE).replace('-','.')} · 유희왕 정보포털 편집부</p><h1>{e(a["title"])}</h1><p class="rmeta">읽는 데 약 {_amin}분</p>{_atoc}{_abody}{guide_extra(a["slug"])}{_gtool}<aside class="sec"><h2>다른 가이드</h2><ul>{others}</ul></aside></article>'
     write(f'/guide/{a["slug"]}/', page(a['title'] + ' | 유희왕 정보포털', a['desc'], f'/guide/{a["slug"]}/', body, active='guide', jsonld=ld, og_type='article', crumbs=[('홈','/'),('가이드','/guide/'),(a['title'], f'/guide/{a["slug"]}/')]))
 
 main_urls = ['/', '/meta/', '/deck-recommend/', '/structure-deck/', '/deck-builder/', '/hand-calculator/', '/ydk/', '/deck-price/', '/life-calculator/', '/pack-sim/', '/new-cards-2026/', '/ban/history/', '/release/', '/quiz/', '/rank/'] + [u for u, _, _ in RANKS if u.startswith('/rank/')] + ['/recipe/'] + [f'/recipe/{r[1]}/' for r in RECIPES] + [ '/ban/', '/packs/', '/unreleased/', '/theme/', '/community/', '/updates/', '/guide/'] + [f'/theme/{x[2]}/' for x in THEMES] + [f'/guide/{a["slug"]}/' for a in ARTICLES] + ['/about/', '/contact/', '/privacy/', '/terms/']

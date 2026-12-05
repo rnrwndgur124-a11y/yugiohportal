@@ -547,6 +547,7 @@ input,select,textarea{border-radius:6px}
 .dht{font-size:13px;color:#cfc9c6}.dht a{color:var(--red2,#ff6b6b)}
 .colbulk{margin:14px 0;border:1px solid var(--line2,#2a2d35);border-radius:10px;padding:10px 14px}.colbulk summary{cursor:pointer;font-weight:700}.colbulk textarea{width:100%;margin:8px 0}
 .tdk{display:flex;gap:16px;align-items:center;padding:14px;border:1px solid var(--line2,#2a2d35);border-radius:12px;text-decoration:none;color:inherit;background:rgba(255,255,255,.03)}.tdk:hover{border-color:#e5484d}.tdi{display:flex;gap:6px;flex-shrink:0}.tdi .cimg{width:58px;height:auto;border-radius:4px}.tdt{display:flex;flex-direction:column;gap:3px}.tdt b{font-size:19px}.tdt small{color:var(--mute,#a39b97);font-size:13px}.tdt em{font-style:normal;color:#e5484d;font-size:14px;margin-top:4px}@media(max-width:600px){.tdk{flex-direction:column;align-items:flex-start}.tdi .cimg{width:64px}}
+.recg a .rv{display:block;font-style:normal;font-size:11.5px;color:#ffb224;margin-top:2px}
 </style>
 </head>
 <body>
@@ -1741,6 +1742,13 @@ async function colRec(){const box=$('#colrec');if(!box)return;if(!ALL.length){lo
   box.innerHTML=R.map(x=>'<div class="crrow"><a href="/recipe/'+x.r.sl+'/"><b>'+esc(x.r.ko)+'</b></a><span class="crbar"><i style="width:'+Math.round(x.pct*100)+'%"></i></span><span class="crp">'+Math.round(x.pct*100)+'%</span><small>'+x.have+'/'+x.need+'장 · 모자란 카드 약 '+Math.round(x.cost).toLocaleString('ko-KR')+'원'+(x.miss.length?' · 비싼 순: '+x.miss.slice(0,3).map(m=>esc(m[0])+' '+m[1]+'장').join(', '):'')+'</small></div>').join('')+'<p class="note">레시피의 표준 메인·엑스트라 덱 기준이에요. 덱 이름을 누르면 전체 리스트와 덱 빌더 가져오기가 있어요.</p>'}
 
 
+
+/* ---- 덱 레시피: 실제 조회수 순서 ---- */
+async function recHot(){const g=document.querySelector('.recg');if(!g)return;let a,b;try{const DB=FB.db;[a,b]=await Promise.all([kday(0),kday(1)].map(d=>fetch(DB+'/stats/p/'+d+'.json').then(r=>r.ok?r.json():null).catch(()=>null)))}catch(e){return}
+  const v={};[a,b].forEach(o=>Object.entries(o||{}).forEach(([k,n])=>{const m=k.match(/^recipe-(.+)$/);if(m)v[m[1]]=(v[m[1]]||0)+(+n||0)}));
+  const items=[...g.querySelectorAll('a[href^="/recipe/"]')];if(!items.length)return;
+  items.forEach(x=>{const sl=x.getAttribute('href').split('/')[2],n=v[sl]||0;x.dataset.v=n;if(n>=3&&!x.querySelector('.rv'))x.insertAdjacentHTML('beforeend','<i class="rv">👀 '+n+'</i>')});
+  items.sort((x,y)=>(+y.dataset.v)-(+x.dataset.v)).forEach(x=>g.appendChild(x))}
 /* ---- 오늘의 추천 덱 ---- */
 async function todayDeck(){const sec=$('#tdeck');if(!sec)return;let R;try{R=await fetch('/recipes.json').then(r=>r.json())}catch(e){return}if(!R||!R.length)return;
   if(!ALL.length){loadData();await new Promise(r=>{const t=setInterval(()=>{if(ALL.length){clearInterval(t);r()}},200);setTimeout(()=>{clearInterval(t);r()},9000)})}if(!ALL.length)return;
@@ -1760,7 +1768,7 @@ async function dailyQ(){const box=$('#dq');if(!box)return;let Q;try{Q=await fetc
   if(done){reveal(null);return}
   $('#dqo').addEventListener('click',ev=>{const b=ev.target.closest('[data-dqa]');if(!b||st.d===today)return;const pick=+b.dataset.dqa,ok=pick===ans[0];
     st.s=ok?((st.d===yest&&st.ok)?st.s+1:1):0;st.b=Math.max(st.b||0,st.s);st.d=today;st.ok=ok?1:0;store.set('yp-dq',st);showSt();reveal(pick)})}
-homeFill();route();homeDecks();setTimeout(dailyQ,600);setTimeout(todayDeck,900);setTimeout(trendRender,300);
+homeFill();route();homeDecks();setTimeout(dailyQ,600);setTimeout(todayDeck,900);setTimeout(recHot,1200);setTimeout(trendRender,300);
 ['#gq','#fq','#dq'].forEach(i=>{const el=$(i);if(el)el.addEventListener('focus',loadData,{once:true})});
 if(!ALL.length){const idle=window.requestIdleCallback||(f=>setTimeout(f,1500));idle(()=>loadData(),{timeout:2500})}
 try{const q0=new URLSearchParams(location.search).get('q');if(q0){$('#fq').value=q0;location.hash='cards'}}catch(e){}

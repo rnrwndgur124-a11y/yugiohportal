@@ -23,6 +23,21 @@ DATE_DOT = DATE.replace('-', '.')
 e = lambda s: html.escape(str(s if s is not None else ''), quote=True)
 
 cards = json.load(open(os.path.join(A.data,'cards.json')))
+BANH = {}
+try:
+    import unicodedata as _ud0
+    _nk0 = lambda x: re.sub(r'[\s・･\-－―‐=＝]', '', _ud0.normalize('NFKC', x or '')).lower()
+    _J0 = {}
+    for _c in json.load(open(os.path.join(A.data, 'cards.json'))):
+        if _c.get('j'): _J0.setdefault(_nk0(_c['j']), _c['i'])
+    for _L in reversed(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ban_history.json')))['lists']):
+        for _sec, _n, _t in _L['ch']:
+            _id = _J0.get(_nk0(_n))
+            if _id is not None:
+                _t2 = _t.replace('新規・', '새로 ').replace('⇒', ' → ').replace('準制限', '준제한').replace('禁止', '금지').replace('制限', '제한').replace('解除', '무제한')
+                BANH.setdefault(_id, []).append((_L['date'], _t2))
+except Exception as _ex:
+    print('ban history skip', _ex)
 TEXTS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'texts.json')))
 try: META = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'meta.json')))
 except Exception: META = {'cards':{},'n':{}}
@@ -378,7 +393,7 @@ def card_page(c):
 <div class="acts"><a class="btn" href="/#c-{i}">덱 빌더에 담기 · 관심 카드</a><a class="btn ghost" href="/ban/">금제 리스트 보기</a><button type="button" class="btn ghost" data-share>공유하기</button></div>
 {effect_sec(c)}{meta_sec(c)}{card_faq(c)}{sib_sec(c)}{cp_card(c)}{cp_banner() if not is_thin(c) else ''}<section class="sec" id="px"><h2>시세</h2>{ovp(i)}{price}{links}<p class="mute">시세 보는 법이 궁금하다면 <a href="/guide/price/">한판·일판 시세 보는 법</a>을 읽어보세요.</p></section>
 <section class="sec"><h2>한글판 수록 버전 {len(ks)}개</h2>{vt}<p class="mute">같은 카드도 카드 번호와 레어도에 따라 가격이 달라요. <a href="/guide/card-number/">카드 번호 읽는 법</a></p></section>
-<section class="sec"><h2>금제</h2><p>현재 OCG 기준 <b>{e(lim_txt)}</b>. 메인·엑스트라·사이드 덱을 합쳐 {mx}장까지 넣을 수 있어요. <span class="mute">데이터 {DATE_DOT} 기준</span></p></section>
+<section class="sec"><h2>금제</h2><p>현재 OCG 기준 <b>{e(lim_txt)}</b>. 메인·엑스트라·사이드 덱을 합쳐 {mx}장까지 넣을 수 있어요. <span class="mute">데이터 {DATE_DOT} 기준</span></p>{(('<p>2026년 금제 변화: ' + ' → '.join(f'<b>{int(d[5:7])}월</b> {e(t)}' for d, t in BANH[i]) + ' <a href="/ban/history/">금제 변경 이력 전체 →</a></p>') if i in BANH else '')}</section>
 {ptxt}{rel}
 <p class="report">정보가 틀렸나요? 카드 이름과 바로잡을 내용을 <a href="/contact/">문의</a>로 보내주시면 확인 후 고칠게요.</p>
 </article>'''

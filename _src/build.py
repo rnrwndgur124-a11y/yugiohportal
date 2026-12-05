@@ -702,6 +702,12 @@ def _rkk(x):
     for n2, k2 in enumerate(_PLK):
         if k2 in x: return n2
     return 9
+RECIPE_TH_JS = """(function(){function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var P=[];THD.forEach(function(x){for(var i=0;i<x[1];i++)P.push(x)});while(P.length<40)P.push(null);
+function draw(n){var a=P.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}
+document.getElementById('thg').innerHTML=a.slice(0,n).map(function(x){return x?'<a class="thc" href="/card/'+x[0]+'/"><img src="/img/'+x[0]+'.jpg" alt="'+esc(x[2])+'" loading="lazy" onerror="this.parentNode.classList.add(\\'noimg\\')"><span>'+esc(x[2])+'</span></a>':'<span class="thc empty"><i>선택 카드 자리</i></span>'}).join('');
+document.getElementById('thi').textContent=(n===5?'선공':'후공')+' '+n+'장을 뽑았어요. 다시 누르면 새로 섞어요.'}
+document.querySelectorAll('[data-th]').forEach(function(b){b.addEventListener('click',function(){draw(+b.dataset.th)})})})();"""
 RECIPES = []
 REC_X = {}
 RJSON = []
@@ -754,6 +760,16 @@ if TDECKS:
         res_tbl = '<table class="tb"><thead><tr><th>대회</th><th>순위</th><th>구성</th><th>플레이어</th><th>리스트</th></tr></thead><tbody>' + ''.join(f'<tr><td>{e(d["tn"])} <small>{e(d["date"])} · {"OCG" if d["f"]=="O" else "TCG"}</small></td><td>{_plk(d["place"])}</td><td>{e(" ".join(d["arch"][:3]))}</td><td>{e(d["player"])}</td><td><a href="https://ygoprodeck.com/deck/{e(d["slug"])}" target="_blank" rel="noopener nofollow">보기 ↗</a></td></tr>' for d in Ls[:20]) + '</tbody></table>'
         best = _plk(Ls[0]['place']) if Ls else ''
         links = ''.join(x for x in [f'<a class="btn ghost" href="/theme/{_TH_SLUG[ko]}/">{e(ko)} 카드 전체</a>' if ko in _TH_SLUG else '', f'<a class="btn ghost" href="/guide/{GUIDE_FOR[ko]}/">{e(ko)} 운영 가이드</a>' if ko in GUIDE_FOR else ''])
+        _HTS = {12950, 9455, 8933, 11708, 13587, 9279, 14741, 13631, 20500, 20206}
+        _ht = [(k, q) for _, q, k in core_m if k in _HTS]
+        _htn = sum(q for _, q in _ht); _N40 = max(40, tot_m)
+        _pp5 = (1 - math.comb(_N40 - _htn, 5) / math.comb(_N40, 5)) * 100 if _htn else 0
+        _pp6 = (1 - math.comb(_N40 - _htn, 6) / math.comb(_N40, 6)) * 100 if _htn else 0
+        _htp = (f'<p>이 레시피의 패트랩은 ' + ', '.join(f'<a href="/card/{k}/">{e(BYID[k]["k"])}</a> {q}장' for k, q in _ht) + f'으로 모두 <b>{_htn}장</b>이에요. {_N40}장 덱 기준으로 첫 패에 패트랩이 1장 이상 올 확률은 선공 <b>{_pp5:.0f}%</b>, 후공 <b>{_pp6:.0f}%</b>예요. <a href="/hand-calculator/">확률 계산기로 직접 계산 →</a></p>') if _ht else ''
+        _thj = json.dumps([[k, q, BYID[k]['k']] for _, q, k in core_m], ensure_ascii=False).replace('</', '<\\/')
+        th_html = (f'<section class="sec" id="th"><h2>{e(ko)} 첫 패 뽑아보기</h2><p>표준 메인 덱 {tot_m}장' + (f'(40장에 모자란 {40 - tot_m}장은 「선택 카드 자리」로 두고)' if tot_m < 40 else '') + '에서 무작위로 뽑아요. 몇 번 눌러 보면 이 덱이 첫 패에 무엇을 잘 잡는지 감이 와요.</p>'
+                   '<div class="acts"><button type="button" class="btn" data-th="5">선공 5장 뽑기</button><button type="button" class="btn ghost" data-th="6">후공 6장 뽑기</button></div><div class="thg" id="thg"></div><p class="mute" id="thi"></p>'
+                   + _htp + '</section><script>var THD=' + _thj + ';' + RECIPE_TH_JS + '</script>')
         title = f'유희왕 {ko} 덱 레시피·덱 가격 2026년 12월 · 대회 덱 {n}개로 본 핵심 카드 | 유희왕 정보포털'
         desc = f'유희왕 {ko} 덱 레시피: 최근 대회 상위권 {ko} 덱 {n}개(OCG {no}개{f", 우승 {len(wins)}번" if wins else ""})를 분석한 표준 덱 리스트, 카드별 채용률·매수, 선택 카드, 사이드, 덱 가격.'[:160]
         body = f"""<header class="phead"><p class="kick">덱 레시피 · 대회 데이터</p><h1>{e(ko)} 덱 레시피</h1><p class="lead2">{e(META.get("range",""))} 대회 상위권에 오른 「{e(ko)}」 덱 <b>{n}개</b>(일본·아시아 OCG {no}개 · 해외 TCG {n-no}개)의 카드 리스트를 모아 계산한 레시피예요. 최고 성적 <b>{best}</b>{f", 우승 {len(wins)}번" if wins else ""}.</p>
@@ -761,6 +777,7 @@ if TDECKS:
 <section class="sec"><h2>한눈에 보기</h2><table class="tb"><tbody><tr><th>분석한 덱</th><td>{n}개 (OCG {no} · TCG {n-no})</td></tr><tr><th>표준 메인 덱</th><td>{tot_m}장 (채용률 50% 이상 카드)</td></tr><tr><th>표준 엑스트라 덱</th><td>{tot_e}장</td></tr><tr><th>표준 덱 가격</th><td>{f"약 {int(price):,}원 (해외 시세 원화 환산, 메인+엑스트라)" if price else "-"}</td></tr></tbody></table>
 <p class="mute">채용률 = 이 테마 덱 중 그 카드를 넣은 덱의 비율. 매수는 넣은 덱들의 평균을 반올림했어요. 해외 대회 덱은 한국(OCG)과 금제가 다를 수 있으니 <a href="/ban/">현재 금제</a>를 확인하세요.</p></section>
 <section class="sec"><h2>표준 메인 덱 ({tot_m}장)</h2>{"<p class='mute'>40장이 안 되는 부분은 아래 선택 카드나 패 트랩으로 채워요.</p>" if tot_m < 40 else ""}{core_tbl}</section>
+{th_html}
 <section class="sec"><h2>엑스트라 덱</h2>{ext_tbl}</section>
 {f'<section class="sec"><h2>선택 카드 (덱마다 다르게 쓰는 카드)</h2>{flex_tbl}</section>' if flex_tbl else ''}
 {f'<section class="sec"><h2>자주 쓰는 사이드 덱 카드</h2><p class="mute">사이드 덱이 공개된 {len(sides)}개 덱 기준</p>{side_tbl}</section>' if side_tbl else ''}

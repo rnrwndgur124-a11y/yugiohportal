@@ -209,8 +209,10 @@ def ovp(i):
     if v:
         return f'<div class="ovp" data-id="{i}"><span class="lab">해외 시세 · TCGplayer·Cardmarket 중 낮은 값 원화 환산</span><b>약 {v[0]:,}원</b><small>영문판 기준 · {e(PRICES.get("d",""))}</small></div>'
     return f'<div class="ovp" data-id="{i}"><span class="lab">해외 시세</span><small>매일 자동으로 갱신돼요</small></div>'
+# 팩 개봉 시뮬레이터에 넣을 한글판 정규 부스터(새 정규 부스터가 나오면 맨 앞에 코드 추가)
+PSIM_CODES = ('BETB', 'CORI', 'BLZD', 'BPRO', 'DOOD', 'DUAD')
 _PSIM_OF = {}
-for _pc in ('BETB', 'CORI', 'BLZD', 'BPRO', 'DOOD', 'DUAD'):
+for _pc in PSIM_CODES:
     for _x in packs.get(_pc, []): _PSIM_OF.setdefault(_x[1], _pc)
 def qsum(i, k):
     it = []
@@ -443,7 +445,7 @@ for p, rows in packs.items():
     body = f'''<header class="phead"><p class="kick">팩 코드 {e(p)}{" · 한글판 " + dt + " 발매" if dt else ""}</p><h1>{e(nm)} 수록 카드 목록</h1>
 <p class="lead2">{e(nm)}({e(p)})에 들어 있는 한글판 카드 {uniq}종을 카드 번호 순으로 정리했어요. 카드 이름을 누르면 시세와 금제, 다른 수록 버전을 볼 수 있어요.</p></header>
 {cp_block([(cp_pack_query(p), '쿠팡에서 이 상품 보기')]) if uniq >= 3 else ''}<table class="tb"><thead><tr><th>카드 번호</th><th>카드 이름</th><th>레어도</th></tr></thead><tbody>{trs}</tbody></table>
-{(f'<p class="acts"><a class="btn" href="/pack-sim/?p={p}">이 팩 까보기 · 개봉 시뮬레이터</a></p>' if p in ('BETB', 'CORI', 'BLZD', 'BPRO', 'DOOD', 'DUAD') else '')}{_packhot(rows)}<section class="sec"><h2>레어도 구성</h2><p>{e(' · '.join(f'{k2} {v2}장' for k2, v2 in __import__('collections').Counter(r or '레어도 미상' for _, _, _, r in rows).most_common()))}</p></section>
+{(f'<p class="acts"><a class="btn" href="/pack-sim/?p={p}">이 팩 까보기 · 개봉 시뮬레이터</a></p>' if p in PSIM_CODES else '')}{_packhot(rows)}<section class="sec"><h2>레어도 구성</h2><p>{e(' · '.join(f'{k2} {v2}장' for k2, v2 in __import__('collections').Counter(r or '레어도 미상' for _, _, _, r in rows).most_common()))}</p></section>
 {('<section class="sec"><h2>수록 카드 효과 미리보기</h2>' + eff_list([BYID[x] for x in dict.fromkeys(r[1] for r in rows) if x in BYID]) + '</section>') if eff_list([BYID[x] for x in dict.fromkeys(r[1] for r in rows) if x in BYID]) else ''}'''
     write(f'/pack/{p}/', page((f'유희왕 {nm} ({p})' if nm != p else f'유희왕 {p}') + ' 수록 카드 목록·시세·레어도 | 유희왕 정보포털', f'{nm}({p}) 한글판 수록 카드 {uniq}종 목록. 카드 번호, 레어도, 시세 바로가기.', f'/pack/{p}/', body, active='news', crumbs=[('홈','/'),('팩별 카드','/packs/'),(f'{nm}', f'/pack/{p}/')], noindex=uniq < 3))
 
@@ -1141,7 +1143,7 @@ if _NC_ROWS:
         ps = ''.join(f'<li><a href="/card/{c3}/">{e(BYID[c3]["k"])}</a> <small>해외 약 {v:,}원</small></li>' for v, c3 in pr if v)
         return (f'<section class="sec" id="p{code}"><h2>{e(nm)} <small>{e(code)} · {d} · {e(cat)}</small></h2>'
                 f'<p>수록 카드 {tot}종 중 <b>한글판으로 처음 나온 카드 {len(new)}종</b>. 많이 들어간 카드군: {th}. <a href="/pack/{code}/">전체 수록 카드 보기 →</a>'
-                + (f' · <a href="/pack-sim/?p={code}">이 팩 까보기</a>' if code in ('BETB', 'CORI', 'BLZD', 'BPRO', 'DOOD', 'DUAD') else '') + '</p>'
+                + (f' · <a href="/pack-sim/?p={code}">이 팩 까보기</a>' if code in PSIM_CODES else '') + '</p>'
                 + (f'<h3 class="eh">대회에서 쓰이는 새 카드</h3><ul class="grid2">{us}</ul>' if us else '')
                 + (f'<h3 class="eh">비싼 새 카드</h3><ul class="grid2">{ps}</ul>' if ps else '') + '</section>')
     _tot_new = sum(len(r[5]) for r in _NC_ROWS)
@@ -1155,7 +1157,7 @@ if _NC_ROWS:
       '/new-cards-2026/', _bnc, crumbs=[('홈', '/'), ('발매 목록', '/release/'), ('2026년 신규 카드', '/new-cards-2026/')]))
 
 # ---------- /pack-sim/ 팩 개봉 시뮬레이터 ----------
-_PSC = ['BETB', 'CORI', 'BLZD', 'BPRO', 'DOOD', 'DUAD']
+_PSC = list(PSIM_CODES)
 _PSD = []
 _pxx = PRICES.get('p') or {}; _mcc = META.get('cards', {}); _Noo = (META.get('n') or {}).get('o') or 1
 _kpd = {}

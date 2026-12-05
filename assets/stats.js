@@ -67,3 +67,8 @@ function panel(){
     if(dp){dp.prompt();dp.userChoice.finally(function(){dp=null;btns().forEach(function(x){x.hidden=true})})}
     else if(ios){var m=document.getElementById('iosinst');if(m)m.hidden=!m.hidden}});
 })();
+// 공유하기 버튼 (카톡·문자 등 휴대폰 공유, 안 되면 주소 복사)
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-share]');if(!b)return;ev.preventDefault();
+var t=document.title.replace(/ \| 유희왕 정보포털$/,''),u=location.href.split('#')[0];
+if(navigator.share){navigator.share({title:t,url:u}).catch(function(){});return}
+(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){b.textContent='주소 복사됨 ✓';setTimeout(function(){b.textContent='공유하기'},2000)}).catch(function(){prompt('아래 주소를 복사하세요',u)})});

@@ -605,9 +605,10 @@ app = re.sub(r'<meta charset="utf-8">\s*<meta name="viewport"[^>]*>\s*<title>[^<
 app = re.sub(r'<meta property="og:title"[^>]*>\s*<meta property="og:description"[^>]*>\s*<meta property="og:type"[^>]*>\s*', '', app, count=1)
 app = app.replace("fetch('cards.json')", "fetch('/cards.json')").replace("fetch('themes.json')", "fetch('/themes.json')")
 app = app.replace('href="cards.json"', 'href="/cards.json"')
-ld_site = {"@context":"https://schema.org","@type":"WebSite","name":"유희왕 정보포털","url":SITE+'/',"inLanguage":"ko","potentialAction":{"@type":"SearchAction","target":SITE+'/?q={search_term_string}',"query-input":"required name=search_term_string"}}
+ld_site = {"alternateName": ["유희왕포털", "유희왕 정보 포털"], "@context":"https://schema.org","@type":"WebSite","name":"유희왕 정보포털","url":SITE+'/',"inLanguage":"ko","potentialAction":{"@type":"SearchAction","target":SITE+'/?q={search_term_string}',"query-input":"required name=search_term_string"}}
 app = app.replace('</body>', f'<script src="/assets/stats.js?v={VSTATS}" defer></script>\n</body>', 1)
 app = app.replace('</head>', f'<script type="application/ld+json">{json.dumps(ld_site,ensure_ascii=False)}</script>\n</head>', 1)
+app = app.replace('</head>', '<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@type': 'Organization', 'name': '유희왕 정보포털', 'url': SITE + '/', 'logo': SITE + '/icon-512.png'}, ensure_ascii=False) + '</script>\n</head>', 1)
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(app)
 
 # ---------- sitemap / robots / rss / ads.txt ----------
@@ -798,7 +799,7 @@ if TDECKS:
 {f'<section class="sec"><h2>{e(ko)} 핵심 카드 효과</h2>{key_html}</section>' if key_html else ''}
 <section class="sec"><h2>입상 덱 목록</h2>{res_tbl}</section>
 <p class="mute">대회 결과·덱 리스트 출처: YGOPRODeck 대회 기록. 레시피와 채용률은 이 사이트가 직접 계산했어요. <a href="/recipe/">다른 덱 레시피 보기</a> · <a href="/meta/">전체 대회 채용률</a></p>"""
-        write(f'/recipe/{sl}/', page(title, desc, f'/recipe/{sl}/', body, crumbs=[('홈','/'),('덱 레시피','/recipe/'),(ko, f'/recipe/{sl}/')]))
+        write(f'/recipe/{sl}/', page(title, desc, f'/recipe/{sl}/', body, crumbs=[('홈','/'),('덱 레시피','/recipe/'),(ko, f'/recipe/{sl}/')], og_image=(f'{SITE}/img/{keyc[0]}.jpg' if keyc else '')))
         _core = [k for _, _, k in core_m + core_e]
         _nokr = [k for k in _core if not BYID[k].get('ks')]
         REC_X[sl] = {'kr': 1 - len(_nokr)/max(1, len(_core)), 'nokr': [BYID[k]['k'] for k in _nokr], 'key': [BYID[k]['k'] for k in keyc[:3]], 'wo': sum(1 for d in wins if d['f']=='O'), 'tot': tot_m}

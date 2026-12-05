@@ -544,6 +544,7 @@ input,select,textarea{border-radius:6px}
 @media(max-width:600px){.it .ver{overflow-wrap:anywhere;white-space:normal}.it>*{min-width:0}}
 .htools{margin:26px 0 8px}.htools .hh .m{font-size:13px;color:var(--mute,#a39b97)}.htg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.htg a{display:block;padding:14px 16px;border:1px solid var(--line2,#2a2d35);border-radius:12px;background:rgba(255,255,255,.03);text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}.htg a:hover{border-color:#e5484d;transform:translateY(-2px)}.htg b{display:block;font-size:15.5px;margin-bottom:3px}.htg span{font-size:13px;opacity:.75}@media(max-width:720px){.htg{grid-template-columns:repeat(2,minmax(0,1fr))}.htg a{padding:12px}}
 .fefx{display:flex;align-items:center;gap:8px;margin:8px 2px 4px;font-size:14px;cursor:pointer}.fefx small{color:var(--mute,#a39b97);font-size:12.5px}
+.dht{font-size:13px;color:#cfc9c6}.dht a{color:var(--red2,#ff6b6b)}
 </style>
 </head>
 <body>
@@ -1281,6 +1282,7 @@ function renderDeck(){
   if(ALL.length){const ids=new Set([...Object.keys(DECK.m),...Object.keys(DECK.e),...Object.keys(DECK.s)].map(Number));
     ids.forEach(id=>{const c=BYID.get(id);if(c&&owned(id)>maxOf(c))probs.push('「'+c.k+'」 '+(c.l||'3장 초과')+' 위반 ('+owned(id)+'/'+maxOf(c)+')')})}
   $('#dchk').innerHTML=!(N||E||S)?'아직 덱이 비어 있어요.':probs.length?'<span style="color:var(--red2)">'+probs.map(esc).join('<br>')+'</span>':'<span style="color:#8fc59b">규칙에 맞는 덱이에요.</span> 메인 '+N+' · 엑스트라 '+E+' · 사이드 '+S;
+  {const HTS=[12950,9455,8933,11708,13587,9279,14741,13631,20500,20206];const ht=HTS.reduce((a,id)=>a+(DECK.m[id]||0),0);if(N>=30){$('#dchk').insertAdjacentHTML('beforeend','<br><span class="dht">패트랩 <b>'+ht+'장</b>'+(ht?' · 첫 패에 1장 이상 선공 <b>'+(prob(N,ht,5)*100).toFixed(0)+'%</b> · 후공 <b>'+(prob(N,ht,6)*100).toFixed(0)+'%</b>':' · 대회 덱은 보통 9~15장 넣어요')+' <a href="/guide/hand-traps/">패트랩 정리</a></span>')}}
   $('#dfirst').textContent=HAND===5?'선공 5장 기준 (누르면 후공)':'후공 6장 기준 (누르면 선공)';
   if(N>=HAND)$('#pN').value=N;calc();
 }

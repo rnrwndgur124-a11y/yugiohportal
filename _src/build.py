@@ -151,7 +151,7 @@ def page(title, desc, path, body, active='', jsonld=None, og_type='website', noi
 <main class="wrap pg">{bc}{body}{adfit_slot() if (not noindex and path not in ("/about/","/privacy/","/terms/","/contact/","/404.html")) else ""}</main>
 <footer><div class="wrap fw"><div class="instb"><button type="button" class="btn" data-install hidden>📱 유희왕 정보포털 앱으로 설치</button><p id="iosinst" class="mute" hidden>아이폰: Safari 아래 공유 버튼 → 「홈 화면에 추가」를 누르세요.</p></div>
 <div><a class="fbrand" href="/">유희왕 정보포털</a><p>카드 검색 · 시세 · 금제 · 덱 빌더 · 팩 발매 정보를 모은 비공식 팬 포털이에요.</p></div>
-<div><p class="fl"><a href="/about/">소개</a><a href="/guide/">가이드</a><a href="/ban/">금제 리스트</a><a href="/meta/">대회 채용률</a><a href="/recipe/">덱 레시피</a><a href="/deck-recommend/">덱 추천</a><a href="/deck-builder/">덱 빌더</a><a href="/hand-calculator/">확률 계산기</a><a href="/structure-deck/">스트럭처 덱</a><a href="/rank/">랭킹</a><a href="/release/">발매 목록</a><a href="/quiz/">카드 퀴즈</a><a href="/packs/">팩별 카드</a><a href="/unreleased/">한판 미발매 카드</a><a href="/theme/">카드군</a><a href="/#decks">덱 공유</a><a href="/#trade">카드 거래</a><a href="/#talk">토론</a><a href="/updates/">업데이트 기록</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/contact/">문의</a></p>
+<div><p class="fl"><a href="/about/">소개</a><a href="/guide/">가이드</a><a href="/ban/">금제 리스트</a><a href="/meta/">대회 채용률</a><a href="/recipe/">덱 레시피</a><a href="/deck-recommend/">덱 추천</a><a href="/deck-builder/">덱 빌더</a><a href="/hand-calculator/">확률 계산기</a><a href="/life-calculator/">라이프 계산기</a><a href="/structure-deck/">스트럭처 덱</a><a href="/rank/">랭킹</a><a href="/release/">발매 목록</a><a href="/quiz/">카드 퀴즈</a><a href="/packs/">팩별 카드</a><a href="/unreleased/">한판 미발매 카드</a><a href="/theme/">카드군</a><a href="/#decks">덱 공유</a><a href="/#trade">카드 거래</a><a href="/#talk">토론</a><a href="/updates/">업데이트 기록</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/contact/">문의</a></p>
 <p>이 사이트는 코나미 및 권리자와 관계없는 비공식 팬 사이트예요. 카드 그림은 YGOPRODeck에서 받아 참고용으로 보여주며, 저작권자가 요청하면 바로 내려요. 시세는 조사일 기준 참고 정보이며 실제 거래가와 다를 수 있어요.</p>
 <p>카드 데이터 · <a href="https://github.com/DawnbrandBots/yaml-yugi" rel="noopener">YAML Yugi</a> (AGPL-3.0), 가공 데이터 <a href="/cards.json">cards.json</a> 공개 · 유희왕 관련 명칭의 권리는 ©Studio Dice/SHUEISHA, TV TOKYO, KONAMI에 있어요.</p></div>
 <p class="credit">카드 이름·이미지의 저작권은 ©Studio Dice/SHUEISHA, TV TOKYO, KONAMI에 있어요. 이미지 삭제를 원하시면 <a href="/contact/">문의</a>로 알려주세요.</p></div></footer><script src="/assets/price.js?v={VPRICE}" defer></script><script src="/assets/stats.js?v={VSTATS}" defer></script>
@@ -576,7 +576,7 @@ shutil.copy(os.path.join(BUILD, 'stats.js'), os.path.join(OUT, 'assets', 'stats.
 if os.path.exists(os.path.join(BUILD, 'og.png')): shutil.copy(os.path.join(BUILD, 'og.png'), os.path.join(OUT, 'assets', 'og.png'))
 if os.path.isdir(os.path.join(BUILD, 'repo_extra')): shutil.copytree(os.path.join(BUILD, 'repo_extra'), OUT, dirs_exist_ok=True)
 open(os.path.join(OUT, 'favicon.svg'), 'w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#0a0a0b"/><rect x="18" y="10" width="28" height="44" rx="3" fill="none" stroke="#e0323d" stroke-width="3"/><path d="M32 22 36 30 44 32 36 34 32 42 28 34 20 32 28 30Z" fill="#e0323d"/></svg>')
-json.dump({"name":"유희왕 정보포털","short_name":"유희왕포털","description":"유희왕 카드 효과·시세·금제·덱 빌더·덱 레시피","start_url":"/?src=app","scope":"/","display":"standalone","background_color":"#0a0a0b","theme_color":"#0a0a0b","lang":"ko","icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"},{"src":"/favicon.svg","sizes":"any","type":"image/svg+xml"}],"shortcuts":[{"name":"덱 빌더","url":"/#deck"},{"name":"카드 검색","url":"/#cards"},{"name":"덱 레시피","url":"/recipe/"},{"name":"시세","url":"/#price"}]}, open(os.path.join(OUT,'manifest.webmanifest'),'w'), ensure_ascii=False)
+json.dump({"name":"유희왕 정보포털","short_name":"유희왕포털","description":"유희왕 카드 효과·시세·금제·덱 빌더·덱 레시피","start_url":"/?src=app","scope":"/","display":"standalone","background_color":"#0a0a0b","theme_color":"#0a0a0b","lang":"ko","icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"},{"src":"/favicon.svg","sizes":"any","type":"image/svg+xml"}],"shortcuts":[{"name":"라이프 계산기","url":"/life-calculator/"},{"name":"덱 빌더","url":"/#deck"},{"name":"카드 검색","url":"/#cards"},{"name":"덱 레시피","url":"/recipe/"},{"name":"시세","url":"/#price"}]}, open(os.path.join(OUT,'manifest.webmanifest'),'w'), ensure_ascii=False)
 for _f in ('sw.js','icon-192.png','icon-512.png'):
     if os.path.exists(os.path.join(BUILD,_f)): shutil.copy(os.path.join(BUILD,_f), os.path.join(OUT,_f))
 shutil.copy(os.path.join(A.data,'cards.json'), os.path.join(OUT, 'cards.json'))
@@ -964,6 +964,78 @@ _tool('/deck-price/', '유희왕 덱 가격 계산 · 내 덱 시세 합계와 �
   [('가진 카드는 빼고 계산할 수 있나요?', '<a href="/#mycol">내 컬렉션</a>에 가진 카드를 담으면, 덱 레시피마다 이미 가진 비율과 더 사야 하는 카드 값만 따로 보여줘요.'),
    ('시세는 얼마나 자주 바뀌나요?', '해외 시세는 매일 새벽 자동으로 갱신돼요. 카드 페이지에서 어제 대비 변동도 볼 수 있어요.')])
 
+# ---------- /life-calculator/ 듀얼 라이프 계산기 ----------
+_LPX = '''<section class="lpc" id="lpc" aria-label="라이프 포인트 계산기">
+<div class="lpw" id="lpwin" hidden></div>
+<div class="lpps">
+<div class="lpp sel" id="lpp0" data-p="0"><input class="lpn" maxlength="10" aria-label="위쪽 플레이어 이름"><div class="lpv" id="lpv0">8000</div><div class="lpd" id="lpd0"></div></div>
+<div class="lpp" id="lpp1" data-p="1"><input class="lpn" maxlength="10" aria-label="아래쪽 플레이어 이름"><div class="lpv" id="lpv1">8000</div><div class="lpd" id="lpd1"></div></div>
+</div>
+<div class="lpbar"><span class="lpt">턴 <button type="button" id="lptm" aria-label="턴 하나 줄이기">−</button><b id="lpturn">1</b><button type="button" id="lptp" aria-label="다음 턴">＋</button></span><button type="button" id="lpcoin">🪙 동전</button><button type="button" id="lpdice">🎲 주사위</button><button type="button" id="lptimer">⏱ <span id="lptime">40:00</span></button></div>
+<p class="lpmsg" id="lpmsg" aria-live="polite"></p>
+<div class="lpk">
+<div class="lpin"><span id="lptgt">위쪽에게</span><b id="lpamt">0</b></div>
+<div class="lpkeys">''' + ''.join(f'<button type="button" data-k="{k}">{k}</button>' for k in ['7','8','9','4','5','6','1','2','3','0','00','000']) + '''<button type="button" data-k="C">C</button><button type="button" data-k="B" aria-label="한 글자 지우기">⌫</button></div>
+<div class="lpacts"><button type="button" class="lpminus" data-op="-">− 데미지</button><button type="button" class="lpplus" data-op="+">＋ 회복</button><button type="button" data-op="half">½ 절반</button><button type="button" id="lpundo">↶ 되돌리기</button><button type="button" id="lpnew">새 듀얼</button></div>
+</div>
+<div class="lpopt"><label><input type="checkbox" id="lpflip"> 마주 보고 쓰기 (위쪽 숫자 뒤집기)</label><label>시작 LP <select id="lpstart"><option>8000</option><option>4000</option><option>16000</option></select></label><label>타이머 <select id="lptmin"><option value="40">40분</option><option value="45">45분</option><option value="50">50분</option><option value="30">30분</option></select></label></div>
+<details class="lplogw"><summary>기록 보기</summary><ol id="lplog"></ol></details>
+</section>
+<script>(function(){var K='yp-lp',S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||!S.lp)S={lp:[8000,8000],nm:['플레이어 1','플레이어 2'],st:8000,turn:1,log:[],hist:[],flip:false,tmin:40,tend:0,tleft:2400};
+var tgt=1,amt='',newArm=0,anim=[0,0];function g(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function msg(t){g('lpmsg').textContent=t}
+function setLP(i,v,from){var el=g('lpv'+i);if(from==null||from===v){el.textContent=v;return}var t0=performance.now(),id=++anim[i];(function f(t){if(id!==anim[i])return;var k=Math.min(1,(t-t0)/420);el.textContent=Math.round(from+(v-from)*k);if(k<1)requestAnimationFrame(f)})(t0)}
+function render(skip){[0,1].forEach(function(i){var p=g('lpp'+i);if(skip!==i)setLP(i,S.lp[i]);p.classList.toggle('dead',S.lp[i]<=0);p.classList.toggle('sel',tgt===i);p.querySelector('.lpn').value=S.nm[i]});
+g('lpp0').classList.toggle('flip',!!S.flip);g('lpc').classList.toggle('fl',!!S.flip);g('lpflip').checked=!!S.flip;g('lpstart').value=String(S.st);g('lptmin').value=String(S.tmin||40);
+g('lptgt').textContent=S.nm[tgt]+'에게';g('lpamt').textContent=amt?Number(amt).toLocaleString('ko-KR'):'0';g('lpturn').textContent=S.turn;
+g('lplog').innerHTML=S.log.slice(-60).reverse().map(function(x){return '<li>'+esc(x)+'</li>'}).join('');
+var w=S.lp[0]<=0?1:(S.lp[1]<=0?0:-1);g('lpwin').hidden=w<0;if(w>=0)g('lpwin').textContent='🏆 '+S.nm[w]+' 승리! (턴 '+S.turn+')'}
+function push(){S.hist.push(JSON.stringify({lp:S.lp,turn:S.turn,log:S.log}));if(S.hist.length>80)S.hist.shift()}
+function delta(i,d){var el=g('lpd'+i);el.textContent=(d>0?'+':'')+d.toLocaleString('ko-KR');el.className='lpd on '+(d<0?'dn':'up');clearTimeout(el._t);el._t=setTimeout(function(){el.className='lpd'},1600)}
+function act(op){var v=parseInt(amt||'0',10),old=S.lp[tgt],nv=old;
+if(op==='half')nv=Math.ceil(old/2);else{if(!v){msg('먼저 숫자를 눌러 주세요.');return}nv=op==='-'?Math.max(0,old-v):old+v}
+if(nv===old){amt='';render();return}push();S.lp=S.lp.slice();S.lp[tgt]=nv;
+S.log=S.log.concat(['턴'+S.turn+' · '+S.nm[tgt]+' '+(op==='half'?'절반':(op==='-'?'−':'+')+v.toLocaleString('ko-KR'))+' → '+nv.toLocaleString('ko-KR')]);
+amt='';delta(tgt,nv-old);render(tgt);setLP(tgt,nv,old);save();msg('');if(navigator.vibrate)navigator.vibrate(op==='-'?30:15)}
+document.querySelectorAll('.lpp').forEach(function(p){p.addEventListener('click',function(e){if(e.target.classList.contains('lpn'))return;tgt=+p.dataset.p;render()});
+p.querySelector('.lpn').addEventListener('input',function(e){S.nm[+p.dataset.p]=e.target.value||('플레이어 '+(+p.dataset.p+1));save();g('lptgt').textContent=S.nm[tgt]+'에게'})});
+document.querySelector('.lpkeys').addEventListener('click',function(e){var b=e.target.closest('[data-k]');if(!b)return;var k=b.dataset.k;
+if(k==='C')amt='';else if(k==='B')amt=amt.slice(0,-1);else if((amt+k).length<=6)amt=(amt+k).replace(/^0+/,'');render()});
+document.querySelector('.lpacts').addEventListener('click',function(e){var b=e.target.closest('[data-op]');if(b)act(b.dataset.op)});
+g('lpundo').addEventListener('click',function(){var h=S.hist.pop();if(!h){msg('되돌릴 기록이 없어요.');return}var o=JSON.parse(h);S.lp=o.lp;S.turn=o.turn;S.log=o.log;save();render();msg('한 단계 되돌렸어요.')});
+g('lpnew').addEventListener('click',function(){var b=this;if(Date.now()-newArm>3000){newArm=Date.now();b.textContent='한 번 더 누르면 시작';setTimeout(function(){b.textContent='새 듀얼'},3000);return}
+push();S.lp=[S.st,S.st];S.turn=1;S.log=S.log.concat(['── 새 듀얼 (LP '+S.st+') ──']);S.tend=0;S.tleft=(S.tmin||40)*60;amt='';b.textContent='새 듀얼';newArm=0;save();render();tick();msg('새 듀얼을 시작했어요. 행운을 빌어요!')});
+g('lptp').addEventListener('click',function(){push();S.turn++;S.log=S.log.concat(['── 턴 '+S.turn+' ──']);save();render()});
+g('lptm').addEventListener('click',function(){if(S.turn>1){push();S.turn--;save();render()}});
+g('lpcoin').addEventListener('click',function(){var r=Math.random()<.5?'앞면':'뒷면';S.log=S.log.concat(['동전: '+r]);save();render();msg('🪙 동전 결과: '+r)});
+g('lpdice').addEventListener('click',function(){var r=1+Math.floor(Math.random()*6);S.log=S.log.concat(['주사위: '+r]);save();render();msg('🎲 주사위 결과: '+r)});
+g('lpflip').addEventListener('change',function(e){S.flip=e.target.checked;save();render()});
+g('lpstart').addEventListener('change',function(e){S.st=+e.target.value;save();msg('다음 「새 듀얼」부터 시작 LP '+S.st+'로 해요.')});
+g('lptmin').addEventListener('change',function(e){S.tmin=+e.target.value;if(!S.tend){S.tleft=S.tmin*60}save();tick()});
+function fmt(s){s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function tick(){var left=S.tend?(S.tend-Date.now())/1000:S.tleft;if(left==null||isNaN(left))left=(S.tmin||40)*60;g('lptime').textContent=fmt(left);g('lptimer').classList.toggle('run',!!S.tend);g('lptimer').classList.toggle('over',left<=0);
+if(S.tend&&left<=0){S.tleft=0;S.tend=0;save();msg('⏱ 시간이 다 됐어요!');if(navigator.vibrate)navigator.vibrate([200,100,200])}}
+g('lptimer').addEventListener('click',function(){if(S.tend){S.tleft=(S.tend-Date.now())/1000;S.tend=0;msg('타이머를 멈췄어요.')}else{if(!(S.tleft>0))S.tleft=(S.tmin||40)*60;S.tend=Date.now()+S.tleft*1000;msg('타이머 시작! 멈추려면 한 번 더 누르세요.')}save();tick()});
+setInterval(tick,500);
+document.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(/^[0-9]$/.test(e.key)){if((amt+e.key).length<=6)amt=(amt+e.key).replace(/^0+/,'');render()}else if(e.key==='Backspace'){amt=amt.slice(0,-1);render()}else if(e.key==='Enter'||e.key==='-'){act('-')}else if(e.key==='+'){act('+')}else if(e.key==='Tab'){e.preventDefault();tgt=1-tgt;render()}});
+var wl=null;function lock(){try{if('wakeLock' in navigator&&document.visibilityState==='visible')navigator.wakeLock.request('screen').then(function(l){wl=l}).catch(function(){})}catch(e){}}
+document.addEventListener('click',function once(){lock();document.removeEventListener('click',once)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')lock()});
+render();tick()})();</script>'''
+_tool('/life-calculator/', '유희왕 라이프 계산기 · LP 계산기 (설치 없이 무료, 마주 보기·타이머·동전·주사위) | 유희왕 정보포털',
+  '유희왕 라이프 포인트(LP) 계산기: 8000에서 시작해 데미지·회복·절반을 버튼으로 계산하고, 되돌리기·턴 기록·동전·주사위·대회 타이머까지. 휴대폰 하나로 마주 보고 쓰는 모드, 화면 꺼짐 방지. 앱 설치 없이 무료.',
+  '유희왕 라이프 계산기', '도구 · 실물 듀얼용', '실물 카드로 듀얼할 때 쓰는 LP 계산기예요. 플레이어를 누르고 숫자를 넣은 뒤 「− 데미지」나 「＋ 회복」을 누르면 돼요. 기록은 이 기기에 자동 저장돼서 새로고침해도 이어져요.',
+  '',
+  [('쓰는 법', '<ol><li>LP를 바꿀 플레이어 칸을 눌러요(빨간 테두리가 선택된 쪽).</li><li>숫자를 눌러요. 1800이면 <b>1 → 8 → 00</b>처럼 「00」「000」 버튼으로 빨리 넣을 수 있어요.</li><li><b>− 데미지</b>, <b>＋ 회복</b>, <b>½ 절반</b> 중 하나를 눌러요. 절반은 홀수일 때 올림으로 계산해요.</li><li>잘못 눌렀으면 <b>↶ 되돌리기</b>. 듀얼이 끝나면 <b>새 듀얼</b>을 두 번 눌러요.</li></ol><p>PC에서는 키보드도 돼요: 숫자 입력, Enter = 데미지, + = 회복, Tab = 플레이어 바꾸기.</p>'),
+   ('휴대폰 하나로 둘이 쓰기', '<p>「마주 보고 쓰기」를 켜면 위쪽 플레이어 숫자가 180도 뒤집혀서, 휴대폰을 책상 가운데 두고 양쪽에서 읽을 수 있어요. 계산기를 쓰는 동안에는 화면이 꺼지지 않게 해 둬요(지원하는 브라우저).</p>'),
+   ('홈 화면에 추가하면 앱처럼', '<p>휴대폰 브라우저 메뉴에서 「홈 화면에 추가」를 누르면 앱처럼 바로 열 수 있어요. 안드로이드 크롬은 사이트 아래의 「앱 설치」 버튼으로도 돼요.</p>'),
+   ('듀얼할 때 같이 쓰면 좋은 것', '<ul><li><a href="/guide/turn-phase/">턴 진행 순서</a>: 어느 페이즈에 무엇을 할 수 있는지</li><li><a href="/guide/damage-step/">데미지 스텝 규칙</a>: 전투 데미지 계산 타이밍</li><li><a href="/guide/chain-rule/">체인 규칙</a>: 효과가 겹칠 때 처리 순서</li><li><a href="/#cards">카드 검색</a>: 상대 카드 효과를 바로 찾아보기</li></ul>')],
+  [('유희왕 시작 LP는 얼마인가요?', '공식 규칙에서 서로 8000으로 시작해요. 이 계산기도 8000이 기본이고, 연습용으로 4000·16000도 고를 수 있어요.'),
+   ('기록이 사라지지 않나요?', 'LP, 턴, 기록이 이 기기 브라우저에 자동 저장돼요. 새로고침하거나 다른 페이지에 갔다 와도 이어져요. 다른 기기와는 공유되지 않아요.'),
+   ('대회 타이머는 몇 분인가요?', '대회마다 달라요. 40·45·50·30분 중 골라 쓰고, 정확한 시간은 대회 운영 안내를 따르세요.')],
+  extra=_LPX)
 # ---------- /ban/history/ 금제 변경 이력 (공식 리미트 레귤레이션) ----------
 _BH = json.load(open(os.path.join(BUILD, 'ban_history.json'))) if os.path.exists(os.path.join(BUILD, 'ban_history.json')) else None
 if _BH:
@@ -1062,7 +1134,7 @@ for idx, a in enumerate(ARTICLES):
     body = f'<article class="prose"><p class="kick">가이드 · {a.get('date',DATE).replace('-','.')} · 유희왕 정보포털 편집부</p><h1>{e(a["title"])}</h1>{a["body"]}{guide_extra(a["slug"])}<aside class="sec"><h2>다른 가이드</h2><ul>{others}</ul></aside></article>'
     write(f'/guide/{a["slug"]}/', page(a['title'] + ' | 유희왕 정보포털', a['desc'], f'/guide/{a["slug"]}/', body, active='guide', jsonld=ld, og_type='article', crumbs=[('홈','/'),('가이드','/guide/'),(a['title'], f'/guide/{a["slug"]}/')]))
 
-main_urls = ['/', '/meta/', '/deck-recommend/', '/structure-deck/', '/deck-builder/', '/hand-calculator/', '/ydk/', '/deck-price/', '/ban/history/', '/release/', '/quiz/', '/rank/'] + [u for u, _, _ in RANKS if u.startswith('/rank/')] + ['/recipe/'] + [f'/recipe/{r[1]}/' for r in RECIPES] + [ '/ban/', '/packs/', '/unreleased/', '/theme/', '/community/', '/updates/', '/guide/'] + [f'/theme/{x[2]}/' for x in THEMES] + [f'/guide/{a["slug"]}/' for a in ARTICLES] + ['/about/', '/contact/', '/privacy/', '/terms/']
+main_urls = ['/', '/meta/', '/deck-recommend/', '/structure-deck/', '/deck-builder/', '/hand-calculator/', '/ydk/', '/deck-price/', '/life-calculator/', '/ban/history/', '/release/', '/quiz/', '/rank/'] + [u for u, _, _ in RANKS if u.startswith('/rank/')] + ['/recipe/'] + [f'/recipe/{r[1]}/' for r in RECIPES] + [ '/ban/', '/packs/', '/unreleased/', '/theme/', '/community/', '/updates/', '/guide/'] + [f'/theme/{x[2]}/' for x in THEMES] + [f'/guide/{a["slug"]}/' for a in ARTICLES] + ['/about/', '/contact/', '/privacy/', '/terms/']
 open(os.path.join(OUT,'sitemap-main.xml'),'w').write(urlset(main_urls))
 open(os.path.join(OUT,'sitemap-packs.xml'),'w').write(urlset([f'/pack/{p}/' for p in sorted(packs) if len({r[1] for r in packs[p]}) >= 3]))
 card_urls = [f'/card/{c["i"]}/' for c in cards if c.get('i') and not is_thin(c)]

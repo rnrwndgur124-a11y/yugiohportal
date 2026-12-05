@@ -145,3 +145,25 @@ h2{font-weight:700!important}
 .tsearch{flex:1;max-width:240px;margin-left:auto}.tsearch input{width:100%;height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:inherit;font-size:14px}.tsearch input:focus{outline:none;border-color:var(--red2)}
 @media(max-width:860px){.tin{justify-content:space-between}.tsearch{max-width:170px}.tsearch input{height:32px;font-size:13px}}
 @media(max-width:760px){.prose table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}.prose th,.prose td{min-width:5.2em;word-break:keep-all}.qsum a{min-width:0;flex:1 1 calc(50% - 8px);padding:6px 10px}.qsum b{font-size:16px}}
+.lpc{margin:8px 0 26px;user-select:none;-webkit-user-select:none}.lpc input,.lpc select{user-select:text}
+.lpps{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lpp{position:relative;border:2px solid var(--line2);border-radius:14px;padding:12px 14px 14px;background:rgba(255,255,255,.03);text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.lpp.sel{border-color:var(--red2);background:rgba(229,72,77,.10)}.lpp.dead .lpv{color:#6b6461;text-decoration:line-through}.lpp.flip{transform:rotate(180deg)}
+.lpn{width:100%;background:transparent;border:0;border-bottom:1px dashed var(--line2);color:inherit;text-align:center;font-size:14px;padding:2px 0 4px}
+.lpv{font:700 clamp(46px,11vw,72px)/1.05 "Inter","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;margin-top:6px;letter-spacing:-.02em}
+.lpd{position:absolute;right:12px;top:34px;font-weight:800;font-size:18px;opacity:0;transition:opacity .2s}.lpd.on{opacity:1}.lpd.dn{color:#ff6b6b}.lpd.up{color:#3ccf7d}
+.lpbar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px;align-items:center}.lpbar button{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:inherit;font-size:14px}
+.lpt{display:inline-flex;align-items:center;gap:6px;font-size:14px}.lpt b{min-width:22px;text-align:center;font-size:17px}.lpt button{min-height:34px;width:34px;padding:0}
+#lptimer.run{border-color:#3ccf7d;color:#3ccf7d}#lptimer.over{border-color:var(--red2);color:var(--red2)}
+.lpmsg{min-height:22px;margin:4px 0;font-size:14px;color:#ffb224}.lpw{margin:0 0 10px;padding:10px 14px;border-radius:12px;background:rgba(255,178,36,.12);border:1px solid #ffb224;font-weight:800;text-align:center}
+.lpin{display:flex;justify-content:space-between;align-items:baseline;padding:8px 14px;border-radius:10px;background:rgba(255,255,255,.04);margin-bottom:8px;font-size:14px}.lpin b{font-size:28px;font-variant-numeric:tabular-nums}
+.lpkeys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.lpkeys button{min-height:52px;border-radius:10px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:inherit;font-size:22px;font-weight:600}.lpkeys button:active,.lpacts button:active,.lpbar button:active{transform:scale(.97);background:rgba(255,255,255,.12)}
+.lpkeys button[data-k="C"],.lpkeys button[data-k="B"]{grid-column:span 1;font-size:18px}.lpkeys{grid-template-columns:repeat(3,1fr)}
+.lpacts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}.lpacts button{min-height:52px;border-radius:10px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:inherit;font-size:16px;font-weight:700}
+.lpacts .lpminus{background:var(--red);border-color:var(--red);color:#fff;grid-column:span 2;font-size:19px}.lpacts .lpplus{background:rgba(60,207,125,.16);border-color:#3ccf7d}
+.lpopt{display:flex;flex-wrap:wrap;gap:8px 16px;margin:12px 0 6px;font-size:13.5px;color:var(--mute)}.lpopt select{background:transparent;color:inherit;border:1px solid var(--line2);border-radius:6px;padding:3px 6px}
+.lplogw summary{cursor:pointer;font-size:14px;color:var(--mute)}.lplogw ol{max-height:220px;overflow:auto;font-size:13px;padding-left:22px}
+@media(max-width:600px){.lpps{grid-template-columns:1fr}.lpp{padding:8px 12px 10px}.lpv{font-size:52px;margin-top:2px}.lpkeys button,.lpacts button{min-height:48px}.lpc{padding-bottom:76px}}
+.lpkeys [data-k="B"]{grid-column:span 2}
+@media(max-width:600px){.lpps{grid-template-columns:1fr 1fr}.lpc.fl .lpps{grid-template-columns:1fr}.lpv{font-size:44px}.lpc.fl .lpv{font-size:54px}.lpkeys button,.lpacts button{min-height:46px}.lpkeys{gap:5px}}
+.lpkeys button[data-k="B"]{grid-column:span 2}
+@media(max-width:600px){.lpbar{gap:6px}.lpbar button{padding:0 9px;font-size:13px;min-height:38px}.lpt button{width:30px;min-height:32px}}

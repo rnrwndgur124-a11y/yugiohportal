@@ -461,6 +461,19 @@ cols = ''.join(f'<section class="bcol"><h2>{k} <small>{len(v)}장 · {"0장" if 
 body = f'''<header class="phead"><h1>유희왕 최신 금제 리스트 (OCG)</h1><p class="lead2">한국과 일본에서 쓰는 OCG 기준 금지 {len(g["금지"])}장, 제한 {len(g["제한"])}장, 준제한 {len(g["준제한"])}장이에요. 카드 이름을 누르면 시세와 수록 버전을 볼 수 있어요. 데이터 {DATE_DOT} 기준이며, 대회 전에는 공식 발표를 꼭 확인하세요.</p>
 <p><a href="/ban/history/">2026년 금제 변경 이력 →</a> · <a href="/guide/banlist/">금제 읽는 법 보기 →</a> · <a href="/#deck">덱 빌더에서 금제 자동 확인 →</a></p></header>
 <div class="ban3">{cols}</div>'''
+try:
+    _bh0 = json.load(open(os.path.join(BUILD, 'ban_history.json')))['lists'][0]
+    import unicodedata as _ud1
+    _nk1 = lambda x: re.sub(r'[\s・･\-－―‐=＝]', '', _ud1.normalize('NFKC', x or '')).lower()
+    _J1 = {}
+    for _c in cards:
+        if _c.get('j'): _J1.setdefault(_nk1(_c['j']), _c)
+    def _tr1(t): return t.replace('新規・', '새로 ').replace('⇒', ' → ').replace('準制限', '준제한').replace('禁止', '금지').replace('制限', '제한').replace('解除', '무제한')
+    _rows1 = ''.join(f'<li>' + (f'<a href="/card/{_J1[_nk1(n)]["i"]}/">{e(_J1[_nk1(n)]["k"])}</a>' if _nk1(n) in _J1 else e(n)) + f' <small>{e(_tr1(t))}</small></li>' for sec, n, t in _bh0['ch'])
+    body = body.replace('<div class="ban3">', f'<section class="sec"><h2>{int(_bh0["date"][5:7])}월 금제에서 바뀐 카드 {len(_bh0["ch"])}장</h2><ul class="grid2">{_rows1}</ul><p><a href="/ban/history/">2026년 금제 변경 이력 전체 →</a></p></section><div class="ban3">', 1)
+except Exception as _ex:
+    print('ban changes skip', _ex)
+
 write('/ban/', page(f'유희왕 금제 리스트 {DATE[:7].replace("-",".")} 최신 · 금지카드·제한카드 목록 | 유희왕 정보포털', f'유희왕 OCG 최신 금제. 금지 {len(g["금지"])}장, 제한 {len(g["제한"])}장, 준제한 {len(g["준제한"])}장 전체 목록과 카드별 시세.', '/ban/', body, active='deck', crumbs=[('홈','/'),('금제 리스트','/ban/')]))
 
 # ---------- guide ----------

@@ -79,3 +79,8 @@ th.forEach(function(h,ci){h.style.cursor='pointer';h.title='눌러서 정렬';va
 var allNum=rows.every(function(r){var c=r.cells[ci];return !c||num(c.textContent)!==null||c.textContent.trim()==='-'});if(!dir)dir=allNum?-1:1;
 rows.sort(function(a,b){var x=a.cells[ci]?a.cells[ci].textContent.trim():'',y=b.cells[ci]?b.cells[ci].textContent.trim():'';if(allNum){var nx=num(x),ny=num(y);nx=nx===null?-1e15:nx;ny=ny===null?-1e15:ny;return (nx-ny)*dir}return x.localeCompare(y,'ko')*dir});
 dir=-dir;rows.forEach(function(r){tbody.appendChild(r)});th.forEach(function(o){o.removeAttribute('aria-sort')});h.setAttribute('aria-sort',dir<0?'ascending':'descending')})})})})();
+// 실제 조회수 표시: 카드·덱 레시피 페이지에서 최근 이틀 조회가 3회 이상일 때만
+(function(){var m=location.pathname.match(/^\/(card|recipe)\/([^\/]+)\/?$/);if(!m)return;var key=(m[1]+'-'+m[2]).replace(/[^a-z0-9가-힣-]/gi,'').slice(0,40);
+var DB='https://yugiohportal-default-rtdb.asia-southeast1.firebasedatabase.app';function kd(o){return new Date(Date.now()+9*3600e3-o*864e5).toISOString().slice(0,10).replace(/-/g,'')}
+Promise.all([0,1].map(function(o){return fetch(DB+'/stats/p/'+kd(o)+'/'+key+'.json').then(function(r){return r.ok?r.json():0}).catch(function(){return 0})})).then(function(v){var n=(+v[0]||0)+(+v[1]||0);if(n<3)return;
+var h=document.querySelector('.ch h1, .phead h1');if(!h)return;var b=document.createElement('p');b.className='viewc';b.textContent='👀 최근 이틀 동안 '+n+'번 조회됐어요';h.parentNode.insertBefore(b,h.nextSibling)})})();

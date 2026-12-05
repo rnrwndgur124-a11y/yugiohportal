@@ -209,6 +209,9 @@ def ovp(i):
     if v:
         return f'<div class="ovp" data-id="{i}"><span class="lab">해외 시세 · TCGplayer·Cardmarket 중 낮은 값 원화 환산</span><b>약 {v[0]:,}원</b><small>영문판 기준 · {e(PRICES.get("d",""))}</small></div>'
     return f'<div class="ovp" data-id="{i}"><span class="lab">해외 시세</span><small>매일 자동으로 갱신돼요</small></div>'
+_PSIM_OF = {}
+for _pc in ('BETB', 'CORI', 'BLZD', 'BPRO', 'DOOD', 'DUAD'):
+    for _x in packs.get(_pc, []): _PSIM_OF.setdefault(_x[1], _pc)
 def qsum(i, k):
     it = []
     t = TRACK.get(k)
@@ -390,7 +393,7 @@ def card_page(c):
 <header class="ch"><figure class="cimgw"><img class="cimg" src="/img/{i}.jpg" alt="{e(k)} 카드 그림" width="210" height="306" onerror="this.parentNode.classList.add('noimg')"><a class="thumb" href="{e(odb(i))}" target="_blank" rel="noopener" aria-label="{e(k)} 그림 보기 (공식 카드 DB)"><span>그림·효과<br>보기</span></a></figure>
 <div><p class="kick">{e(kind_text(c))}</p><h1>{e(k)}</h1>{f'<p class="alt">{e(alt)}</p>' if alt else ''}<div class="tags">{tags}</div>{stats}{qsum(i, k)}</div></header>
 <p class="lead2">{first}</p>{NKNOTE if c.get('nk') else ''}{UNOTE if c.get('u') else ''}{''.join(f'<a class="thl" href="/theme/{sl}/">카드군 · {e(ko)} 전체 보기 →</a>' for ko, sl in THC.get(i, []))}
-<div class="acts"><a class="btn" href="/#c-{i}">덱 빌더에 담기 · 관심 카드</a><a class="btn ghost" href="/ban/">금제 리스트 보기</a><button type="button" class="btn ghost" data-share>공유하기</button></div>
+<div class="acts"><a class="btn" href="/#c-{i}">덱 빌더에 담기 · 관심 카드</a><a class="btn ghost" href="/ban/">금제 리스트 보기</a>{(f'<a class="btn ghost" href="/pack-sim/?p={_PSIM_OF[i]}">이 카드가 든 팩 까보기</a>') if i in _PSIM_OF else ""}<button type="button" class="btn ghost" data-share>공유하기</button></div>
 {effect_sec(c)}{meta_sec(c)}{card_faq(c)}{sib_sec(c)}{cp_card(c)}{cp_banner() if not is_thin(c) else ''}<section class="sec" id="px"><h2>시세</h2>{ovp(i)}{price}{links}<p class="mute">시세 보는 법이 궁금하다면 <a href="/guide/price/">한판·일판 시세 보는 법</a>을 읽어보세요.</p></section>
 <section class="sec"><h2>한글판 수록 버전 {len(ks)}개</h2>{vt}<p class="mute">같은 카드도 카드 번호와 레어도에 따라 가격이 달라요. <a href="/guide/card-number/">카드 번호 읽는 법</a></p></section>
 <section class="sec"><h2>금제</h2><p>현재 OCG 기준 <b>{e(lim_txt)}</b>. 메인·엑스트라·사이드 덱을 합쳐 {mx}장까지 넣을 수 있어요. <span class="mute">데이터 {DATE_DOT} 기준</span></p>{(('<p>2026년 금제 변화: ' + ' → '.join(f'<b>{int(d[5:7])}월</b> {e(t)}' for d, t in BANH[i]) + ' <a href="/ban/history/">금제 변경 이력 전체 →</a></p>') if i in BANH else '')}</section>

@@ -757,6 +757,7 @@ if(!ks.length){box.innerHTML='<p class="mute">💡 <a href="/#mycol">내 컬렉�
 var need=0,have=0,cost=0,miss=[];THD.concat(THE).forEach(function(x){var h=Math.min(x[1],C[x[0]]||0);need+=x[1];have+=h;if(h<x[1]){cost+=(x[1]-h)*x[3];miss.push([x[2],x[1]-h,x[3]])}});
 miss.sort(function(a,b){return b[1]*b[2]-a[1]*a[2]});
 box.innerHTML='<div class="thown"><b>내 컬렉션 기준</b> 표준 덱 '+need+'장 중 <b>'+have+'장</b> 보유 ('+Math.round(have/need*100)+'%) · 모자란 카드 약 <b>'+cost.toLocaleString('ko-KR')+'원</b>'+(miss.length?'<br><small>비싼 순: '+miss.slice(0,4).map(function(m){return m[0]+' '+m[1]+'장'}).join(', ')+'</small>':'')+'</div>'})();"""
+RECIPE_IDX_JS = """<script>(function(){var C;try{C=JSON.parse(localStorage.getItem('yp-col'))||{}}catch(e){C={}}if(!Object.keys(C).length){document.querySelectorAll('#rtb td.own').forEach(function(t){t.innerHTML='<a href="/#mycol">담기</a>'});return}fetch('/recipes.json').then(function(r){return r.json()}).then(function(R){R.forEach(function(x){var need=0,have=0;x.m.concat(x.e).forEach(function(v){need+=v[1];have+=Math.min(v[1],C[v[0]]||0)});var tr=document.querySelector('#rtb tr[data-sl="'+x.sl+'"] td.own');if(tr)tr.textContent=(need?Math.round(have/need*100):0)+'%'})}).catch(function(){})})();</script>"""
 RECIPES = []
 REC_X = {}
 RJSON = []
@@ -850,9 +851,9 @@ if TDECKS:
     json.dump({k: ' '.join(v) for k, v in TEXTS.items() if int(k) in BYID}, open(os.path.join(OUT, 'ctext.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     if RJSON: json.dump(RJSON, open(os.path.join(OUT, 'recipes.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     if RECIPES:
-        li = ''.join(f'<tr><td><a href="/recipe/{sl}/"><b>{e(ko)}</b> 덱 레시피</a></td><td>{n}개 <small>(OCG {no})</small></td><td>{best}{f" · 우승 {w}" if w else ""}</td><td>{f"약 {pr:,}원" if pr else "-"}</td></tr>' for ko, sl, n, no, w, best, pr in RECIPES)
+        li = ''.join(f'<tr data-sl="{sl}"><td><a href="/recipe/{sl}/"><b>{e(ko)}</b> 덱 레시피</a></td><td>{n}개 <small>(OCG {no})</small></td><td>{best}{f" · 우승 {w}" if w else ""}</td><td>{f"약 {pr:,}원" if pr else "-"}</td><td>{round(REC_X[sl]["kr"] * 100)}%</td><td class="own">-</td></tr>' for ko, sl, n, no, w, best, pr in RECIPES)
         write('/recipe/', page('유희왕 덱 레시피 모음 2026년 12월 · 대회 상위권 덱 테마별 정리 | 유희왕 정보포털', f'유희왕 덱 레시피 {len(RECIPES)}종: 최근 대회 상위권 덱 {META.get("total",0)}개를 테마별로 묶어 표준 덱 리스트·채용률·덱 가격을 정리했어요.', '/recipe/',
-          f'<header class="phead"><h1>유희왕 덱 레시피 모음</h1><p class="lead2">최근 대회 상위권 덱 {META.get("total",0)}개를 테마별로 묶어, 실제로 많이 쓰인 카드와 매수로 표준 레시피를 만들었어요. 덱 빌더로 바로 가져갈 수 있어요.</p></header><table class="tb"><thead><tr><th>덱</th><th>분석한 덱</th><th>최고 성적</th><th>표준 덱 가격</th></tr></thead><tbody>{li}</tbody></table><p class="mute"><a href="/meta/">대회 덱 분포·카드 채용률 순위 →</a></p>',
+          f'<header class="phead"><h1>유희왕 덱 레시피 모음</h1><p class="lead2">최근 대회 상위권 덱 {META.get("total",0)}개를 테마별로 묶어, 실제로 많이 쓰인 카드와 매수로 표준 레시피를 만들었어요. 덱 빌더로 바로 가져갈 수 있어요.</p></header><div class="acts"><a class="btn ghost" href="/deck-recommend/">덱 추천 보기</a><a class="btn ghost" href="/#mycol">내 컬렉션 담기</a></div><table class="tb" id="rtb"><thead><tr><th>덱</th><th>분석한 덱</th><th>최고 성적</th><th>표준 덱 가격</th><th>한판으로 구하기</th><th>내 보유율</th></tr></thead><tbody>{li}</tbody></table><p class="mute">「한판으로 구하기」는 표준 레시피 핵심 카드 중 한글판이 나온 비율, 「내 보유율」은 <a href="/#mycol">내 컬렉션</a>에 담은 카드 기준이에요. 제목을 누르면 정렬돼요. <a href="/meta/">대회 덱 분포·카드 채용률 순위 →</a></p>' + RECIPE_IDX_JS,
           crumbs=[('홈','/'),('덱 레시피','/recipe/')]))
 
 
@@ -1179,7 +1180,7 @@ if _PSD:
     PACKSIM = {p['c'] for p in _PSD}
     _opts = ''.join(f'<option value="{p["c"]}">{e(p["n"])} ({p["c"]}{" · " + p["d"] if p["d"] else ""})</option>' for p in _PSD)
     _PSX = '''<section class="psim" id="psim"><div class="psctl"><select id="pssel" aria-label="팩 고르기">''' + _opts + '''</select><div class="row2"><button type="button" class="btn" data-open="1">1팩 까기</button><button type="button" class="btn ghost" data-open="10">10팩</button><button type="button" class="btn ghost" data-open="30">30팩</button></div></div>
-<div class="pssum" id="pssum"></div><div class="psgrid" id="psgrid"><p class="mute">팩을 고르고 「1팩 까기」를 눌러 보세요.</p></div><p class="mute" id="pslife"></p></section>
+<div class="pssum" id="pssum"></div><p class="pssh" id="pssh" hidden><button type="button" class="btn ghost" id="psshare">결과 자랑하기 (카톡·공유)</button></p><div class="psgrid" id="psgrid"><p class="mute">팩을 고르고 「1팩 까기」를 눌러 보세요.</p></div><p class="mute" id="pslife"></p></section>
 <script>(function(){var D=null,cur=null,life={};try{life=JSON.parse(localStorage.getItem('yp-psim'))||{}}catch(e){}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
@@ -1195,8 +1196,10 @@ var cnt={};all.forEach(function(x){cnt[x[1]]=(cnt[x[1]]||0)+1});var val=all.redu
 var best=all.slice().sort(function(a,b){return b[0][4]-a[0][4]})[0];
 document.getElementById('pssum').innerHTML='<b>'+n+'팩 '+all.length+'장</b> · '+Object.keys(RC).filter(function(k){return cnt[k]}).map(function(k){return '<span class="rb '+RC[k]+'">'+k+' '+cnt[k]+'</span>'}).join(' ')+'<br>뽑은 카드 해외 시세 합계 약 <b>'+val.toLocaleString('ko-KR')+'원</b>'+(meta.length?' · 대회에서 쓰는 카드 <b>'+meta.length+'장</b>':'')+(best&&best[0][4]?' · 가장 비싼 카드 <a href="/card/'+best[0][0]+'/">'+esc(best[0][1])+'</a>':'');
 document.getElementById('psgrid').innerHTML=(n>1?'<p class="mute">레어 이상만 모아서 보여줘요 ('+hits.length+'장).</p>':'')+'<div class="psc">'+show.map(function(x,i){var c=x[0];return '<a class="pcard '+RC[x[1]]+'" href="/card/'+c[0]+'/" style="animation-delay:'+Math.min(i,20)*60+'ms"><img src="/img/'+c[0]+'.jpg" alt="'+esc(c[1])+'" loading="lazy" onerror="this.style.visibility=\\'hidden\\'"><span class="rb '+RC[x[1]]+'">'+x[1]+'</span><b>'+esc(c[1])+'</b><small>'+(c[4]?'약 '+c[4].toLocaleString('ko-KR')+'원':'시세 없음')+(c[5]>=10?' · 대회 '+c[5]+'%':'')+'</small></a>'}).join('')+'</div>';
+window.__psLast=n+'팩 깠더니 '+(best&&best[0][4]?'「'+best[0][1]+'」(약 '+best[0][4].toLocaleString('ko-KR')+'원)':'')+(hits.length?' 포함 레어 이상 '+hits.length+'장':'')+'! 뽑은 카드 합계 약 '+val.toLocaleString('ko-KR')+'원 · '+P.n;document.getElementById('pssh').hidden=false;
 life.n=(life.n||0)+n;if(best&&(!life.b||best[0][4]>life.b[2]))life.b=[best[0][0],best[0][1],best[0][4]];try{localStorage.setItem('yp-psim',JSON.stringify(life))}catch(e){}lifeShow()}
 function lifeShow(){document.getElementById('pslife').innerHTML=life.n?'지금까지 이 기기에서 깐 팩 '+life.n.toLocaleString('ko-KR')+'개'+(life.b?' · 최고 기록 <a href="/card/'+life.b[0]+'/">'+esc(life.b[1])+'</a> (약 '+Number(life.b[2]).toLocaleString('ko-KR')+'원)':''):''}
+document.getElementById('psshare').addEventListener('click',function(){var t=(window.__psLast||'')+' — 유희왕 정보포털 팩 시뮬레이터',u=location.origin+'/pack-sim/?p='+document.getElementById('pssel').value;if(navigator.share){navigator.share({title:'유희왕 팩 개봉 결과',text:t,url:u}).catch(function(){})}else{(navigator.clipboard?navigator.clipboard.writeText(t+' '+u):Promise.reject()).then(function(){document.getElementById('psshare').textContent='복사했어요 ✓'}).catch(function(){prompt('복사해서 붙여 넣으세요',t+' '+u)})}});
 document.querySelectorAll('[data-open]').forEach(function(b){b.addEventListener('click',function(){var n=+b.dataset.open;if(D)run(n);else fetch('/packsim.json').then(function(r){return r.json()}).then(function(j){D=j;run(n)})})});
 try{var q=new URLSearchParams(location.search).get('p');if(q)document.getElementById('pssel').value=q}catch(e){}lifeShow()})();</script>'''
     _tool('/pack-sim/', '유희왕 팩 개봉 시뮬레이터 · 한글판 부스터 팩 까기 (비욘드 더 브레이브·카오스 오리진즈 등) | 유희왕 정보포털',

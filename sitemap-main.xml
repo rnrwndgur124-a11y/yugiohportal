@@ -2,6 +2,8 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://tuzaworld.com/</loc><lastmod>2026-11-25</lastmod></url>
 <url><loc>https://tuzaworld.com/meta/</loc><lastmod>2026-11-25</lastmod></url>
+<url><loc>https://tuzaworld.com/deck-recommend/</loc><lastmod>2026-11-25</lastmod></url>
+<url><loc>https://tuzaworld.com/structure-deck/</loc><lastmod>2026-11-25</lastmod></url>
 <url><loc>https://tuzaworld.com/release/</loc><lastmod>2026-11-25</lastmod></url>
 <url><loc>https://tuzaworld.com/quiz/</loc><lastmod>2026-11-25</lastmod></url>
 <url><loc>https://tuzaworld.com/rank/</loc><lastmod>2026-11-25</lastmod></url>
@@ -585,6 +587,9 @@
 <url><loc>https://tuzaworld.com/theme/ars-magna/</loc><lastmod>2026-11-25</lastmod></url>
 <url><loc>https://tuzaworld.com/theme/vanity-s/</loc><lastmod>2026-11-25</lastmod></url>
 <url><loc>https://tuzaworld.com/theme/nordic-alfar/</loc><lastmod>2026-11-25</lastmod></url>
+<url><loc>https://tuzaworld.com/guide/summon/</loc><lastmod>2026-11-25</lastmod></url>
+<url><loc>https://tuzaworld.com/guide/turn-phase/</loc><lastmod>2026-11-25</lastmod></url>
+<url><loc>https://tuzaworld.com/guide/card-types/</loc><lastmod>2026-11-25</lastmod></url>
 <url><loc>https://tuzaworld.com/guide/ocg-release-2027/</loc><lastmod>2026-11-25</lastmod></url>
 <url><loc>https://tuzaworld.com/guide/tg-tech-genus/</loc><lastmod>2026-11-25</lastmod></url>
 <url><loc>https://tuzaworld.com/guide/damage-step/</loc><lastmod>2026-11-25</lastmod></url>

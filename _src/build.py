@@ -136,7 +136,7 @@ def page(title, desc, path, body, active='', jsonld=None, og_type='website', noi
 <main class="wrap pg">{bc}{body}{adfit_slot() if (not noindex and path not in ("/about/","/privacy/","/terms/","/contact/","/404.html")) else ""}</main>
 <footer><div class="wrap fw"><div class="instb"><button type="button" class="btn" data-install hidden>📱 유희왕 정보포털 앱으로 설치</button><p id="iosinst" class="mute" hidden>아이폰: Safari 아래 공유 버튼 → 「홈 화면에 추가」를 누르세요.</p></div>
 <div><a class="fbrand" href="/">유희왕 정보포털</a><p>카드 검색 · 시세 · 금제 · 덱 빌더 · 팩 발매 정보를 모은 비공식 팬 포털이에요.</p></div>
-<div><p class="fl"><a href="/about/">소개</a><a href="/guide/">가이드</a><a href="/ban/">금제 리스트</a><a href="/meta/">대회 채용률</a><a href="/recipe/">덱 레시피</a><a href="/rank/">랭킹</a><a href="/release/">발매 목록</a><a href="/quiz/">카드 퀴즈</a><a href="/packs/">팩별 카드</a><a href="/unreleased/">한판 미발매 카드</a><a href="/theme/">카드군</a><a href="/#decks">덱 공유</a><a href="/#trade">카드 거래</a><a href="/#talk">토론</a><a href="/updates/">업데이트 기록</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/contact/">문의</a></p>
+<div><p class="fl"><a href="/about/">소개</a><a href="/guide/">가이드</a><a href="/ban/">금제 리스트</a><a href="/meta/">대회 채용률</a><a href="/recipe/">덱 레시피</a><a href="/deck-recommend/">덱 추천</a><a href="/structure-deck/">스트럭처 덱</a><a href="/rank/">랭킹</a><a href="/release/">발매 목록</a><a href="/quiz/">카드 퀴즈</a><a href="/packs/">팩별 카드</a><a href="/unreleased/">한판 미발매 카드</a><a href="/theme/">카드군</a><a href="/#decks">덱 공유</a><a href="/#trade">카드 거래</a><a href="/#talk">토론</a><a href="/updates/">업데이트 기록</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/contact/">문의</a></p>
 <p>이 사이트는 코나미 및 권리자와 관계없는 비공식 팬 사이트예요. 카드 그림은 YGOPRODeck에서 받아 참고용으로 보여주며, 저작권자가 요청하면 바로 내려요. 시세는 조사일 기준 참고 정보이며 실제 거래가와 다를 수 있어요.</p>
 <p>카드 데이터 · <a href="https://github.com/DawnbrandBots/yaml-yugi" rel="noopener">YAML Yugi</a> (AGPL-3.0), 가공 데이터 <a href="/cards.json">cards.json</a> 공개 · 유희왕 관련 명칭의 권리는 ©Studio Dice/SHUEISHA, TV TOKYO, KONAMI에 있어요.</p></div>
 <p class="credit">카드 이름·이미지의 저작권은 ©Studio Dice/SHUEISHA, TV TOKYO, KONAMI에 있어요. 이미지 삭제를 원하시면 <a href="/contact/">문의</a>로 알려주세요.</p></div></footer><script src="/assets/price.js?v={VPRICE}" defer></script><script src="/assets/stats.js?v={VSTATS}" defer></script>
@@ -677,6 +677,7 @@ def _rkk(x):
         if k2 in x: return n2
     return 9
 RECIPES = []
+REC_X = {}
 RJSON = []
 if TDECKS:
     _groups = __import__('collections').defaultdict(list)
@@ -727,7 +728,7 @@ if TDECKS:
         res_tbl = '<table class="tb"><thead><tr><th>대회</th><th>순위</th><th>구성</th><th>플레이어</th><th>리스트</th></tr></thead><tbody>' + ''.join(f'<tr><td>{e(d["tn"])} <small>{e(d["date"])} · {"OCG" if d["f"]=="O" else "TCG"}</small></td><td>{_plk(d["place"])}</td><td>{e(" ".join(d["arch"][:3]))}</td><td>{e(d["player"])}</td><td><a href="https://ygoprodeck.com/deck/{e(d["slug"])}" target="_blank" rel="noopener nofollow">보기 ↗</a></td></tr>' for d in Ls[:20]) + '</tbody></table>'
         best = _plk(Ls[0]['place']) if Ls else ''
         links = ''.join(x for x in [f'<a class="btn ghost" href="/theme/{_TH_SLUG[ko]}/">{e(ko)} 카드 전체</a>' if ko in _TH_SLUG else '', f'<a class="btn ghost" href="/guide/{GUIDE_FOR[ko]}/">{e(ko)} 운영 가이드</a>' if ko in GUIDE_FOR else ''])
-        title = f'유희왕 {ko} 덱 레시피 2026년 12월 · 대회 덱 {n}개로 본 핵심 카드 | 유희왕 정보포털'
+        title = f'유희왕 {ko} 덱 레시피·덱 가격 2026년 12월 · 대회 덱 {n}개로 본 핵심 카드 | 유희왕 정보포털'
         desc = f'유희왕 {ko} 덱 레시피: 최근 대회 상위권 {ko} 덱 {n}개(OCG {no}개{f", 우승 {len(wins)}번" if wins else ""})를 분석한 표준 덱 리스트, 카드별 채용률·매수, 선택 카드, 사이드, 덱 가격.'[:160]
         body = f"""<header class="phead"><p class="kick">덱 레시피 · 대회 데이터</p><h1>{e(ko)} 덱 레시피</h1><p class="lead2">{e(META.get("range",""))} 대회 상위권에 오른 「{e(ko)}」 덱 <b>{n}개</b>(일본·아시아 OCG {no}개 · 해외 TCG {n-no}개)의 카드 리스트를 모아 계산한 레시피예요. 최고 성적 <b>{best}</b>{f", 우승 {len(wins)}번" if wins else ""}.</p>
 <div class="acts"><a class="btn" href="/#d-{dcode}">이 레시피 덱 빌더로 가져오기</a>{links}</div></header>
@@ -741,6 +742,9 @@ if TDECKS:
 <section class="sec"><h2>입상 덱 목록</h2>{res_tbl}</section>
 <p class="mute">대회 결과·덱 리스트 출처: YGOPRODeck 대회 기록. 레시피와 채용률은 이 사이트가 직접 계산했어요. <a href="/recipe/">다른 덱 레시피 보기</a> · <a href="/meta/">전체 대회 채용률</a></p>"""
         write(f'/recipe/{sl}/', page(title, desc, f'/recipe/{sl}/', body, crumbs=[('홈','/'),('덱 레시피','/recipe/'),(ko, f'/recipe/{sl}/')]))
+        _core = [k for _, _, k in core_m + core_e]
+        _nokr = [k for k in _core if not BYID[k].get('ks')]
+        REC_X[sl] = {'kr': 1 - len(_nokr)/max(1, len(_core)), 'nokr': [BYID[k]['k'] for k in _nokr], 'key': [BYID[k]['k'] for k in keyc[:3]], 'wo': sum(1 for d in wins if d['f']=='O'), 'tot': tot_m}
         RECIPES.append((ko, sl, n, no, len(wins), best, int(price)))
         RJSON.append({'ko': ko, 'sl': sl, 'n': n, 'm': [[k, q] for _, q, k in core_m], 'e': [[k, q] for _, q, k in core_e]})
     if RJSON: json.dump(RJSON, open(os.path.join(OUT, 'recipes.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
@@ -805,6 +809,82 @@ $('qnext').addEventListener('click',function(){{i++;show()}});$('qre').addEventL
 fetch('/quiz.json').then(function(r){{return r.json()}}).then(function(d){{Q=d;start()}}).catch(function(){{$('qt').textContent='퀴즈를 불러오지 못했어요. 새로고침해 주세요.'}});}})();
 </script>""", crumbs=[('홈','/'),('카드 퀴즈','/quiz/')]))
 
+# ---------- /deck-recommend/ 덱 추천 ----------
+if RECIPES:
+    def _sc(r): ko, sl, n, no, w, best, pr = r; return no * 2 + (n - no) + REC_X[sl]['wo'] * 4 + (w - REC_X[sl]['wo']) * 2
+    _R = sorted(RECIPES, key=lambda r: -_sc(r))
+    _top = [r for r in _R if r[3] >= 2][:8]
+    def _krt(sl):
+        x = REC_X[sl]; v = x['kr']
+        return ('<b>전부 한판 있음</b>' if v >= 0.999 else f'{v*100:.0f}% <small>(한판 미발매: {e(", ".join(x["nokr"][:3]))}{" 외" if len(x["nokr"]) > 3 else ""})</small>')
+    def _rrow(r):
+        ko, sl, n, no, w, best, pr = r
+        return f'<tr><td><a href="/recipe/{sl}/"><b>{e(ko)}</b></a></td><td>{no}개 <small>/ 전체 {n}</small></td><td>{e(best)}{f" · 우승 {w}" if w else ""}</td><td>{f"약 {pr:,}원" if pr else "-"}</td><td>{_krt(sl)}</td></tr>'
+    _TH = '<table class="tb"><thead><tr><th>덱</th><th>OCG 입상</th><th>최고 성적</th><th>핵심 카드 값</th><th>한판으로 구하기</th></tr></thead><tbody>'
+    _cheap = sorted([r for r in _R if r[6] and r[3] >= 1 and REC_X[r[1]]['kr'] >= 0.8], key=lambda r: r[6])[:6]
+    _krok = [r for r in _R if REC_X[r[1]]['kr'] >= 0.999 and r[3] >= 1][:6]
+    def _pick(r, why):
+        ko, sl, n, no, w, best, pr = r; x = REC_X[sl]
+        return f'<li><a href="/recipe/{sl}/"><b>{e(ko)}</b></a> — {why} 핵심 카드는 {e(", ".join(x["key"]) or "-")}. 표준 메인 {x["tot"]}장 기준 핵심 카드 값 {f"약 {pr:,}원" if pr else "정보 없음"}.</li>'
+    def _dd(L, skip=()):
+        out, seen = [], set(tuple(REC_X[r[1]]['key']) for r in skip)
+        for r in L:
+            kk = tuple(REC_X[r[1]]['key'])
+            if kk in seen or r in skip: continue
+            seen.add(kk); out.append(r)
+        return out
+    _top = _dd(_top); _cheap = _dd(_cheap, _top[:3]); _krok = _dd(_krok, _top[:3] + _cheap[:3])
+    _b1 = ''.join(_pick(r, f'OCG 대회 입상 {r[3]}번{f", 우승 {REC_X[r[1]]["wo"]}번" if REC_X[r[1]]["wo"] else ""}.') for r in _top[:3])
+    _b2 = ''.join(_pick(r, f'OCG 입상 {r[3]}번인데 핵심 카드 값이 상대적으로 낮아요.') for r in _cheap[:3])
+    _b3 = ''.join(_pick(r, '핵심 카드가 전부 한글판으로 나와 있어서 한판으로 바로 맞출 수 있어요.') for r in _krok[:3])
+    _faqs = [('입문자는 어떤 덱으로 시작하면 좋나요?', '대회에서 실제로 입상한 덱 중 핵심 카드 값이 낮고 한글판으로 다 구할 수 있는 덱이 좋아요. 위 「적은 돈으로 시작」과 「한판으로 바로 만들기」 목록을 먼저 보세요. 규칙이 처음이면 <a href="/guide/beginner/">입문 가이드</a>와 <a href="/guide/summon/">소환 방법 정리</a>를 같이 보세요.'),
+             ('덱 가격은 어떻게 계산했나요?', '대회 상위 덱에서 절반 이상이 넣은 카드(표준 메인·엑스트라)만 모아, 카드마다 해외 시세(TCGplayer·Cardmarket 중 낮은 값, 원화 환산)에 매수를 곱해 더했어요. 한판 가격은 레어도와 매물 상태에 따라 더 비싸거나 쌀 수 있어요.'),
+             ('「한판으로 구하기」가 100%가 아니면 못 쓰나요?', '한글판으로 아직 안 나온 카드가 있다는 뜻이에요. 한국 공식 대회에서는 한글판 카드만 쓸 수 있으니, 그 카드를 빼고 짜거나 한글판 발매를 기다려야 해요. 발매 예정은 <a href="/release/">발매 목록</a>과 <a href="/unreleased/">한판 미발매 카드</a>에서 확인하세요.'),
+             ('가진 카드로 만들 수 있는 덱을 알 수 있나요?', '<a href="/#mycol">내 컬렉션</a>에 가진 카드를 담으면, 덱 레시피마다 이미 가진 비율과 모자란 카드 값을 계산해 줘요. 가입 없이 내 브라우저에만 저장돼요.')]
+    _body = f"""<header class="phead"><p class="kick">덱 추천 · 대회 데이터</p><h1>유희왕 덱 추천 2026년 12월</h1><p class="lead2">「무슨 덱 하지?」를 감 대신 숫자로 골라 보세요. 최근 대회 상위권 덱 {META.get("total",0)}개({e(META.get("range",""))})로 만든 덱 레시피 {len(RECIPES)}종을 <b>대회 성적</b>, <b>핵심 카드 값</b>, <b>한글판으로 구할 수 있는지</b> 세 가지로 비교했어요.</p>
+<div class="acts"><a class="btn" href="/#mycol">내 카드로 만들 수 있는 덱 보기</a><a class="btn ghost" href="/recipe/">덱 레시피 전체</a></div></header>
+<section class="sec"><h2>대회에서 이기고 싶다면</h2><p>한국과 같은 금제를 쓰는 일본·아시아 OCG 대회 입상 횟수와 우승 횟수가 많은 순서예요.</p><ul>{_b1}</ul></section>
+<section class="sec"><h2>적은 돈으로 시작하고 싶다면</h2><p>OCG 대회 입상 기록이 있고 핵심 카드 80% 이상이 한글판으로 나온 덱 중 핵심 카드 값이 낮은 순서예요.</p><ul>{_b2}</ul></section>
+{f'<section class="sec"><h2>한판으로 바로 만들고 싶다면</h2><p>표준 레시피의 핵심 카드가 모두 한글판으로 나와 있는 덱이에요.</p><ul>{_b3}</ul></section>' if _b3 else ''}
+<section class="sec"><h2>덱 {len(RECIPES)}종 한눈에 비교</h2><p class="mute">대회 성적 점수(OCG 입상·우승에 가중치) 순서. 덱 이름을 누르면 카드 리스트·매수·채용률이 나오고, 덱 빌더로 바로 가져갈 수 있어요.</p>{_TH}{''.join(_rrow(r) for r in _R)}</tbody></table></section>
+<section class="sec"><h2>덱 고를 때 확인할 것</h2><ul><li><b>금제</b>: 1·4·7·10월에 바뀌어요. 핵심 카드가 제한되면 덱 힘이 크게 바뀌니 <a href="/ban/">현재 금제</a>를 먼저 보세요.</li><li><b>패트랩 값</b>: 하루 우라라·증식의 G 같은 패트랩은 어느 덱이든 들어가요. 한 번 사 두면 다른 덱으로 바꿔도 계속 써요. <a href="/guide/hand-traps/">패트랩 총정리</a></li><li><b>해외 대회 덱</b>: TCG는 금제와 카드풀이 달라서 OCG 입상 수를 더 믿는 게 좋아요.</li><li><b>첫 패 연습</b>: 덱을 사기 전에 <a href="/#deck">덱 빌더</a>에서 레시피를 가져와 「첫 패 뽑아보기」로 굴려 보세요.</li></ul></section>
+<section class="sec"><h2>자주 묻는 질문</h2>{''.join(f'<h3 class="eh">{e(q)}</h3><p>{a}</p>' for q, a in _faqs)}</section>
+<p class="mute">덱 리스트 출처: YGOPRODeck 대회 기록. 점수·덱 가격·한판 발매 여부는 이 사이트가 공식 카드 데이터와 매일 갱신되는 시세로 직접 계산했어요. 시세 {e(PRICES.get("d",""))} 기준.</p>"""
+    _jl = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': re.sub(r'<[^>]+>', '', a)}} for q, a in _faqs]}
+    write('/deck-recommend/', page('유희왕 덱 추천 2026년 12월 · 입문·가성비·대회용 덱 비교 (한판 발매 여부까지) | 유희왕 정보포털',
+      f'유희왕 덱 추천: 최근 대회 상위 덱 {META.get("total",0)}개로 만든 레시피 {len(RECIPES)}종을 대회 성적·덱 가격·한글판 발매 여부로 비교. 입문자 가성비 덱, 대회용 티어덱, 한판으로 바로 만드는 덱.',
+      '/deck-recommend/', _body, jsonld=_jl, crumbs=[('홈','/'),('덱 추천','/deck-recommend/')]))
+
+# ---------- /structure-deck/ 스트럭처 덱 목록 ----------
+_SDC = sorted([p2 for p2 in packs if re.match(r'^(SD\d+|SR\d+)$', p2)], key=lambda x: (x[:2] != 'SD', -int(re.sub(r'\D', '', x))))
+if _SDC:
+    _pp2 = PRICES.get('p') or {}; _mc = META.get('cards', {}); _No = (META.get('n') or {}).get('o') or 1
+    _rows = []; _best = []
+    for code in _SDC:
+        ids = list(dict.fromkeys(x[1] for x in packs[code] if x[1] in BYID))
+        if not ids: continue
+        thc = __import__('collections').Counter(ko for i2 in ids for ko, _ in THC.get(i2, []))
+        th = thc.most_common(1)[0][0] if thc else ''
+        thsl = next((sl2 for i2 in ids for ko, sl2 in THC.get(i2, []) if ko == th), '')
+        used = sorted([(((_mc.get(str(i2)) or {}).get('o') or [0])[0], i2) for i2 in ids if (_mc.get(str(i2)) or {}).get('o')], reverse=True)
+        val = sum((_pp2.get(str(i2)) or [0])[0] for i2 in ids)
+        _rows.append((code, th, thsl, len(ids), used, val))
+        if used: _best.append((sum(u for u, _ in used[:3]), code))
+    def _srow(x):
+        code, th, thsl, n2, used, val = x
+        u = ', '.join(f'<a href="/card/{i2}/">{e(BYID[i2]["k"])}</a> <small>{u2/_No*100:.0f}%</small>' for u2, i2 in used[:3])
+        return f'<tr><td><a href="/pack/{e(code)}/"><b>{e(code)}</b></a><br><small>{e(pname(code))}</small></td><td>{f"<a href=\"/theme/{thsl}/\">{e(th)}</a>" if thsl else e(th or "-")}</td><td>{n2}종</td><td>{u or "<span class=mute>-</span>"}</td><td>{f"약 {val:,}원" if val else "-"}</td></tr>'
+    _bt = [c2 for _, c2 in sorted(_best, reverse=True)[:5]]
+    _bodys = f"""<header class="phead"><p class="kick">상품 정보</p><h1>유희왕 스트럭처 덱 목록</h1><p class="lead2">한글판으로 나온 스트럭처 덱(SD)과 스트럭처 덱 R(SR) <b>{len(_rows)}종</b>을 한 표로 정리했어요. 덱마다 중심 카드군, 들어 있는 카드 수, <b>지금 대회에서도 쓰이는 카드</b>와 대회 채용률, 수록 카드의 해외 시세 합계를 같이 보여줘요.</p></header>
+<section class="sec"><h2>스트럭처 덱이란</h2><p>스트럭처 덱은 한 카드군으로 바로 듀얼할 수 있게 40장 안팎을 묶은 완성 덱이에요. 부스터 팩처럼 랜덤이 아니라 들어 있는 카드가 정해져 있어서, 처음 시작하거나 특정 카드를 싸게 구할 때 좋아요. 같은 스트럭처 덱을 2~3개 사서 핵심 카드를 3장씩 맞추는 경우가 많아요.</p></section>
+{f'<section class="sec"><h2>지금 대회 카드가 많이 든 스트럭처 덱</h2><p>수록 카드 중 최근 OCG 대회 상위 덱 채용률이 높은 카드가 많은 순서예요. 재판매 여부와 가격은 매장마다 달라요.</p><ol>' + ''.join(f'<li><a href="/pack/{c2}/">{e(c2)} {e(pname(c2))}</a></li>' for c2 in _bt) + '</ol></section>' if _bt else ''}
+<section class="sec"><h2>스트럭처 덱 전체 ({len(_rows)}종)</h2><p class="mute">대회 카드 옆 숫자 = 최근 OCG 대회 상위 덱 중 그 카드를 넣은 비율. 시세 합계 = 수록 카드 1장씩의 해외 시세 합(원화 환산, {e(PRICES.get("d",""))}).</p><div class="tbw"><table class="tb"><thead><tr><th>상품</th><th>중심 카드군</th><th>카드 수</th><th>지금 대회에서 쓰는 카드</th><th>시세 합계</th></tr></thead><tbody>{''.join(_srow(x) for x in _rows)}</tbody></table></div></section>
+<section class="sec"><h2>살 때 알아둘 것</h2><ul><li>상품 이름 옆 코드(예: SD48)는 카드 번호 앞자리와 같아요. 카드 번호 읽는 법은 <a href="/guide/card-number/">여기</a>.</li><li>오래된 스트럭처 덱은 재판매가 없으면 중고 가격이 올라가요. 핵심 카드만 필요하면 싱글 카드로 사는 게 더 쌀 때가 많아요. <a href="/guide/price/">시세 보는 법</a></li><li>스트럭처 덱만으로는 대회에서 이기기 어려워요. 같은 카드군의 <a href="/recipe/">대회 덱 레시피</a>를 보고 부족한 카드를 더하세요.</li></ul></section>
+<p class="mute">수록 카드는 유희왕 공식 카드 데이터베이스의 한글판 카드 번호 기준이에요. 상품 이름은 공식 한글 이름이 확인되지 않은 경우 영문판 이름으로 적었어요.</p>"""
+    write('/structure-deck/', page(f'유희왕 스트럭처 덱 목록·추천 (한글판 SD·SR {len(_rows)}종) · 대회에서 쓰는 카드와 가격 | 유희왕 정보포털',
+      f'유희왕 한글판 스트럭처 덱(SD)·스트럭처 덱 R(SR) {len(_rows)}종 목록. 덱마다 중심 카드군, 수록 카드 수, 지금 대회에서도 쓰이는 카드와 채용률, 수록 카드 시세 합계를 한 표로 정리.',
+      '/structure-deck/', _bodys, crumbs=[('홈','/'),('스트럭처 덱','/structure-deck/')]))
+
 # ---------- /rank/ 랭킹 (매일 시세로 다시 만들어짐) ----------
 RANKS = []
 if PRICES.get('p') and META.get('cards'):
@@ -859,7 +939,7 @@ for idx, a in enumerate(ARTICLES):
     body = f'<article class="prose"><p class="kick">가이드 · {a.get('date',DATE).replace('-','.')} · 유희왕 정보포털 편집부</p><h1>{e(a["title"])}</h1>{a["body"]}{guide_extra(a["slug"])}<aside class="sec"><h2>다른 가이드</h2><ul>{others}</ul></aside></article>'
     write(f'/guide/{a["slug"]}/', page(a['title'] + ' | 유희왕 정보포털', a['desc'], f'/guide/{a["slug"]}/', body, active='guide', jsonld=ld, og_type='article', crumbs=[('홈','/'),('가이드','/guide/'),(a['title'], f'/guide/{a["slug"]}/')]))
 
-main_urls = ['/', '/meta/', '/release/', '/quiz/', '/rank/'] + [u for u, _, _ in RANKS if u.startswith('/rank/')] + ['/recipe/'] + [f'/recipe/{r[1]}/' for r in RECIPES] + [ '/ban/', '/packs/', '/unreleased/', '/theme/', '/community/', '/updates/', '/guide/'] + [f'/theme/{x[2]}/' for x in THEMES] + [f'/guide/{a["slug"]}/' for a in ARTICLES] + ['/about/', '/contact/', '/privacy/', '/terms/']
+main_urls = ['/', '/meta/', '/deck-recommend/', '/structure-deck/', '/release/', '/quiz/', '/rank/'] + [u for u, _, _ in RANKS if u.startswith('/rank/')] + ['/recipe/'] + [f'/recipe/{r[1]}/' for r in RECIPES] + [ '/ban/', '/packs/', '/unreleased/', '/theme/', '/community/', '/updates/', '/guide/'] + [f'/theme/{x[2]}/' for x in THEMES] + [f'/guide/{a["slug"]}/' for a in ARTICLES] + ['/about/', '/contact/', '/privacy/', '/terms/']
 open(os.path.join(OUT,'sitemap-main.xml'),'w').write(urlset(main_urls))
 open(os.path.join(OUT,'sitemap-packs.xml'),'w').write(urlset([f'/pack/{p}/' for p in sorted(packs) if len({r[1] for r in packs[p]}) >= 3]))
 card_urls = [f'/card/{c["i"]}/' for c in cards if c.get('i') and not is_thin(c)]

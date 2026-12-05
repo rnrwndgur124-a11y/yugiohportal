@@ -557,6 +557,7 @@ input,select,textarea{border-radius:6px}
 .htools{margin:26px 0 8px}.htools .hh .m{font-size:13px;color:var(--mute,#a39b97)}.htg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.htg a{display:block;padding:14px 16px;border:1px solid var(--line2,#2a2d35);border-radius:12px;background:rgba(255,255,255,.03);text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}.htg a:hover{border-color:#e5484d;transform:translateY(-2px)}.htg b{display:block;font-size:15.5px;margin-bottom:3px}.htg span{font-size:13px;opacity:.75}@media(max-width:720px){.htg{grid-template-columns:repeat(2,minmax(0,1fr))}.htg a{padding:12px}}
 .fefx{display:flex;align-items:center;gap:8px;margin:8px 2px 4px;font-size:14px;cursor:pointer}.fefx small{color:var(--mute,#a39b97);font-size:12.5px}
 .dht{font-size:13px;color:#cfc9c6}.dht a{color:var(--red2,#ff6b6b)}
+.colbulk{margin:14px 0;border:1px solid var(--line2,#2a2d35);border-radius:10px;padding:10px 14px}.colbulk summary{cursor:pointer;font-weight:700}.colbulk textarea{width:100%;margin:8px 0}
 </style>
 <script type="application/ld+json">{"alternateName": ["유희왕포털", "유희왕 정보 포털"], "@context": "https://schema.org", "@type": "WebSite", "name": "유희왕 정보포털", "url": "https://tuzaworld.com/", "inLanguage": "ko", "potentialAction": {"@type": "SearchAction", "target": "https://tuzaworld.com/?q={search_term_string}", "query-input": "required name=search_term_string"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "유희왕 정보포털", "url": "https://tuzaworld.com/", "logo": "https://tuzaworld.com/icon-512.png"}</script>
@@ -677,6 +678,11 @@ input,select,textarea{border-radius:6px}
   <div class="head"><span class="orn"></span><h2>내 컬렉션</h2><p>가진 카드를 담으면 지금 총 가치와 어제 대비 변동을 보여줘요. 가입 없이 내 브라우저에만 저장돼요.</p></div>
   <div class="colsum" id="colsum"></div>
   <div class="coladd"><input id="cq" type="search" placeholder="가진 카드 이름·초성·카드 번호로 찾아서 담기" autocomplete="off" aria-label="컬렉션에 담을 카드 찾기"><div class="cqr" id="cqr"></div></div>
+  <details class="colbulk"><summary>📋 목록으로 한 번에 담기 · 백업</summary>
+    <p class="dsp">가진 카드를 한 줄에 하나씩 붙여 넣으세요. 「하루 우라라 3」, 「3 증식의 G」, 「니비루 x2」처럼 장수를 앞뒤에 적으면 돼요. 이미 담긴 카드에 더해져요.</p>
+    <textarea class="line" id="cbtxt" rows="5" placeholder="하루 우라라 3&#10;증식의 G 2&#10;무한포영"></textarea>
+    <div class="row2"><button type="button" class="btn" id="cbgo">컬렉션에 담기</button><button type="button" class="mini" id="cbcopy">내 컬렉션 목록 복사 (백업)</button><button type="button" class="mini" id="cbclear">전부 비우기</button></div>
+    <p class="dsp" id="cbres"></p></details>
   <div id="coll"></div>
   <div class="box colrec"><h3>내 카드로 만들 수 있는 덱 <i class="nhot">NEW</i></h3><p class="dsp">위 컬렉션에 담은 카드를 대회 덱 레시피 31종과 비교해, 이미 가진 비율과 모자란 카드 값을 계산해요.</p><div id="colrec"></div></div>
   <p class="note" style="text-align:left;margin-top:18px">가치 계산: 국내 시세가 있는 카드는 국내 시세로, 없는 카드는 해외 시세(원화 환산)로 계산해요. 실제로 팔 수 있는 가격과 다를 수 있어요.</p>
@@ -1727,6 +1733,17 @@ $('#dydk').addEventListener('click',async()=>{if(!total('m')&&!total('e')){toast
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download='deck.ydk';document.body.appendChild(a);a.click();a.remove();
   toast(miss?'.ydk로 저장했어요 (변환 못 한 카드 '+miss+'장)':'.ydk 파일로 저장했어요')});
 
+
+/* ---- 컬렉션 목록으로 담기·백업 ---- */
+function resolveCard(name){name=name.replace(/^[-*•·]\s*/,'').replace(/\s*\(.*?\)\s*$/,'').trim();const key=nkey(name);if(!key)return null;let c=nameIdx().get(key);
+  if(!c&&key.length>=2){const st=ALL.filter(x=>nkey(x.k).startsWith(key)||nkey(x.e).startsWith(key));const ct=st.length?st:ALL.filter(x=>nkey(x.k).includes(key));if(ct.length)c=ct.sort((a,b)=>(a.nk?1:0)-(b.nk?1:0)||a.k.length-b.k.length)[0]}return c||null}
+$('#cbgo').addEventListener('click',()=>{if(!ALL.length){loadData();toast('카드 데이터를 불러오는 중이에요. 잠시 후 다시 눌러 주세요');return}
+  let n=0;const miss=[];for(let line of $('#cbtxt').value.split(/\r?\n/)){line=line.trim();if(!line)continue;let m,q=1,name=line;
+    if((m=line.match(/^(\d{1,3})\s*[x×X]?\s+(.+)$/)))q=+m[1],name=m[2];else if((m=line.match(/^(.+?)\s*[x×X]\s*(\d{1,3})$/)))q=+m[2],name=m[1];else if((m=line.match(/^(.+?)\s+(\d{1,3})\s*장?$/)))q=+m[2],name=m[1];
+    const c=resolveCard(name);if(!c){miss.push(name);continue}COL[c.i]=(COL[c.i]||0)+q;n+=q}
+  saveCol();colRender();$('#cbres').innerHTML=n?(n+'장을 컬렉션에 담았어요.'+(miss.length?' <b>못 찾은 이름 '+miss.length+'개</b>: '+esc(miss.slice(0,8).join(', ')):'')):'알아본 카드가 없어요. 한 줄에 카드 이름 하나씩 적어 주세요.';if(n){$('#cbtxt').value='';toast('컬렉션에 '+n+'장 담았어요')}});
+$('#cbcopy').addEventListener('click',()=>{const ids=Object.keys(COL).filter(k=>COL[k]>0);if(!ids.length){toast('컬렉션이 비어 있어요');return}const t=ids.map(id=>{const c=BYID.get(+id);return (c?c.k:id)+' '+COL[id]}).join('\n');copy(t,'컬렉션 목록을 복사했어요. 메모장에 붙여 두면 백업이 돼요')});
+$('#cbclear').addEventListener('click',function(){const b=this;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='한 번 더 누르면 비워요';setTimeout(()=>{delete b.dataset.arm;b.textContent='전부 비우기'},3000);return}store.set('yp-col-bak',COL);COL={};saveCol();colRender();delete b.dataset.arm;b.textContent='전부 비우기';toast('컬렉션을 비웠어요 (직전 상태는 백업해 뒀어요)')});
 /* ---- 내 카드로 만들 수 있는 덱 ---- */
 let RCP=null;
 async function colRec(){const box=$('#colrec');if(!box)return;if(!ALL.length){loadData();setTimeout(colRec,800);return}

@@ -72,3 +72,10 @@ document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.targe
 var t=document.title.replace(/ \| 유희왕 정보포털$/,''),u=location.href.split('#')[0];
 if(navigator.share){navigator.share({title:t,url:u}).catch(function(){});return}
 (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){b.textContent='주소 복사됨 ✓';setTimeout(function(){b.textContent='공유하기'},2000)}).catch(function(){prompt('아래 주소를 복사하세요',u)})});
+// 표 정렬: 행이 6개 이상인 표는 제목 칸을 누르면 정렬 (숫자는 숫자로)
+(function(){function num(t){var m=String(t).replace(/,/g,'').match(/-?\d+(\.\d+)?/);return m?parseFloat(m[0]):null}
+document.querySelectorAll('table.tb').forEach(function(tb){var th=tb.querySelectorAll('thead th'),tbody=tb.tBodies[0];if(!th.length||!tbody||tbody.rows.length<6)return;
+th.forEach(function(h,ci){h.style.cursor='pointer';h.title='눌러서 정렬';var dir=0;h.addEventListener('click',function(){var rows=[].slice.call(tbody.rows);
+var allNum=rows.every(function(r){var c=r.cells[ci];return !c||num(c.textContent)!==null||c.textContent.trim()==='-'});if(!dir)dir=allNum?-1:1;
+rows.sort(function(a,b){var x=a.cells[ci]?a.cells[ci].textContent.trim():'',y=b.cells[ci]?b.cells[ci].textContent.trim():'';if(allNum){var nx=num(x),ny=num(y);nx=nx===null?-1e15:nx;ny=ny===null?-1e15:ny;return (nx-ny)*dir}return x.localeCompare(y,'ko')*dir});
+dir=-dir;rows.forEach(function(r){tbody.appendChild(r)});th.forEach(function(o){o.removeAttribute('aria-sort')});h.setAttribute('aria-sort',dir<0?'ascending':'descending')})})})})();

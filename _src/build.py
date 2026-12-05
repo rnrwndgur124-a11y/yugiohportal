@@ -136,7 +136,7 @@ def page(title, desc, path, body, active='', jsonld=None, og_type='website', noi
 <main class="wrap pg">{bc}{body}{adfit_slot() if (not noindex and path not in ("/about/","/privacy/","/terms/","/contact/","/404.html")) else ""}</main>
 <footer><div class="wrap fw"><div class="instb"><button type="button" class="btn" data-install hidden>📱 유희왕 정보포털 앱으로 설치</button><p id="iosinst" class="mute" hidden>아이폰: Safari 아래 공유 버튼 → 「홈 화면에 추가」를 누르세요.</p></div>
 <div><a class="fbrand" href="/">유희왕 정보포털</a><p>카드 검색 · 시세 · 금제 · 덱 빌더 · 팩 발매 정보를 모은 비공식 팬 포털이에요.</p></div>
-<div><p class="fl"><a href="/about/">소개</a><a href="/guide/">가이드</a><a href="/ban/">금제 리스트</a><a href="/meta/">대회 채용률</a><a href="/recipe/">덱 레시피</a><a href="/deck-recommend/">덱 추천</a><a href="/structure-deck/">스트럭처 덱</a><a href="/rank/">랭킹</a><a href="/release/">발매 목록</a><a href="/quiz/">카드 퀴즈</a><a href="/packs/">팩별 카드</a><a href="/unreleased/">한판 미발매 카드</a><a href="/theme/">카드군</a><a href="/#decks">덱 공유</a><a href="/#trade">카드 거래</a><a href="/#talk">토론</a><a href="/updates/">업데이트 기록</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/contact/">문의</a></p>
+<div><p class="fl"><a href="/about/">소개</a><a href="/guide/">가이드</a><a href="/ban/">금제 리스트</a><a href="/meta/">대회 채용률</a><a href="/recipe/">덱 레시피</a><a href="/deck-recommend/">덱 추천</a><a href="/deck-builder/">덱 빌더</a><a href="/hand-calculator/">확률 계산기</a><a href="/structure-deck/">스트럭처 덱</a><a href="/rank/">랭킹</a><a href="/release/">발매 목록</a><a href="/quiz/">카드 퀴즈</a><a href="/packs/">팩별 카드</a><a href="/unreleased/">한판 미발매 카드</a><a href="/theme/">카드군</a><a href="/#decks">덱 공유</a><a href="/#trade">카드 거래</a><a href="/#talk">토론</a><a href="/updates/">업데이트 기록</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/contact/">문의</a></p>
 <p>이 사이트는 코나미 및 권리자와 관계없는 비공식 팬 사이트예요. 카드 그림은 YGOPRODeck에서 받아 참고용으로 보여주며, 저작권자가 요청하면 바로 내려요. 시세는 조사일 기준 참고 정보이며 실제 거래가와 다를 수 있어요.</p>
 <p>카드 데이터 · <a href="https://github.com/DawnbrandBots/yaml-yugi" rel="noopener">YAML Yugi</a> (AGPL-3.0), 가공 데이터 <a href="/cards.json">cards.json</a> 공개 · 유희왕 관련 명칭의 권리는 ©Studio Dice/SHUEISHA, TV TOKYO, KONAMI에 있어요.</p></div>
 <p class="credit">카드 이름·이미지의 저작권은 ©Studio Dice/SHUEISHA, TV TOKYO, KONAMI에 있어요. 이미지 삭제를 원하시면 <a href="/contact/">문의</a>로 알려주세요.</p></div></footer><script src="/assets/price.js?v={VPRICE}" defer></script><script src="/assets/stats.js?v={VSTATS}" defer></script>
@@ -885,6 +885,59 @@ if _SDC:
       f'유희왕 한글판 스트럭처 덱(SD)·스트럭처 덱 R(SR) {len(_rows)}종 목록. 덱마다 중심 카드군, 수록 카드 수, 지금 대회에서도 쓰이는 카드와 채용률, 수록 카드 시세 합계를 한 표로 정리.',
       '/structure-deck/', _bodys, crumbs=[('홈','/'),('스트럭처 덱','/structure-deck/')]))
 
+# ---------- 도구 안내 페이지 (검색용 랜딩) ----------
+import math as _m
+def _hp(N, k, h): return (1 - _m.comb(N - k, h) / _m.comb(N, h)) * 100
+def _tool(path, title, desc, h1, kick, lead, cta, secs, faqs, extra=''):
+    b = f'<header class="phead"><p class="kick">{e(kick)}</p><h1>{e(h1)}</h1><p class="lead2">{lead}</p><div class="acts">{cta}</div></header>{extra}'
+    b += ''.join(f'<section class="sec"><h2>{e(t)}</h2>{x}</section>' for t, x in secs)
+    b += '<section class="sec"><h2>자주 묻는 질문</h2>' + ''.join(f'<h3 class="eh">{e(q)}</h3><p>{a}</p>' for q, a in faqs) + '</section>'
+    jl = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': re.sub(r'<[^>]+>', '', a)}} for q, a in faqs]}
+    write(path, page(title, desc, path, b, jsonld=jl, crumbs=[('홈', '/'), (h1, path)]))
+_NC = len(cards)
+_tool('/deck-builder/', '유희왕 덱 빌더 · 덱 시뮬레이터 (가입 없이 무료, 금제 자동 확인·첫 패 뽑기) | 유희왕 정보포털',
+  f'유희왕 덱 빌더: 카드 {_NC:,}장 한글판 이름·초성으로 검색해 덱을 짜고, 금제 위반 자동 확인, 첫 패 뽑아보기, 덱 가격 계산, 덱 리스트 붙여넣기·.ydk 가져오기/내보내기까지. 가입 없이 무료.',
+  '유희왕 덱 빌더', '도구 · 무료', f'한글판 카드 {_NC:,}장으로 덱을 짜고 바로 굴려 보는 웹 덱 빌더예요. 설치나 가입 없이 휴대폰·PC 브라우저에서 쓸 수 있고, 만든 덱은 내 브라우저에 자동 저장돼요.',
+  '<a class="btn" href="/#deck">덱 빌더 열기</a><a class="btn ghost" href="/recipe/">대회 덱 레시피 불러오기</a>',
+  [('할 수 있는 것', '<ul><li><b>카드 찾기</b>: 한글 이름, 초성(「ㅎㄹㅇㄹㄹ」), 일본어·영어 이름, 카드 번호로 검색</li><li><b>금제 자동 확인</b>: 금지·제한·준제한 장수를 넘기면 바로 표시(OCG 최신 금제)</li><li><b>첫 패 뽑아보기</b>: 선공 5장·후공 6장을 실제로 섞어서 뽑고, 1장씩 더 뽑기</li><li><b>덱 가격</b>: 매일 갱신되는 시세로 덱 전체 가격 계산</li><li><b>가져오기·내보내기</b>: 다른 곳에서 복사한 덱 리스트 붙여넣기, .ydk 파일 가져오기·내보내기 (<a href="/ydk/">방법</a>)</li><li><b>덱 공유</b>: 덱 게시판에 올리거나 링크·이미지로 공유</li></ul>'),
+   ('대회 덱으로 시작하기', f'<p>빈 덱에서 시작하기 어렵다면 <a href="/recipe/">덱 레시피 {len(RECIPES)}종</a> 중 하나를 열고 「이 레시피 덱 빌더로 가져오기」를 누르세요. 대회 상위 덱의 표준 리스트가 그대로 들어와요. 어떤 덱을 할지 모르겠다면 <a href="/deck-recommend/">덱 추천</a>을 먼저 보세요.</p>'),
+   ('덱 짜는 순서', '<ol><li>메인 카드군의 핵심 카드를 3장씩 넣어요.</li><li>패트랩(하루 우라라·증식의 G 등)과 범용 마법·함정을 넣어요. <a href="/guide/hand-traps/">패트랩 총정리</a></li><li>40장에 맞추고 「첫 패 뽑아보기」를 10번쯤 눌러 손에 잘 잡히는지 봐요. <a href="/hand-calculator/">확률 계산기</a></li><li>엑스트라 덱 15장과 사이드 덱 15장을 채워요. <a href="/guide/side-deck/">사이드 덱 추천</a></li></ol>')],
+  [('저장은 어디에 되나요?', '내 브라우저(로컬 저장소)에 자동으로 저장돼요. 다른 기기로 옮기려면 「.ydk 내보내기」나 덱 리스트 복사를 쓰세요.'),
+   ('휴대폰에서도 되나요?', '네. 휴대폰 브라우저에서 그대로 쓸 수 있고, 「앱 설치」를 누르면 홈 화면에 아이콘으로 추가돼요.'),
+   ('마스터 듀얼 금제도 확인되나요?', '아니요. 이 덱 빌더는 한국·일본 실물 카드(OCG) 금제 기준이에요.')])
+_HCX = '''<section class="sec calc"><h2>계산하기</h2><div class="cform"><label>덱 장수 <input id="hc-n" type="number" min="20" max="60" value="40"></label><label>넣은 장수 <input id="hc-k" type="number" min="1" max="60" value="3"></label><label>뽑는 장수 <select id="hc-h"><option value="5">선공 5장</option><option value="6">후공 6장</option></select></label><label>최소 몇 장 <input id="hc-m" type="number" min="1" max="6" value="1"></label></div><p class="cres" id="hc-r"></p></section>
+<script>(function(){function C(n,k){if(k<0||k>n)return 0;var r=1;for(var i=1;i<=k;i++)r=r*(n-k+i)/i;return r}
+function go(){var n=+document.getElementById('hc-n').value,k=+document.getElementById('hc-k').value,h=+document.getElementById('hc-h').value,m=+document.getElementById('hc-m').value,o=document.getElementById('hc-r');
+if(!(n>=h&&k>=0&&k<=n&&m>=1)){o.textContent='값을 확인해 주세요.';return}var p=0;for(var x=m;x<=Math.min(k,h);x++)p+=C(k,x)*C(n-k,h-x)/C(n,h);
+o.innerHTML='첫 패 '+h+'장에 <b>'+m+'장 이상</b> 올 확률: <b class="big">'+(p*100).toFixed(1)+'%</b> <small>(한 장도 안 올 확률 '+((C(n-k,h)/C(n,h))*100).toFixed(1)+'%)</small>'}
+['hc-n','hc-k','hc-h','hc-m'].forEach(function(i){document.getElementById(i).addEventListener('input',go)});go()})();</script>'''
+_tool('/hand-calculator/', '유희왕 첫 패 확률 계산기 · 패트랩·핵심 카드가 첫 패에 올 확률 | 유희왕 정보포털',
+  '유희왕 확률 계산기: 덱 장수, 넣은 장수, 선공 5장·후공 6장을 넣으면 첫 패에 1장 이상(또는 원하는 장수 이상) 올 확률을 바로 계산. 패트랩 몇 장 넣을지, 40장과 41장 차이 비교.',
+  '유희왕 첫 패 확률 계산기', '도구 · 계산기', '덱에 넣은 카드가 첫 패에 올 확률을 바로 계산해요. 패트랩을 몇 장 넣을지, 핵심 카드를 3장 넣으면 얼마나 잡히는지 숫자로 확인하세요.',
+  '<a class="btn ghost" href="/#deck">덱 빌더에서 직접 뽑아보기</a><a class="btn ghost" href="/guide/probability/">확률 계산 원리</a>',
+  [('표로 보기: 40장 덱, 1장 이상 올 확률', '<table class="tb"><thead><tr><th>넣은 장수</th><th>선공 5장</th><th>후공 6장</th></tr></thead><tbody>' + ''.join(f'<tr><td>{k}장</td><td>{_hp(40,k,5):.1f}%</td><td>{_hp(40,k,6):.1f}%</td></tr>' for k in (1, 2, 3, 6, 9, 12, 15)) + '</tbody></table><p class="mute">6·9·12·15장은 같은 역할 카드(예: 여러 종류의 패트랩)를 합친 경우예요.</p>'),
+   ('계산 방법', '<p>덱에서 카드를 뽑는 건 되돌려 넣지 않는 뽑기라서 <b>초기하분포</b>로 계산해요. 「1장 이상 올 확률」은 1에서 「한 장도 안 올 확률」을 빼면 돼요. 자세한 설명은 <a href="/guide/probability/">첫 패 확률로 덱 장수 정하기</a>에 있어요.</p>')],
+  [('패트랩은 몇 장 넣어야 하나요?', f'40장 덱에서 패트랩을 9장 넣으면 선공 첫 패에 1장 이상 올 확률이 약 {_hp(40,9,5):.0f}%, 12장이면 약 {_hp(40,12,5):.0f}%예요. 대회 덱이 실제로 넣는 장수는 <a href="/guide/hand-traps/">패트랩 총정리</a>에서 볼 수 있어요.'),
+   ('40장과 41장은 얼마나 차이 나나요?', f'3장 넣은 카드 기준으로 선공 5장에 올 확률이 40장 {_hp(40,3,5):.1f}%, 41장 {_hp(41,3,5):.1f}%예요. 그래서 대회 덱 절반 이상이 40장이에요(<a href="/guide/deck-size/">덱 장수 통계</a>).')],
+  extra=_HCX)
+_tool('/ydk/', '유희왕 ydk 파일 만들기·변환 · 덱 리스트 ↔ .ydk 가져오기/내보내기 (무료) | 유희왕 정보포털',
+  '유희왕 .ydk 파일 변환: 한글 덱 리스트(「3 하루 우라라」)를 .ydk 파일로 내보내거나, .ydk 파일·카드 번호 목록을 한글 카드 이름 덱으로 불러오기. 가입 없이 브라우저에서 무료.',
+  '유희왕 .ydk 변환', '도구 · 무료', '.ydk는 덱을 카드 번호(패스워드)로 저장하는 덱 파일 형식이에요. 이 사이트 덱 빌더에서 한글 덱 리스트와 .ydk를 서로 바꿀 수 있어요.',
+  '<a class="btn" href="/#deck">덱 빌더에서 변환하기</a>',
+  [('한글 덱 리스트 → .ydk', '<ol><li><a href="/#deck">덱 빌더</a>를 열어요.</li><li>「덱 가져오기」 칸에 덱 리스트를 붙여넣어요. 「3 하루 우라라」, 「증식의 G x3」, 「니비루 2장」처럼 장수가 앞이나 뒤에 있어도 되고, 「메인 덱 / 엑스트라 덱 / 사이드 덱」 줄로 나눠도 돼요.</li><li>「가져오기」를 누른 뒤 「.ydk 내보내기」를 누르면 파일이 저장돼요.</li></ol>'),
+   ('.ydk → 한글 덱', '<ol><li>덱 빌더의 「.ydk 파일 열기」로 파일을 고르거나, 파일 내용(#main, #extra, !side와 숫자 줄)을 그대로 붙여넣어요.</li><li>카드 번호가 한글 카드 이름으로 바뀌어 덱에 들어가요. 다른 일러스트 버전 번호도 같은 카드로 알아봐요.</li><li>「덱 리스트 복사」로 한글 리스트를 카톡·카페에 붙여넣을 수 있어요.</li></ol>'),
+   ('.ydk 파일 생김새', '<pre>#main\n14558127\n14558127\n23434538\n#extra\n!side\n</pre><p>한 줄에 카드 1장이고, 같은 카드를 3장 넣으면 같은 번호가 3줄이에요. 숫자는 카드 왼쪽 아래에 인쇄된 8자리 패스워드예요.</p>')],
+  [('이름을 못 찾는 카드가 있어요.', '줄임말이나 오타가 있으면 못 찾을 수 있어요. 결과 칸에 못 찾은 이름이 표시되니, 카드 검색에서 정확한 한글판 이름을 확인해 고쳐 주세요. 한글판에 아직 없는 카드는 일본어 이름으로 찾을 수 있어요.'),
+   ('가져오면 지금 덱이 지워지나요?', '가져오기 전 덱은 자동으로 백업되고, 「되돌리기」로 바로 돌아갈 수 있어요.')])
+_tool('/deck-price/', '유희왕 덱 가격 계산 · 내 덱 시세 합계와 대회 덱 가격 비교 | 유희왕 정보포털',
+  '유희왕 덱 가격 계산: 덱 빌더에 카드를 담으면 매일 갱신되는 시세로 덱 전체 가격을 자동 계산. 대회 덱 레시피 가격 비교, 가진 카드로 모자란 카드 값 계산.',
+  '유희왕 덱 가격 계산', '도구 · 시세', '덱을 사기 전에 얼마가 드는지 먼저 계산해 보세요. 카드마다 매일 갱신되는 시세로 덱 전체 가격을 더해 줘요.',
+  '<a class="btn" href="/#deck">덱 빌더에서 계산하기</a><a class="btn ghost" href="/#mycol">내 카드로 모자란 값 계산</a>',
+  [('대회 덱 가격 (핵심 카드 기준)', '<table class="tb"><thead><tr><th>덱</th><th>핵심 카드 값</th></tr></thead><tbody>' + ''.join(f'<tr><td><a href="/recipe/{r[1]}/">{e(r[0])}</a></td><td>{f"약 {r[6]:,}원" if r[6] else "-"}</td></tr>' for r in sorted(RECIPES, key=lambda r: r[6] or 9e9)) + '</tbody></table><p class="mute">대회 상위 덱 절반 이상이 넣은 카드만 더한 값이에요. 해외 시세 원화 환산, ' + e(PRICES.get('d', '')) + ' 기준.</p>'),
+   ('가격 계산 기준', '<ul><li><b>국내 시세</b>가 조사된 카드는 국내(한판) 시세로, 없는 카드는 <b>해외 시세</b>(TCGplayer·Cardmarket 중 낮은 값, 원화 환산)로 계산해요.</li><li>레어도에 따라 같은 카드도 가격 차이가 커요. <a href="/guide/rarity/">레어도 정리</a></li><li>실제 거래가는 <a href="/#trade">카드 거래</a> 게시판과 번개장터에서 확인하세요. <a href="/guide/price/">시세 보는 법</a></li></ul>')],
+  [('가진 카드는 빼고 계산할 수 있나요?', '<a href="/#mycol">내 컬렉션</a>에 가진 카드를 담으면, 덱 레시피마다 이미 가진 비율과 더 사야 하는 카드 값만 따로 보여줘요.'),
+   ('시세는 얼마나 자주 바뀌나요?', '해외 시세는 매일 새벽 자동으로 갱신돼요. 카드 페이지에서 어제 대비 변동도 볼 수 있어요.')])
+
 # ---------- /rank/ 랭킹 (매일 시세로 다시 만들어짐) ----------
 RANKS = []
 if PRICES.get('p') and META.get('cards'):
@@ -939,7 +992,7 @@ for idx, a in enumerate(ARTICLES):
     body = f'<article class="prose"><p class="kick">가이드 · {a.get('date',DATE).replace('-','.')} · 유희왕 정보포털 편집부</p><h1>{e(a["title"])}</h1>{a["body"]}{guide_extra(a["slug"])}<aside class="sec"><h2>다른 가이드</h2><ul>{others}</ul></aside></article>'
     write(f'/guide/{a["slug"]}/', page(a['title'] + ' | 유희왕 정보포털', a['desc'], f'/guide/{a["slug"]}/', body, active='guide', jsonld=ld, og_type='article', crumbs=[('홈','/'),('가이드','/guide/'),(a['title'], f'/guide/{a["slug"]}/')]))
 
-main_urls = ['/', '/meta/', '/deck-recommend/', '/structure-deck/', '/release/', '/quiz/', '/rank/'] + [u for u, _, _ in RANKS if u.startswith('/rank/')] + ['/recipe/'] + [f'/recipe/{r[1]}/' for r in RECIPES] + [ '/ban/', '/packs/', '/unreleased/', '/theme/', '/community/', '/updates/', '/guide/'] + [f'/theme/{x[2]}/' for x in THEMES] + [f'/guide/{a["slug"]}/' for a in ARTICLES] + ['/about/', '/contact/', '/privacy/', '/terms/']
+main_urls = ['/', '/meta/', '/deck-recommend/', '/structure-deck/', '/deck-builder/', '/hand-calculator/', '/ydk/', '/deck-price/', '/release/', '/quiz/', '/rank/'] + [u for u, _, _ in RANKS if u.startswith('/rank/')] + ['/recipe/'] + [f'/recipe/{r[1]}/' for r in RECIPES] + [ '/ban/', '/packs/', '/unreleased/', '/theme/', '/community/', '/updates/', '/guide/'] + [f'/theme/{x[2]}/' for x in THEMES] + [f'/guide/{a["slug"]}/' for a in ARTICLES] + ['/about/', '/contact/', '/privacy/', '/terms/']
 open(os.path.join(OUT,'sitemap-main.xml'),'w').write(urlset(main_urls))
 open(os.path.join(OUT,'sitemap-packs.xml'),'w').write(urlset([f'/pack/{p}/' for p in sorted(packs) if len({r[1] for r in packs[p]}) >= 3]))
 card_urls = [f'/card/{c["i"]}/' for c in cards if c.get('i') and not is_thin(c)]

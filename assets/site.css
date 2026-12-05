@@ -141,3 +141,4 @@ h2{font-weight:700!important}
 .instb{margin:0 0 16px}
 .qsum{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.qsum a{display:flex;flex-direction:column;padding:8px 14px;border:1px solid rgba(229,72,77,.45);border-radius:10px;background:rgba(229,72,77,.08);text-decoration:none;color:inherit;min-width:110px}.qsum a:hover{border-color:#e5484d}.qsum small{font-size:12px;opacity:.75}.qsum b{font-size:18px}
 .phead a.btn:not(.ghost){color:#fff}
+.cform{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.cform label{display:flex;flex-direction:column;gap:4px;font-size:13px;opacity:.9}.cform input,.cform select{padding:10px;border-radius:8px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:inherit;font-size:16px}.cres{margin-top:14px;font-size:16px}.cres .big{font-size:26px;color:var(--red2)}@media(max-width:720px){.cform{grid-template-columns:1fr 1fr}}

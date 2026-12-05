@@ -540,6 +540,7 @@ input,select,textarea{border-radius:6px}
 .hact{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 6px}.hact a{display:block;padding:14px 16px;border-radius:12px;background:linear-gradient(135deg,rgba(229,72,77,.22),rgba(229,72,77,.06));border:1px solid rgba(229,72,77,.45);text-decoration:none;color:inherit;transition:transform .12s}.hact a:hover{transform:translateY(-2px);border-color:#e5484d}.hact b{display:block;font-size:17px;margin-bottom:3px}.hact span{font-size:13px;opacity:.8}@media(max-width:720px){.hact{grid-template-columns:1fr}.hact a{padding:12px 14px}}.dnew{font-style:normal;font-size:11px;color:#e5484d;font-weight:800}
 .hfav .hl{display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit}.hfav .hl b{margin-left:auto}.hfav .cimg{width:30px;height:auto;border-radius:3px}.hmov{display:grid;grid-template-columns:1fr 1fr;gap:14px}.hmov h3{font-size:14px;margin:0 0 6px}.hmov h3.up{color:#e5484d}.hmov h3.dn{color:#3e9bff}.hmov .hl{display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit}.hmov .hl b{margin-left:auto}.hmov .cimg{width:34px;height:auto;border-radius:3px}@media(max-width:720px){.hmov{grid-template-columns:1fr}}
 .dq .dqt{background:rgba(255,255,255,.04);border-left:3px solid #e5484d;padding:12px 14px;border-radius:6px;line-height:1.7;font-size:14.5px}.dqo{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}.dqo .btn{white-space:normal;text-align:left}.dqo .btn.ok{border-color:#2fbf71;background:rgba(47,191,113,.15)}.dqo .btn.ng{border-color:#e5484d;background:rgba(229,72,77,.15)}.dqr b.ok{color:#2fbf71}.dqr b.ng{color:#e5484d}.dqst{font-weight:700;color:#ffb224}@media(max-width:720px){.dqo{grid-template-columns:1fr}}
+.dsrow{display:flex;gap:6px;align-items:stretch;margin-top:6px}.dsrow .cn{flex:1;text-align:left;display:flex;flex-direction:column;padding:8px 10px;border:1px solid var(--line2,#2a2d35);border-radius:8px;background:rgba(255,255,255,.03);color:inherit;cursor:pointer}.dsrow .cn small{opacity:.7;font-size:12px}.dslots .row2 input{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -684,6 +685,9 @@ input,select,textarea{border-radius:6px}
       <div class="box dtools"><h3>첫 패 뽑아보기 <i class="nhot">HOT</i></h3><p class="dsp">지금 메인 덱에서 무작위로 뽑아 봐요. 몇 번 돌려 보면 패 사고가 얼마나 나는지 감이 와요.</p>
         <div class="row2"><button type="button" class="btn" id="th5">선공 5장</button><button type="button" class="mini" id="th6">후공 6장</button><button type="button" class="mini" id="th1">1장 더</button></div>
         <div class="thand" id="thand"></div><p class="dsp" id="thinfo"></p></div>
+      <div class="box dslots"><h3>내 덱 보관함 <i class="nhot">NEW</i></h3><p class="dsp">지금 덱에 이름을 붙여 여러 개 저장해 두고, 눌러서 바로 불러와요. 내 브라우저에만 저장돼요.</p>
+        <div class="row2"><input class="line" id="dsname" maxlength="20" placeholder="덱 이름 (예: 삼환마 1월)"><button type="button" class="btn" id="dssave">저장</button></div>
+        <div id="dslist"></div></div>
       <div class="box dtools"><h3>덱 가져오기·내보내기</h3><p class="dsp">카페·블로그의 덱 리스트 글, 시뮬레이터(EDOPro 등)의 <b>.ydk 파일</b>을 그대로 붙여 넣으세요. 「3 하루 우라라」, 「하루 우라라 x3」, 영어·일본어 카드 이름도 알아봐요.</p>
         <textarea class="line" id="dimtxt" rows="5" placeholder="메인 덱&#10;3 하루 우라라&#10;증식의 G x2&#10;엑스트라 덱&#10;1 S:P 리틀나이트"></textarea>
         <div class="row2"><button type="button" class="btn" id="dimgo">덱으로 가져오기</button><label class="mini fileb">.ydk 파일 열기<input type="file" id="dimfile" accept=".ydk,.txt" hidden></label><button type="button" class="mini" id="dydk">.ydk로 저장</button></div>
@@ -1287,6 +1291,16 @@ function hashDeck(){const m=location.hash.match(/^#d-([0-9a-z._~]*)$/);if(!m)ret
   const D=deckFrom(m[1]);if(!Object.keys(D.m).length&&!Object.keys(D.e).length&&!Object.keys(D.s).length)return false;
   if(deckCode()!==m[1]){store.set('yp-deck-bak',DECK);DECK=D;saveDeck();$('#dimp').hidden=false}
   renderDeck();show('deck','deck');try{history.replaceState(null,'','#deck')}catch(e){}return true}
+
+/* ---- 내 덱 보관함 ---- */
+let DSL=store.get('yp-decks',[]);
+function dsRender(){const box=$('#dslist');if(!box)return;if(!DSL.length){box.innerHTML='<p class="dsp">아직 저장한 덱이 없어요.</p>';return}
+  box.innerHTML=DSL.map((x,i)=>{const n=Object.values(x.d.m||{}).reduce((a,b)=>a+b,0),en=Object.values(x.d.e||{}).reduce((a,b)=>a+b,0);return '<div class="dsrow"><button type="button" class="cn" data-dsload="'+i+'"><b>'+esc(x.n)+'</b><small>메인 '+n+' · 엑스트라 '+en+' · '+new Date(x.ts).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})+'</small></button><button type="button" class="mini" data-dsdel="'+i+'" aria-label="삭제">✕</button></div>'}).join('')}
+$('#dssave').addEventListener('click',()=>{if(!total('m')&&!total('e')){toast('덱이 비어 있어요');return}const n=($('#dsname').value.trim()||('내 덱 '+(DSL.length+1))).slice(0,20);const j=DSL.findIndex(x=>x.n===n);const it={n,d:JSON.parse(JSON.stringify(DECK)),ts:Date.now()};if(j>=0)DSL[j]=it;else DSL.unshift(it);DSL=DSL.slice(0,30);store.set('yp-decks',DSL);$('#dsname').value='';dsRender();toast((j>=0?'덮어썼어요: ':'저장했어요: ')+n)});
+$('#dslist').addEventListener('click',ev=>{const l=ev.target.closest('[data-dsload]'),d=ev.target.closest('[data-dsdel]');
+  if(l){const x=DSL[+l.dataset.dsload];if(!x)return;store.set('yp-deck-bak',DECK);DECK=JSON.parse(JSON.stringify(x.d));['m','e','s'].forEach(z=>DECK[z]=DECK[z]||{});saveDeck();renderDeck();toast('불러왔어요: '+x.n+' (이전 덱은 자동 백업)')}
+  if(d){const i=+d.dataset.dsdel,x=DSL[i];if(!x)return;DSL.splice(i,1);store.set('yp-decks',DSL);dsRender();toast('보관함에서 지웠어요: '+x.n)}});
+dsRender();
 $('#dundo').addEventListener('click',()=>{const b=store.get('yp-deck-bak',null);if(b){DECK=b;saveDeck();renderDeck()}$('#dimp').hidden=true;toast('원래 덱으로 되돌렸어요')});
 $('#dkeep').addEventListener('click',()=>{$('#dimp').hidden=true});
 $('#dcopy').addEventListener('click',()=>{const t=['m','e','s'].map(z=>{const ids=Object.keys(DECK[z]);if(!ids.length)return '';return (z==='m'?'메인 덱':z==='e'?'엑스트라 덱':'사이드 덱')+' ('+total(z)+')\n'+ids.map(id=>DECK[z][id]+'x '+((BYID.get(+id)||{}).k||id)).join('\n')}).filter(Boolean).join('\n\n');

@@ -380,7 +380,8 @@ def card_page(c):
         def prob(K, n, N=40): return 1 - math.comb(N-K, n)/math.comb(N, n)
         rows = ''.join(f'<tr><td>{K}장</td><td>{prob(K,5)*100:.1f}%</td><td>{prob(K,6)*100:.1f}%</td></tr>' for K in range(1, mx+1))
         ptxt = f'<section class="sec"><h2>덱에 넣으면 첫 패에 올 확률</h2><p class="mute">40장 덱 기준, 1장 이상 뽑을 확률이에요. 금제 때문에 {mx}장까지만 계산했어요.</p><table class="tb sm"><thead><tr><th>넣은 장수</th><th>선공 5장</th><th>후공 6장</th></tr></thead><tbody>{rows}</tbody></table><p><a href="/guide/probability/">확률 계산 원리 보기 →</a></p></section>'
-    alt = ' · '.join(x for x in [k.replace(' ','') if ' ' in k else '', j, en] if x)
+    _ALI = {9455: '증G', 13631: '무포', 9279: '드롤', 8933: '뵐러', 19188: 'S:P 리틀나이트', 14741: '니비루', 13587: '와라시', 20500: '후와로스', 12950: '우라라'}
+    alt = ' · '.join(x for x in [k.replace(' ','') if ' ' in k else '', j, en, ('흔히 「' + _ALI[i] + '」') if i in _ALI else ''] if x)
     _ns = k.replace(' ', '')
     _eff = (TEXTS.get(str(i)) or [''])[0].replace(chr(10), ' ')
     _m = META['cards'].get(str(i)) or {}

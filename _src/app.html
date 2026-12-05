@@ -1161,9 +1161,10 @@ function match(c,q,codeLike){
 /* ---- 효과 문장 검색 ---- */
 let EFX=false,CTX=null;
 $('#fefx').addEventListener('change',async e=>{EFX=e.target.checked;if(EFX&&!CTX){$('#fmeta').textContent='효과 문장을 불러오는 중…';try{CTX=await fetch('/ctext.json').then(r=>r.json())}catch(err){toast('효과 문장을 불러오지 못했어요');EFX=false;e.target.checked=false}}fshow=20;fsearch()});
+const ALIAS={'증g':norm('증식의 G'),'무포':norm('무한포영'),'드롤':norm('드롤 & 로크 버드'),'뵐러':norm('이펙트 뵐러'),'리틀나이트':norm('에스:피 리틀나이트'),'sp리틀나이트':norm('에스:피 리틀나이트'),'s:p리틀나이트':norm('에스:피 리틀나이트')};
 function fsearch(){
   if(!ALL.length)return;
-  const raw=$('#fq').value.trim(),q=norm(raw),kind=$('#fkind').value,attr=$('#fattr').value,ban=$('#fban').value,race=$('#frace').value,lv=$('#flv').value,atk=$('#fatk').value,def=$('#fdef').value,th=THN.get($('#fth').value.trim());
+  const raw=$('#fq').value.trim(),q=(ALIAS[norm(raw).replace(/\s+/g,'')]||norm(raw)),kind=$('#fkind').value,attr=$('#fattr').value,ban=$('#fban').value,race=$('#frace').value,lv=$('#flv').value,atk=$('#fatk').value,def=$('#fdef').value,th=THN.get($('#fth').value.trim());
   const codeLike=/^[a-z0-9]{3,5}(kr\d*)?$/.test(q)&&/\d|kr/.test(q);
   const pass=c=>(ft===''||(ft==='FAV'?FAV.has(c.i):ft==='U'?c.u:c.t===ft))&&(!kind||(c.f||[]).some(x=>x.split('·').includes(kind)))&&(!attr||(c.f||[]).includes(attr))&&(!ban||c.l===ban)&&(!race||(c.f||[])[0]===race)&&(!lv||(c.f||[]).includes(lv))&&(atk===''||(c.s&&c.s[0]!=null&&c.s[0]>=+atk))&&(def===''||(c.s&&c.s[1]!=null&&c.s[1]>=+def))&&(!th||th.has(c.i));
   if(!q){

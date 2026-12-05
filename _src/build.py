@@ -612,8 +612,10 @@ app = app.replace('</head>', '<script type="application/ld+json">' + json.dumps(
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(app)
 
 # ---------- sitemap / robots / rss / ads.txt ----------
+BUILD_DATE = (__import__('datetime').datetime.utcnow() + __import__('datetime').timedelta(hours=9)).strftime('%Y-%m-%d')
+_LM = {f'/guide/{a["slug"]}/': a.get('date', DATE) for a in ARTICLES}
 def urlset(urls):
-    return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + '\n'.join(f'<url><loc>{e(SITE+u)}</loc><lastmod>{DATE}</lastmod></url>' for u in urls) + '\n</urlset>\n'
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + '\n'.join(f'<url><loc>{e(SITE+u)}</loc><lastmod>{_LM.get(u, BUILD_DATE)}</lastmod></url>' for u in urls) + '\n</urlset>\n'
 # ---------- themes ----------
 BYI = {c['i']: c for c in cards if c.get('i')}
 for ko, en, sl, ids in THEMES:

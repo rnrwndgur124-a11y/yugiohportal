@@ -140,3 +140,4 @@ h2{font-weight:700!important}
 .adslot{margin:28px 0 8px;text-align:center;min-height:100px}.adlab{display:block;font-size:11px;color:var(--mute,#888);margin-bottom:4px}.adslot .adp{display:inline-block!important}.adslot .adm{display:none!important}@media(max-width:760px){.adslot .adp{display:none!important}.adslot .adm{display:inline-block!important}}
 .instb{margin:0 0 16px}
 .qsum{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.qsum a{display:flex;flex-direction:column;padding:8px 14px;border:1px solid rgba(229,72,77,.45);border-radius:10px;background:rgba(229,72,77,.08);text-decoration:none;color:inherit;min-width:110px}.qsum a:hover{border-color:#e5484d}.qsum small{font-size:12px;opacity:.75}.qsum b{font-size:18px}
+.phead a.btn:not(.ghost){color:#fff}

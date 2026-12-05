@@ -538,7 +538,7 @@ input,select,textarea{border-radius:6px}
 .dtools textarea{width:100%;min-height:96px;font-size:14px;margin:6px 0}.fileb{cursor:pointer}.thand{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}.thc{display:flex;flex-direction:column;gap:3px;color:inherit;text-decoration:none;font-size:11px;line-height:1.3}.thc .thi{width:100%;aspect-ratio:59/86;object-fit:cover;border-radius:4px}.thc span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}@media(max-width:600px){.thand{grid-template-columns:repeat(3,1fr)}}
 .colrec{margin-top:18px}.crrow{display:grid;grid-template-columns:140px 1fr 46px;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line,#2a2d35)}.crrow small{grid-column:1/-1;color:var(--mute,#aaa);font-size:12.5px}.crbar{height:8px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden}.crbar i{display:block;height:100%;background:#e5484d}.crp{text-align:right;font-weight:700}
 .hact{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 6px}.hact a{display:block;padding:14px 16px;border-radius:12px;background:linear-gradient(135deg,rgba(229,72,77,.22),rgba(229,72,77,.06));border:1px solid rgba(229,72,77,.45);text-decoration:none;color:inherit;transition:transform .12s}.hact a:hover{transform:translateY(-2px);border-color:#e5484d}.hact b{display:block;font-size:17px;margin-bottom:3px}.hact span{font-size:13px;opacity:.8}@media(max-width:720px){.hact{grid-template-columns:1fr}.hact a{padding:12px 14px}}.dnew{font-style:normal;font-size:11px;color:#e5484d;font-weight:800}
-.hmov{display:grid;grid-template-columns:1fr 1fr;gap:14px}.hmov h3{font-size:14px;margin:0 0 6px}.hmov h3.up{color:#e5484d}.hmov h3.dn{color:#3e9bff}.hmov .hl{display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit}.hmov .hl b{margin-left:auto}.hmov .cimg{width:34px;height:auto;border-radius:3px}@media(max-width:720px){.hmov{grid-template-columns:1fr}}
+.hfav .hl{display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit}.hfav .hl b{margin-left:auto}.hfav .cimg{width:30px;height:auto;border-radius:3px}.hmov{display:grid;grid-template-columns:1fr 1fr;gap:14px}.hmov h3{font-size:14px;margin:0 0 6px}.hmov h3.up{color:#e5484d}.hmov h3.dn{color:#3e9bff}.hmov .hl{display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit}.hmov .hl b{margin-left:auto}.hmov .cimg{width:34px;height:auto;border-radius:3px}@media(max-width:720px){.hmov{grid-template-columns:1fr}}
 .dq .dqt{background:rgba(255,255,255,.04);border-left:3px solid #e5484d;padding:12px 14px;border-radius:6px;line-height:1.7;font-size:14.5px}.dqo{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}.dqo .btn{white-space:normal;text-align:left}.dqo .btn.ok{border-color:#2fbf71;background:rgba(47,191,113,.15)}.dqo .btn.ng{border-color:#e5484d;background:rgba(229,72,77,.15)}.dqr b.ok{color:#2fbf71}.dqr b.ng{color:#e5484d}.dqst{font-weight:700;color:#ffb224}@media(max-width:720px){.dqo{grid-template-columns:1fr}}
 </style>
 </head>
@@ -577,6 +577,7 @@ input,select,textarea{border-radius:6px}
     <a class="tile" href="#packs"><span class="tk">팩 발매</span><b id="t-pack">최근 발매</b><span class="td" id="t-packd">한글판 발매 연대표</span></a>
     <a class="tile" href="/guide/"><span class="tk">가이드</span><b>입문·시세·금제</b><span class="td">규칙·덱 레시피·시세, 처음부터 차근차근</span></a>
   </div>
+  <div class="hbox hfav" id="h-fav-box" hidden><div class="hh"><h2>⭐ 내 관심 카드 시세</h2><a href="#cards" id="h-fav-all">관심 카드 전체 →</a></div><p class="hsub" id="h-fav-sub"></p><div id="h-fav"></div></div>
   <div class="hbox hrecent" id="h-recent-box" hidden><div class="hh"><h2>최근 본 카드</h2><button type="button" class="lnk" id="h-recent-clr">기록 지우기</button></div><div class="chips" id="h-recent"></div></div>
   <div class="hgrid">
     <div class="hbox"><div class="hh"><h2>최근 한글판 발매</h2><a href="#packs">전체 보기 →</a></div><div id="h-packs"></div></div>
@@ -1049,7 +1050,15 @@ function movRender(){const sec=$('#h-mov-sec');if(!sec||!PX||!ALL.length)return;
   if(R.length<3)return;const row=([c,p,v])=>'<a class="hl hli" href="#c-'+c.i+'">'+imgTag(c,'cimg')+'<span>'+esc(c.k)+' <span class="m">약 '+W(v)+'원</span></span><b class="cg '+(p>0?'up':'dn')+'">'+(p>0?'▲':'▼')+Math.abs(p).toFixed(1)+'%</b></a>';
   const U=R.filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5),D=R.filter(x=>x[1]<0).sort((a,b)=>a[1]-b[1]).slice(0,5);
   $('#h-up').innerHTML=U.map(row).join('')||'<p class="note">오늘은 3% 이상 오른 카드가 없어요.</p>';$('#h-dn').innerHTML=D.map(row).join('')||'<p class="note">오늘은 3% 이상 내린 카드가 없어요.</p>';sec.hidden=false}
-function hotRender(){const L=hotList();if(!L.length)return;movRender();
+
+/* ---- 관심 카드 시세: 지난 방문 대비 ---- */
+function favRender(){const b=$('#h-fav-box');if(!b||!PX||!ALL.length)return;const ids=[...FAV].filter(id=>BYID.has(id));if(!ids.length){b.hidden=true;return}
+  const last=store.get('yp-favpx',{}),lastD=store.get('yp-favpxd',''),today=kday(0);let ch=0;
+  const rows=ids.map(id=>{const c=BYID.get(id),v=valOf(c);if(!v)return {c,v:null,d:null};const p=last[id];const d=(p&&p!==v[0])?(v[0]-p)/p*100:null;if(d!==null)ch++;return {c,v:v[0],src:v[2],d}}).sort((a,b)=>Math.abs(b.d||0)-Math.abs(a.d||0)).slice(0,8);
+  $('#h-fav').innerHTML=rows.map(x=>'<a class="hl hli" href="#c-'+x.c.i+'">'+imgTag(x.c,'cimg')+'<span>'+esc(x.c.k)+' <span class="m">'+(x.v?(x.src==='해외'?'해외 약 ':'국내 ')+W(x.v)+'원':'시세 없음')+'</span></span>'+(x.d!==null&&Math.abs(x.d)>=0.1?'<b class="cg '+(x.d>0?'up':'dn')+'">'+(x.d>0?'▲':'▼')+Math.abs(x.d).toFixed(1)+'%</b>':'<b class="m">-</b>')+'</a>').join('');
+  $('#h-fav-sub').textContent=lastD?('지난번 확인('+lastD.slice(4,6)+'/'+lastD.slice(6)+') 대비 '+(ch?ch+'장 가격이 바뀌었어요.':'바뀐 가격이 없어요.')):'관심 카드(☆)의 시세를 기억해 두고, 다음에 오면 얼마나 바뀌었는지 알려드려요.';
+  b.hidden=false;if(lastD!==today){const np={};ids.forEach(id=>{const v=valOf(BYID.get(id));if(v)np[id]=v[0]});setTimeout(()=>{store.set('yp-favpx',np);store.set('yp-favpxd',today)},4000)}}
+function hotRender(){const L=hotList();if(!L.length)return;movRender();favRender();
   const h=$('#h-hot');if(h){const P=CARDS.filter(c=>c.kr&&byName(c.n)).sort((a,b)=>b.kr.m-a.kr.m).map(c=>byName(c.n));h.innerHTML=P.slice(0,12).map(hotTile).join('')}
   const a=$('#hotall');if(a){a.innerHTML=L.slice(0,HOTN).map(hotTile).join('');$('#hotmore').hidden=HOTN>=L.length}}
 $('#hotf').addEventListener('click',e=>{const b=e.target.closest('[data-ht]');if(!b)return;HOTF=b.dataset.ht;HOTN=30;document.querySelectorAll('#hotf button').forEach(x=>x.setAttribute('aria-pressed',x===b));hotRender()});
@@ -1154,7 +1163,7 @@ $('#ftabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('#fmore').addEventListener('click',()=>{fshow+=VMODE==='grid'?30:20;frender()});
 document.addEventListener('click',e=>{
   const o=e.target.closest('button[data-o]');if(o&&o.closest('#fres')){const c=FL[+o.dataset.o];c._o=!c._o;frender();return}
-  const f=e.target.closest('[data-fav]');if(f){const id=+f.dataset.fav;FAV.has(id)?FAV.delete(id):FAV.add(id);saveFav();toast(FAV.has(id)?'관심 카드에 담았어요':'관심 카드에서 뺐어요');if(ft==='FAV')fsearch();else frender();if($('#dlg').open)openCard(id,true);return}
+  const f=e.target.closest('[data-fav]');if(f){const id=+f.dataset.fav;FAV.has(id)?FAV.delete(id):FAV.add(id);saveFav();toast(FAV.has(id)?'관심 카드에 담았어요 · 첫 화면에서 시세 변동을 알려드려요':'관심 카드에서 뺐어요');if(ft==='FAV')fsearch();else frender();if($('#dlg').open)openCard(id,true);return}
   const a=e.target.closest('[data-add]');if(a){addDeck(+a.dataset.add);return}
   const op=e.target.closest('[data-open]');if(op){openCard(+op.dataset.open);return}
   const sh=e.target.closest('[data-share]');if(sh){copy(location.href.split('#')[0]+'#c-'+sh.dataset.share,'카드 링크를 복사했어요');return}

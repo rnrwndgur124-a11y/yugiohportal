@@ -1389,6 +1389,7 @@ function route(){
   if(boardRoute(h))return;
   if(/^d-/.test(h)){if(!ALL.length){show('deck','deck');return}if(hashDeck())return}
   if(/^c-\d+$/.test(h)){if(!CURV)show('cards');hashCard();return}
+  if(/^se-/.test(h)){const v=decodeURIComponent(h.slice(3));$('#fq').value=v;fshow=20;loadData();history.replaceState(null,'','#cards');show('cards');$('#fefx').checked=true;EFX=true;(async()=>{if(!CTX){try{CTX=await fetch('/ctext.json').then(r=>r.json())}catch(e){}}const go=()=>{if(ALL.length)fsearch();else setTimeout(go,200)};go()})();return}
   if(/^s-/.test(h)){const v=decodeURIComponent(h.slice(2));$('#fq').value=v;$('#gq').value=v;fshow=20;loadData();history.replaceState(null,'','#cards');show('cards');const go=()=>{if(ALL.length)fsearch();else setTimeout(go,200)};go();return}
   if(VIEWS[h]){show(h);return}
   for(const k in VIEWS)if(VIEWS[k].includes(h)){show(k,h);return}

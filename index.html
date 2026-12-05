@@ -551,6 +551,7 @@ input,select,textarea{border-radius:6px}
 .colrec{margin-top:18px}.crrow{display:grid;grid-template-columns:140px 1fr 46px;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line,#2a2d35)}.crrow small{grid-column:1/-1;color:var(--mute,#aaa);font-size:12.5px}.crbar{height:8px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden}.crbar i{display:block;height:100%;background:#e5484d}.crp{text-align:right;font-weight:700}
 .hact{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 6px}.hact a{display:block;padding:14px 16px;border-radius:12px;background:linear-gradient(135deg,rgba(229,72,77,.22),rgba(229,72,77,.06));border:1px solid rgba(229,72,77,.45);text-decoration:none;color:inherit;transition:transform .12s}.hact a:hover{transform:translateY(-2px);border-color:#e5484d}.hact b{display:block;font-size:17px;margin-bottom:3px}.hact span{font-size:13px;opacity:.8}@media(max-width:720px){.hact{grid-template-columns:1fr}.hact a{padding:12px 14px}}.dnew{font-style:normal;font-size:11px;color:#e5484d;font-weight:800}
 .hmov{display:grid;grid-template-columns:1fr 1fr;gap:14px}.hmov h3{font-size:14px;margin:0 0 6px}.hmov h3.up{color:#e5484d}.hmov h3.dn{color:#3e9bff}.hmov .hl{display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit}.hmov .hl b{margin-left:auto}.hmov .cimg{width:34px;height:auto;border-radius:3px}@media(max-width:720px){.hmov{grid-template-columns:1fr}}
+.dq .dqt{background:rgba(255,255,255,.04);border-left:3px solid #e5484d;padding:12px 14px;border-radius:6px;line-height:1.7;font-size:14.5px}.dqo{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}.dqo .btn{white-space:normal;text-align:left}.dqo .btn.ok{border-color:#2fbf71;background:rgba(47,191,113,.15)}.dqo .btn.ng{border-color:#e5484d;background:rgba(229,72,77,.15)}.dqr b.ok{color:#2fbf71}.dqr b.ng{color:#e5484d}.dqst{font-weight:700;color:#ffb224}@media(max-width:720px){.dqo{grid-template-columns:1fr}}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "유희왕 정보포털", "url": "https://tuzaworld.com/", "inLanguage": "ko", "potentialAction": {"@type": "SearchAction", "target": "https://tuzaworld.com/?q={search_term_string}", "query-input": "required name=search_term_string"}}</script>
 </head>
@@ -587,7 +588,7 @@ input,select,textarea{border-radius:6px}
     <a class="tile" href="#deck"><span class="tk">덱 빌더</span><b id="t-deck">첫 패 확률</b><span class="td">금제 자동 확인, 덱 리스트 복사</span></a>
     <a class="tile" href="#price"><span class="tk">카드 시세</span><b>한판·일판</b><span class="td">번개장터·유유테이 가격 비교</span></a>
     <a class="tile" href="#packs"><span class="tk">팩 발매</span><b id="t-pack">최근 발매</b><span class="td" id="t-packd">한글판 발매 연대표</span></a>
-    <a class="tile" href="/guide/"><span class="tk">가이드</span><b>입문·시세·금제</b><span class="td">처음 시작부터 시세 보는 법까지 8편</span></a>
+    <a class="tile" href="/guide/"><span class="tk">가이드</span><b>입문·시세·금제</b><span class="td">규칙·덱 레시피·시세, 처음부터 차근차근</span></a>
   </div>
   <div class="hbox hrecent" id="h-recent-box" hidden><div class="hh"><h2>최근 본 카드</h2><button type="button" class="lnk" id="h-recent-clr">기록 지우기</button></div><div class="chips" id="h-recent"></div></div>
   <div class="hgrid">
@@ -598,6 +599,7 @@ input,select,textarea{border-radius:6px}
   <section class="hhot htrend"><div class="hh"><h2>지금 많이 찾는 카드 <i class="hbadge">HOT</i></h2><a href="/meta/">대회 채용률 순위 →</a></div><p class="hsub">방문자들이 많이 본 카드와 대회에서 많이 쓰이는 카드를 합쳐 매긴 순위예요.</p><div class="rs gg" id="h-trend"><p class="note">불러오는 중…</p></div></section>
   <section class="hhot"><div class="hh"><h2>인기 카드 시세</h2><a href="#price">시세 전체 보기 →</a></div><p class="hsub">대회 필수 카드와 레전드 카드의 한글판 시세(번개장터 매물 중간값) 순서예요. 카드를 누르면 버전별 가격과 구매처가 나와요.</p><div class="rs gg" id="h-hot"><p class="note">시세를 불러오는 중…</p></div></section>
   <section class="hhot" id="h-mov-sec" hidden><div class="hh"><h2>오늘 시세 변동 <i class="hbadge">매일</i></h2><a href="/rank/price-change/">변동 랭킹 전체 →</a></div><p class="hsub">해외 시세(TCGplayer·Cardmarket) 기준으로 어제보다 3% 이상 오르고 내린 카드예요. 환율 변동분은 빼고 계산해요. 매일 아침 갱신돼요.</p><div class="hmov"><div><h3 class="up">▲ 오른 카드</h3><div id="h-up"></div></div><div><h3 class="dn">▼ 내린 카드</h3><div id="h-dn"></div></div></div></section>
+  <section class="hhot dq" id="dq"><div class="hh"><h2>오늘의 카드 문제 <i class="hbadge">매일</i></h2><span class="dqst" id="dqst"></span></div><p class="hsub">효과 문장을 보고 어떤 카드인지 맞혀 보세요. 매일 자정에 새 문제가 나오고, 연속으로 맞히면 기록이 쌓여요.</p><p class="dqt" id="dqt">불러오는 중…</p><div class="dqo" id="dqo"></div><p class="dqr" id="dqr"></p><a class="lnk" href="/quiz/">10문제 퀴즈 더 풀기 →</a></section>
   <a class="colcta" href="#mycol"><span><small>매일 확인하는 내 카드 가치</small><b>내 카드, 지금 얼마일까?</b><em>가진 카드를 담아두면 총 가치와 어제 대비 변동을 매일 보여드려요</em></span><span class="go">내 컬렉션 →</span></a>
   <section class="hdecks"><div class="hh"><h2>인기 덱</h2><a href="#decks">덱 공유 전체 보기 →</a></div><div class="dlist" id="h-decks"></div></section>
   <div class="cmcta"><a href="#decks"><small>커뮤니티</small><b>덱 공유</b><em>남의 덱 보고, 내 덱 올리고, 그대로 가져가기</em></a><a href="#trade"><small>커뮤니티</small><b>카드 거래</b><em>팝니다·삽니다·교환, 시세와 바로 비교</em></a><a href="#talk"><small>커뮤니티</small><b>토론·질문</b><em>환경 토론, 덱·룰 질문</em></a></div>
@@ -1689,7 +1691,21 @@ async function colRec(){const box=$('#colrec');if(!box)return;if(!ALL.length){lo
   const ids=Object.keys(COL).filter(k=>COL[k]>0);if(!ids.length){box.innerHTML='<p class="note">컬렉션에 카드를 담으면 여기에 덱별 보유율이 나와요.</p>';return}
   const R=RCP.map(r=>{let need=0,have=0,cost=0,miss=[];r.m.concat(r.e).forEach(([id,q])=>{const h=Math.min(q,COL[id]||0);need+=q;have+=h;if(h<q){const c=BYID.get(id),v=c?valOf(c):null;cost+=(v?v[0]:0)*(q-h);if(c)miss.push([c.k,q-h,v?v[0]:0])}});return {r,need,have,pct:need?have/need:0,cost,miss:miss.sort((a,b)=>b[2]*b[1]-a[2]*a[1])}}).sort((a,b)=>b.pct-a.pct||a.cost-b.cost).slice(0,8);
   box.innerHTML=R.map(x=>'<div class="crrow"><a href="/recipe/'+x.r.sl+'/"><b>'+esc(x.r.ko)+'</b></a><span class="crbar"><i style="width:'+Math.round(x.pct*100)+'%"></i></span><span class="crp">'+Math.round(x.pct*100)+'%</span><small>'+x.have+'/'+x.need+'장 · 모자란 카드 약 '+Math.round(x.cost).toLocaleString('ko-KR')+'원'+(x.miss.length?' · 비싼 순: '+x.miss.slice(0,3).map(m=>esc(m[0])+' '+m[1]+'장').join(', '):'')+'</small></div>').join('')+'<p class="note">레시피의 표준 메인·엑스트라 덱 기준이에요. 덱 이름을 누르면 전체 리스트와 덱 빌더 가져오기가 있어요.</p>'}
-homeFill();route();homeDecks();setTimeout(trendRender,300);
+
+/* ---- 오늘의 카드 문제 ---- */
+async function dailyQ(){const box=$('#dq');if(!box)return;let Q;try{Q=await fetch('/quiz.json').then(r=>r.json())}catch(e){box.hidden=true;return}if(!Q||Q.length<10){box.hidden=true;return}
+  const today=kday(0),yest=kday(1);let seed=+today;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+  const ans=Q[Math.floor(rnd()*Q.length)];const pool=Q.filter(x=>x[0]!==ans[0]&&x[2]===ans[2]);const opts=[ans];while(opts.length<4&&pool.length){opts.push(pool.splice(Math.floor(rnd()*pool.length),1)[0])}opts.sort(()=>rnd()-.5);
+  const st=store.get('yp-dq',{d:'',ok:0,s:0,b:0});const done=st.d===today;
+  const showSt=()=>{$('#dqst').textContent=st.s?('🔥 연속 '+st.s+'일'+(st.b>st.s?' · 최고 '+st.b+'일':'')):''};showSt();
+  $('#dqt').textContent=ans[3];
+  $('#dqo').innerHTML=opts.map(o=>'<button type="button" class="btn ghost" data-dqa="'+o[0]+'">'+esc(o[1])+'</button>').join('');
+  const reveal=(pick)=>{document.querySelectorAll('#dqo [data-dqa]').forEach(b=>{b.disabled=true;if(+b.dataset.dqa===ans[0])b.classList.add('ok');else if(+b.dataset.dqa===pick)b.classList.add('ng')});
+    $('#dqr').innerHTML=(pick===ans[0]||(pick==null&&st.ok)?'<b class="ok">정답!</b> ':'<b class="ng">아쉬워요.</b> ')+'정답은 <a href="#c-'+ans[0]+'">'+esc(ans[1])+'</a>. 내일 또 새 문제가 나와요.'};
+  if(done){reveal(null);return}
+  $('#dqo').addEventListener('click',ev=>{const b=ev.target.closest('[data-dqa]');if(!b||st.d===today)return;const pick=+b.dataset.dqa,ok=pick===ans[0];
+    st.s=ok?((st.d===yest&&st.ok)?st.s+1:1):0;st.b=Math.max(st.b||0,st.s);st.d=today;st.ok=ok?1:0;store.set('yp-dq',st);showSt();reveal(pick)})}
+homeFill();route();homeDecks();setTimeout(dailyQ,600);setTimeout(trendRender,300);
 ['#gq','#fq','#dq'].forEach(i=>{const el=$(i);if(el)el.addEventListener('focus',loadData,{once:true})});
 if(!ALL.length){const idle=window.requestIdleCallback||(f=>setTimeout(f,1500));idle(()=>loadData(),{timeout:2500})}
 try{const q0=new URLSearchParams(location.search).get('q');if(q0){$('#fq').value=q0;location.hash='cards'}}catch(e){}

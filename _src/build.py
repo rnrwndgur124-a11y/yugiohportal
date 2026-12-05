@@ -151,7 +151,7 @@ def page(title, desc, path, body, active='', jsonld=None, og_type='website', noi
 <main class="wrap pg">{bc}{body}{adfit_slot() if (not noindex and path not in ("/about/","/privacy/","/terms/","/contact/","/404.html")) else ""}</main>
 <footer><div class="wrap fw"><div class="instb"><button type="button" class="btn" data-install hidden>📱 유희왕 정보포털 앱으로 설치</button><p id="iosinst" class="mute" hidden>아이폰: Safari 아래 공유 버튼 → 「홈 화면에 추가」를 누르세요.</p></div>
 <div><a class="fbrand" href="/">유희왕 정보포털</a><p>카드 검색 · 시세 · 금제 · 덱 빌더 · 팩 발매 정보를 모은 비공식 팬 포털이에요.</p></div>
-<div><p class="fl"><a href="/about/">소개</a><a href="/guide/">가이드</a><a href="/ban/">금제 리스트</a><a href="/meta/">대회 채용률</a><a href="/recipe/">덱 레시피</a><a href="/deck-recommend/">덱 추천</a><a href="/deck-builder/">덱 빌더</a><a href="/hand-calculator/">확률 계산기</a><a href="/life-calculator/">라이프 계산기</a><a href="/structure-deck/">스트럭처 덱</a><a href="/rank/">랭킹</a><a href="/release/">발매 목록</a><a href="/quiz/">카드 퀴즈</a><a href="/packs/">팩별 카드</a><a href="/unreleased/">한판 미발매 카드</a><a href="/theme/">카드군</a><a href="/#decks">덱 공유</a><a href="/#trade">카드 거래</a><a href="/#talk">토론</a><a href="/updates/">업데이트 기록</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/contact/">문의</a></p>
+<div><p class="fl"><a href="/about/">소개</a><a href="/guide/">가이드</a><a href="/ban/">금제 리스트</a><a href="/meta/">대회 채용률</a><a href="/recipe/">덱 레시피</a><a href="/deck-recommend/">덱 추천</a><a href="/deck-builder/">덱 빌더</a><a href="/hand-calculator/">확률 계산기</a><a href="/life-calculator/">라이프 계산기</a><a href="/pack-sim/">팩 시뮬레이터</a><a href="/structure-deck/">스트럭처 덱</a><a href="/rank/">랭킹</a><a href="/release/">발매 목록</a><a href="/quiz/">카드 퀴즈</a><a href="/packs/">팩별 카드</a><a href="/unreleased/">한판 미발매 카드</a><a href="/theme/">카드군</a><a href="/#decks">덱 공유</a><a href="/#trade">카드 거래</a><a href="/#talk">토론</a><a href="/updates/">업데이트 기록</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/contact/">문의</a></p>
 <p>이 사이트는 코나미 및 권리자와 관계없는 비공식 팬 사이트예요. 카드 그림은 YGOPRODeck에서 받아 참고용으로 보여주며, 저작권자가 요청하면 바로 내려요. 시세는 조사일 기준 참고 정보이며 실제 거래가와 다를 수 있어요.</p>
 <p>카드 데이터 · <a href="https://github.com/DawnbrandBots/yaml-yugi" rel="noopener">YAML Yugi</a> (AGPL-3.0), 가공 데이터 <a href="/cards.json">cards.json</a> 공개 · 유희왕 관련 명칭의 권리는 ©Studio Dice/SHUEISHA, TV TOKYO, KONAMI에 있어요.</p></div>
 <p class="credit">카드 이름·이미지의 저작권은 ©Studio Dice/SHUEISHA, TV TOKYO, KONAMI에 있어요. 이미지 삭제를 원하시면 <a href="/contact/">문의</a>로 알려주세요.</p></div></footer><script src="/assets/price.js?v={VPRICE}" defer></script><script src="/assets/stats.js?v={VSTATS}" defer></script>
@@ -439,7 +439,7 @@ for p, rows in packs.items():
     body = f'''<header class="phead"><p class="kick">팩 코드 {e(p)}{" · 한글판 " + dt + " 발매" if dt else ""}</p><h1>{e(nm)} 수록 카드 목록</h1>
 <p class="lead2">{e(nm)}({e(p)})에 들어 있는 한글판 카드 {uniq}종을 카드 번호 순으로 정리했어요. 카드 이름을 누르면 시세와 금제, 다른 수록 버전을 볼 수 있어요.</p></header>
 {cp_block([(cp_pack_query(p), '쿠팡에서 이 상품 보기')]) if uniq >= 3 else ''}<table class="tb"><thead><tr><th>카드 번호</th><th>카드 이름</th><th>레어도</th></tr></thead><tbody>{trs}</tbody></table>
-{_packhot(rows)}<section class="sec"><h2>레어도 구성</h2><p>{e(' · '.join(f'{k2} {v2}장' for k2, v2 in __import__('collections').Counter(r or '레어도 미상' for _, _, _, r in rows).most_common()))}</p></section>
+{(f'<p class="acts"><a class="btn" href="/pack-sim/?p={p}">이 팩 까보기 · 개봉 시뮬레이터</a></p>' if p in ('BETB', 'CORI', 'BLZD', 'BPRO', 'DOOD', 'DUAD') else '')}{_packhot(rows)}<section class="sec"><h2>레어도 구성</h2><p>{e(' · '.join(f'{k2} {v2}장' for k2, v2 in __import__('collections').Counter(r or '레어도 미상' for _, _, _, r in rows).most_common()))}</p></section>
 {('<section class="sec"><h2>수록 카드 효과 미리보기</h2>' + eff_list([BYID[x] for x in dict.fromkeys(r[1] for r in rows) if x in BYID]) + '</section>') if eff_list([BYID[x] for x in dict.fromkeys(r[1] for r in rows) if x in BYID]) else ''}'''
     write(f'/pack/{p}/', page((f'유희왕 {nm} ({p})' if nm != p else f'유희왕 {p}') + ' 수록 카드 목록·시세·레어도 | 유희왕 정보포털', f'{nm}({p}) 한글판 수록 카드 {uniq}종 목록. 카드 번호, 레어도, 시세 바로가기.', f'/pack/{p}/', body, active='news', crumbs=[('홈','/'),('팩별 카드','/packs/'),(f'{nm}', f'/pack/{p}/')], noindex=uniq < 3))
 
@@ -1053,6 +1053,65 @@ _tool('/life-calculator/', '유희왕 라이프 계산기 · LP 계산기 (설�
    ('기록이 사라지지 않나요?', 'LP, 턴, 기록이 이 기기 브라우저에 자동 저장돼요. 새로고침하거나 다른 페이지에 갔다 와도 이어져요. 다른 기기와는 공유되지 않아요.'),
    ('대회 타이머는 몇 분인가요?', '대회마다 달라요. 40·45·50·30분 중 골라 쓰고, 정확한 시간은 대회 운영 안내를 따르세요.')],
   extra=_LPX)
+# ---------- /pack-sim/ 팩 개봉 시뮬레이터 ----------
+_PSC = ['BETB', 'CORI', 'BLZD', 'BPRO', 'DOOD', 'DUAD']
+_PSD = []
+_pxx = PRICES.get('p') or {}; _mcc = META.get('cards', {}); _Noo = (META.get('n') or {}).get('o') or 1
+_kpd = {}
+for _d, _cat, _nm in (KPACKS or []):
+    _cc = next((c2 for c2, n2 in PCODE_KO.items() if n2 == _nm), None)
+    if _cc: _kpd.setdefault(_cc, _d.replace('/', '.'))
+for code in _PSC:
+    L = packs.get(code) or []
+    if not L: continue
+    seen = set(); cl = []
+    for num, cid, nm, rar in L:
+        if cid in seen or cid not in BYID: continue
+        seen.add(cid); segs = [x.strip() for x in (rar or '').split('/')]
+        base = segs[0] if segs and segs[0] in ('노멀', '레어', '슈퍼', '울트라', '얼티미트') else '노멀'
+        fl = ('s' if '시크릿' in segs else '') + ('p' if '프리즈매틱 시크릿' in segs else '')
+        u = (_mcc.get(str(cid)) or {}).get('o')
+        cl.append([cid, BYID[cid]['k'], base, fl, int((_pxx.get(str(cid)) or [0])[0]), round(u[0] / _Noo * 100) if u else 0])
+    if sum(1 for x in cl if x[2] == '노멀') >= 20:
+        _PSD.append({'c': code, 'n': pname(code), 'd': _kpd.get(code, ''), 'cards': cl})
+if _PSD:
+    json.dump({'d': PRICES.get('d', ''), 'packs': _PSD}, open(os.path.join(OUT, 'packsim.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+    PACKSIM = {p['c'] for p in _PSD}
+    _opts = ''.join(f'<option value="{p["c"]}">{e(p["n"])} ({p["c"]}{" · " + p["d"] if p["d"] else ""})</option>' for p in _PSD)
+    _PSX = '''<section class="psim" id="psim"><div class="psctl"><select id="pssel" aria-label="팩 고르기">''' + _opts + '''</select><div class="row2"><button type="button" class="btn" data-open="1">1팩 까기</button><button type="button" class="btn ghost" data-open="10">10팩</button><button type="button" class="btn ghost" data-open="30">30팩</button></div></div>
+<div class="pssum" id="pssum"></div><div class="psgrid" id="psgrid"><p class="mute">팩을 고르고 「1팩 까기」를 눌러 보세요.</p></div><p class="mute" id="pslife"></p></section>
+<script>(function(){var D=null,cur=null,life={};try{life=JSON.parse(localStorage.getItem('yp-psim'))||{}}catch(e){}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+var RC={'노멀':'r0','레어':'r1','슈퍼':'r2','울트라':'r3','얼티미트':'r4','시크릿':'r5','프리즈매틱 시크릿':'r6'};
+function one(P){var N=P.cards.filter(function(c){return c[2]==='노멀'}),out=[];for(var i=0;i<4;i++)out.push([pick(N),'노멀']);
+var S=P.cards.filter(function(c){return c[3].indexOf('s')>=0}),Q=P.cards.filter(function(c){return c[3].indexOf('p')>=0}),x=Math.random();
+if(Q.length&&x<0.02)out.push([pick(Q),'프리즈매틱 시크릿']);else if(S.length&&x<0.09)out.push([pick(S),'시크릿']);
+else{var W=[['레어',.60],['슈퍼',.22],['울트라',.14],['얼티미트',.04]].filter(function(w){return P.cards.some(function(c){return c[2]===w[0]})}),tot=W.reduce(function(a,w){return a+w[1]},0),y=Math.random()*tot,t=W[0][0];
+for(var j=0;j<W.length;j++){if(y<W[j][1]){t=W[j][0];break}y-=W[j][1]}out.push([pick(P.cards.filter(function(c){return c[2]===t})),t])}return out}
+function run(n){if(!D)return;var P=D.packs.find(function(p){return p.c===document.getElementById('pssel').value});if(!P)return;var all=[];for(var i=0;i<n;i++)all=all.concat(one(P));
+var hits=all.filter(function(x){return x[1]!=='노멀'}),show=n===1?all:hits.slice().sort(function(a,b){return Object.keys(RC).indexOf(b[1])-Object.keys(RC).indexOf(a[1])||b[0][4]-a[0][4]});
+var cnt={};all.forEach(function(x){cnt[x[1]]=(cnt[x[1]]||0)+1});var val=all.reduce(function(a,x){return a+x[0][4]},0),meta=all.filter(function(x){return x[0][5]>=10});
+var best=all.slice().sort(function(a,b){return b[0][4]-a[0][4]})[0];
+document.getElementById('pssum').innerHTML='<b>'+n+'팩 '+all.length+'장</b> · '+Object.keys(RC).filter(function(k){return cnt[k]}).map(function(k){return '<span class="rb '+RC[k]+'">'+k+' '+cnt[k]+'</span>'}).join(' ')+'<br>뽑은 카드 해외 시세 합계 약 <b>'+val.toLocaleString('ko-KR')+'원</b>'+(meta.length?' · 대회에서 쓰는 카드 <b>'+meta.length+'장</b>':'')+(best&&best[0][4]?' · 가장 비싼 카드 <a href="/card/'+best[0][0]+'/">'+esc(best[0][1])+'</a>':'');
+document.getElementById('psgrid').innerHTML=(n>1?'<p class="mute">레어 이상만 모아서 보여줘요 ('+hits.length+'장).</p>':'')+'<div class="psc">'+show.map(function(x,i){var c=x[0];return '<a class="pcard '+RC[x[1]]+'" href="/card/'+c[0]+'/" style="animation-delay:'+Math.min(i,20)*60+'ms"><img src="/img/'+c[0]+'.jpg" alt="'+esc(c[1])+'" loading="lazy" onerror="this.style.visibility=\\'hidden\\'"><span class="rb '+RC[x[1]]+'">'+x[1]+'</span><b>'+esc(c[1])+'</b><small>'+(c[4]?'약 '+c[4].toLocaleString('ko-KR')+'원':'시세 없음')+(c[5]>=10?' · 대회 '+c[5]+'%':'')+'</small></a>'}).join('')+'</div>';
+life.n=(life.n||0)+n;if(best&&(!life.b||best[0][4]>life.b[2]))life.b=[best[0][0],best[0][1],best[0][4]];try{localStorage.setItem('yp-psim',JSON.stringify(life))}catch(e){}lifeShow()}
+function lifeShow(){document.getElementById('pslife').innerHTML=life.n?'지금까지 이 기기에서 깐 팩 '+life.n.toLocaleString('ko-KR')+'개'+(life.b?' · 최고 기록 <a href="/card/'+life.b[0]+'/">'+esc(life.b[1])+'</a> (약 '+Number(life.b[2]).toLocaleString('ko-KR')+'원)':''):''}
+document.querySelectorAll('[data-open]').forEach(function(b){b.addEventListener('click',function(){var n=+b.dataset.open;if(D)run(n);else fetch('/packsim.json').then(function(r){return r.json()}).then(function(j){D=j;run(n)})})});
+try{var q=new URLSearchParams(location.search).get('p');if(q)document.getElementById('pssel').value=q}catch(e){}lifeShow()})();</script>'''
+    _tool('/pack-sim/', '유희왕 팩 개봉 시뮬레이터 · 한글판 부스터 팩 까기 (비욘드 더 브레이브·카오스 오리진즈 등) | 유희왕 정보포털',
+      f'유희왕 한글판 부스터 팩 개봉 시뮬레이터: {", ".join(p["n"] for p in _PSD[:3])} 등 {len(_PSD)}개 팩을 1팩·10팩·30팩씩 까 보고, 뽑은 카드의 레어도와 시세, 대회에서 쓰는 카드인지 확인. 무료, 가입 없이.',
+      '유희왕 팩 개봉 시뮬레이터', '도구 · 재미용', f'한글판 정규 부스터 {len(_PSD)}종의 실제 수록 카드와 레어도로 팩을 까 봐요. 진짜 팩을 사기 전에 어떤 카드가 들어 있는지, 대회에서 쓰는 카드가 몇 장인지 감을 잡아 보세요.',
+      '',
+      [('이 시뮬레이터의 규칙', '<ul><li>1팩은 5장(노멀 4장 + 레어 이상 1장)으로 가정해요.</li><li>레어 이상 칸은 레어 60% · 슈퍼 22% · 울트라 14% · 얼티미트 4% 비율로 고르고, 시크릿 버전이 있는 카드는 7%, 프리즈매틱 시크릿 버전이 있는 카드는 2% 확률로 그 레어도가 나와요.</li><li><b>공식 봉입률은 공개되지 않아서 이 사이트가 정한 대략적인 값이에요.</b> 실제 팩 구성과 확률은 다를 수 있으니 재미로만 봐 주세요.</li><li>시세는 그 카드의 가장 싼 버전 해외 시세(원화 환산)예요. 레어도가 높은 버전은 실제로 훨씬 비쌀 수 있어요.</li></ul>'),
+       ('수록 팩', '<ul>' + ''.join(f'<li><a href="/pack/{p["c"]}/">{e(p["n"])}</a> ({p["c"]}{", " + p["d"] + " 발매" if p["d"] else ""}) · 카드 {len(p["cards"])}종 · 대회에서 쓰는 카드 {sum(1 for x in p["cards"] if x[5] >= 10)}종</li>' for p in _PSD) + '</ul>'),
+       ('팩을 살까, 싱글을 살까', '<p>원하는 카드가 정해져 있다면 보통 <b>싱글(한 장씩)</b>로 사는 게 싸요. 팩은 어떤 카드가 나올지 모르기 때문이에요. 필요한 카드 값은 <a href="/deck-price/">덱 가격 계산</a>과 카드 페이지 시세로 먼저 확인하세요. 팩은 즐기려고 까는 거라고 생각하면 마음이 편해요.</p>')],
+      [('실제 팩 확률과 같나요?', '아니요. 코나미가 봉입률을 공개하지 않아서 대략적인 값으로 만들었어요. 실제 구매 판단에는 쓰지 마세요.'),
+       ('기록이 남나요?', '이 기기에서 깐 팩 수와 가장 비싼 카드 기록이 브라우저에 저장돼요.')],
+      extra=_PSX)
+else:
+    PACKSIM = set()
+
 # ---------- /ban/history/ 금제 변경 이력 (공식 리미트 레귤레이션) ----------
 _BH = json.load(open(os.path.join(BUILD, 'ban_history.json'))) if os.path.exists(os.path.join(BUILD, 'ban_history.json')) else None
 if _BH:
@@ -1151,7 +1210,7 @@ for idx, a in enumerate(ARTICLES):
     body = f'<article class="prose"><p class="kick">가이드 · {a.get('date',DATE).replace('-','.')} · 유희왕 정보포털 편집부</p><h1>{e(a["title"])}</h1>{a["body"]}{guide_extra(a["slug"])}<aside class="sec"><h2>다른 가이드</h2><ul>{others}</ul></aside></article>'
     write(f'/guide/{a["slug"]}/', page(a['title'] + ' | 유희왕 정보포털', a['desc'], f'/guide/{a["slug"]}/', body, active='guide', jsonld=ld, og_type='article', crumbs=[('홈','/'),('가이드','/guide/'),(a['title'], f'/guide/{a["slug"]}/')]))
 
-main_urls = ['/', '/meta/', '/deck-recommend/', '/structure-deck/', '/deck-builder/', '/hand-calculator/', '/ydk/', '/deck-price/', '/life-calculator/', '/ban/history/', '/release/', '/quiz/', '/rank/'] + [u for u, _, _ in RANKS if u.startswith('/rank/')] + ['/recipe/'] + [f'/recipe/{r[1]}/' for r in RECIPES] + [ '/ban/', '/packs/', '/unreleased/', '/theme/', '/community/', '/updates/', '/guide/'] + [f'/theme/{x[2]}/' for x in THEMES] + [f'/guide/{a["slug"]}/' for a in ARTICLES] + ['/about/', '/contact/', '/privacy/', '/terms/']
+main_urls = ['/', '/meta/', '/deck-recommend/', '/structure-deck/', '/deck-builder/', '/hand-calculator/', '/ydk/', '/deck-price/', '/life-calculator/', '/pack-sim/', '/ban/history/', '/release/', '/quiz/', '/rank/'] + [u for u, _, _ in RANKS if u.startswith('/rank/')] + ['/recipe/'] + [f'/recipe/{r[1]}/' for r in RECIPES] + [ '/ban/', '/packs/', '/unreleased/', '/theme/', '/community/', '/updates/', '/guide/'] + [f'/theme/{x[2]}/' for x in THEMES] + [f'/guide/{a["slug"]}/' for a in ARTICLES] + ['/about/', '/contact/', '/privacy/', '/terms/']
 open(os.path.join(OUT,'sitemap-main.xml'),'w').write(urlset(main_urls))
 open(os.path.join(OUT,'sitemap-packs.xml'),'w').write(urlset([f'/pack/{p}/' for p in sorted(packs) if len({r[1] for r in packs[p]}) >= 3]))
 card_urls = [f'/card/{c["i"]}/' for c in cards if c.get('i') and not is_thin(c)]

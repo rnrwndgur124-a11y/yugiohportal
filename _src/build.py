@@ -1057,7 +1057,7 @@ _LPX = '''<section class="lpc" id="lpc" aria-label="라이프 포인트 계산�
 <div class="lpacts"><button type="button" class="lpminus" data-op="-">− 데미지</button><button type="button" class="lpplus" data-op="+">＋ 회복</button><button type="button" data-op="half">½ 절반</button><button type="button" id="lpundo">↶ 되돌리기</button><button type="button" id="lpnew">새 듀얼</button></div>
 </div>
 <div class="lpopt"><label><input type="checkbox" id="lpflip"> 마주 보고 쓰기 (위쪽 숫자 뒤집기)</label><label>시작 LP <select id="lpstart"><option>8000</option><option>4000</option><option>16000</option></select></label><label>타이머 <select id="lptmin"><option value="40">40분</option><option value="45">45분</option><option value="50">50분</option><option value="30">30분</option></select></label></div>
-<details class="lplogw"><summary>기록 보기</summary><ol id="lplog"></ol></details>
+<p class="lprec" id="lprec"></p><details class="lplogw"><summary>기록 보기</summary><ol id="lplog"></ol></details>
 </section>
 <script>(function(){var K='yp-lp',S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 if(!S||!S.lp)S={lp:[8000,8000],nm:['플레이어 1','플레이어 2'],st:8000,turn:1,log:[],hist:[],flip:false,tmin:40,tend:0,tleft:2400};
@@ -1070,7 +1070,7 @@ function render(skip){[0,1].forEach(function(i){var p=g('lpp'+i);if(skip!==i)set
 g('lpp0').classList.toggle('flip',!!S.flip);g('lpc').classList.toggle('fl',!!S.flip);g('lpflip').checked=!!S.flip;g('lpstart').value=String(S.st);g('lptmin').value=String(S.tmin||40);
 g('lptgt').textContent=S.nm[tgt]+'에게';g('lpamt').textContent=amt?Number(amt).toLocaleString('ko-KR'):'0';g('lpturn').textContent=S.turn;
 g('lplog').innerHTML=S.log.slice(-60).reverse().map(function(x){return '<li>'+esc(x)+'</li>'}).join('');
-var w=S.lp[0]<=0?1:(S.lp[1]<=0?0:-1);g('lpwin').hidden=w<0;if(w>=0)g('lpwin').textContent='🏆 '+S.nm[w]+' 승리! (턴 '+S.turn+')'}
+var rk=S.nm[0]+' vs '+S.nm[1],rr=(S.rec||{})[rk];g('lprec').textContent=rr?('전적 · '+S.nm[0]+' '+rr[0]+'승 : '+rr[1]+'승 '+S.nm[1]+' (이 기기, 이름 기준)'):'';var w=S.lp[0]<=0?1:(S.lp[1]<=0?0:-1);g('lpwin').hidden=w<0;if(w>=0)g('lpwin').textContent='🏆 '+S.nm[w]+' 승리! (턴 '+S.turn+')'}
 function push(){S.hist.push(JSON.stringify({lp:S.lp,turn:S.turn,log:S.log}));if(S.hist.length>80)S.hist.shift()}
 function delta(i,d){var el=g('lpd'+i);el.textContent=(d>0?'+':'')+d.toLocaleString('ko-KR');el.className='lpd on '+(d<0?'dn':'up');clearTimeout(el._t);el._t=setTimeout(function(){el.className='lpd'},1600)}
 function act(op){var v=parseInt(amt||'0',10),old=S.lp[tgt],nv=old;
@@ -1085,7 +1085,7 @@ if(k==='C')amt='';else if(k==='B')amt=amt.slice(0,-1);else if((amt+k).length<=6)
 document.querySelector('.lpacts').addEventListener('click',function(e){var b=e.target.closest('[data-op]');if(b)act(b.dataset.op)});
 g('lpundo').addEventListener('click',function(){var h=S.hist.pop();if(!h){msg('되돌릴 기록이 없어요.');return}var o=JSON.parse(h);S.lp=o.lp;S.turn=o.turn;S.log=o.log;save();render();msg('한 단계 되돌렸어요.')});
 g('lpnew').addEventListener('click',function(){var b=this;if(Date.now()-newArm>3000){newArm=Date.now();b.textContent='한 번 더 누르면 시작';setTimeout(function(){b.textContent='새 듀얼'},3000);return}
-push();S.lp=[S.st,S.st];S.turn=1;S.log=S.log.concat(['── 새 듀얼 (LP '+S.st+') ──']);S.tend=0;S.tleft=(S.tmin||40)*60;amt='';b.textContent='새 듀얼';newArm=0;save();render();tick();msg('새 듀얼을 시작했어요. 행운을 빌어요!')});
+var w0=S.lp[0]<=0?1:(S.lp[1]<=0?0:-1);if(w0>=0){S.rec=S.rec||{};var kk=S.nm[0]+' vs '+S.nm[1];var r=S.rec[kk]||[0,0];r[w0]++;S.rec[kk]=r}push();S.lp=[S.st,S.st];S.turn=1;S.log=S.log.concat(['── 새 듀얼 (LP '+S.st+') ──']);S.tend=0;S.tleft=(S.tmin||40)*60;amt='';b.textContent='새 듀얼';newArm=0;save();render();tick();msg('새 듀얼을 시작했어요. 행운을 빌어요!')});
 g('lptp').addEventListener('click',function(){push();S.turn++;S.log=S.log.concat(['── 턴 '+S.turn+' ──']);save();render()});
 g('lptm').addEventListener('click',function(){if(S.turn>1){push();S.turn--;save();render()}});
 g('lpcoin').addEventListener('click',function(){var r=Math.random()<.5?'앞면':'뒷면';S.log=S.log.concat(['동전: '+r]);save();render();msg('🪙 동전 결과: '+r)});

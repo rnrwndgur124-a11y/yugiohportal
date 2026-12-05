@@ -546,6 +546,7 @@ input,select,textarea{border-radius:6px}
 .fefx{display:flex;align-items:center;gap:8px;margin:8px 2px 4px;font-size:14px;cursor:pointer}.fefx small{color:var(--mute,#a39b97);font-size:12.5px}
 .dht{font-size:13px;color:#cfc9c6}.dht a{color:var(--red2,#ff6b6b)}
 .colbulk{margin:14px 0;border:1px solid var(--line2,#2a2d35);border-radius:10px;padding:10px 14px}.colbulk summary{cursor:pointer;font-weight:700}.colbulk textarea{width:100%;margin:8px 0}
+.tdk{display:flex;gap:16px;align-items:center;padding:14px;border:1px solid var(--line2,#2a2d35);border-radius:12px;text-decoration:none;color:inherit;background:rgba(255,255,255,.03)}.tdk:hover{border-color:#e5484d}.tdi{display:flex;gap:6px;flex-shrink:0}.tdi .cimg{width:58px;height:auto;border-radius:4px}.tdt{display:flex;flex-direction:column;gap:3px}.tdt b{font-size:19px}.tdt small{color:var(--mute,#a39b97);font-size:13px}.tdt em{font-style:normal;color:#e5484d;font-size:14px;margin-top:4px}@media(max-width:600px){.tdk{flex-direction:column;align-items:flex-start}.tdi .cimg{width:64px}}
 </style>
 </head>
 <body>
@@ -601,6 +602,7 @@ input,select,textarea{border-radius:6px}
   <section class="hhot htrend"><div class="hh"><h2>지금 많이 찾는 카드 <i class="hbadge">HOT</i></h2><a href="/meta/">대회 채용률 순위 →</a></div><p class="hsub">방문자들이 많이 본 카드와 대회에서 많이 쓰이는 카드를 합쳐 매긴 순위예요.</p><div class="rs gg" id="h-trend"><p class="note">불러오는 중…</p></div></section>
   <section class="hhot"><div class="hh"><h2>인기 카드 시세</h2><a href="#price">시세 전체 보기 →</a></div><p class="hsub">대회 필수 카드와 레전드 카드의 한글판 시세(번개장터 매물 중간값) 순서예요. 카드를 누르면 버전별 가격과 구매처가 나와요.</p><div class="rs gg" id="h-hot"><p class="note">시세를 불러오는 중…</p></div></section>
   <section class="hhot" id="h-mov-sec" hidden><div class="hh"><h2>오늘 시세 변동 <i class="hbadge">매일</i></h2><a href="/rank/price-change/">변동 랭킹 전체 →</a></div><p class="hsub">해외 시세(TCGplayer·Cardmarket) 기준으로 어제보다 3% 이상 오르고 내린 카드예요. 환율 변동분은 빼고 계산해요. 매일 아침 갱신돼요.</p><div class="hmov"><div><h3 class="up">▲ 오른 카드</h3><div id="h-up"></div></div><div><h3 class="dn">▼ 내린 카드</h3><div id="h-dn"></div></div></div></section>
+  <section class="hhot tdeck" id="tdeck" hidden><div class="hh"><h2>오늘의 추천 덱 <i class="hbadge">매일</i></h2><a href="/deck-recommend/">덱 추천 전체 →</a></div><div id="tdeckb"></div></section>
   <section class="hhot dq" id="dq"><div class="hh"><h2>오늘의 카드 문제 <i class="hbadge">매일</i></h2><span class="dqst" id="dqst"></span></div><p class="hsub">효과 문장을 보고 어떤 카드인지 맞혀 보세요. 매일 자정에 새 문제가 나오고, 연속으로 맞히면 기록이 쌓여요.</p><p class="dqt" id="dqt">불러오는 중…</p><div class="dqo" id="dqo"></div><p class="dqr" id="dqr"></p><a class="lnk" href="/quiz/">10문제 퀴즈 더 풀기 →</a></section>
   <a class="colcta" href="#mycol"><span><small>매일 확인하는 내 카드 가치</small><b>내 카드, 지금 얼마일까?</b><em>가진 카드를 담아두면 총 가치와 어제 대비 변동을 매일 보여드려요</em></span><span class="go">내 컬렉션 →</span></a>
   <section class="hdecks"><div class="hh"><h2>인기 덱</h2><a href="#decks">덱 공유 전체 보기 →</a></div><div class="dlist" id="h-decks"></div></section>
@@ -1738,6 +1740,13 @@ async function colRec(){const box=$('#colrec');if(!box)return;if(!ALL.length){lo
   const R=RCP.map(r=>{let need=0,have=0,cost=0,miss=[];r.m.concat(r.e).forEach(([id,q])=>{const h=Math.min(q,COL[id]||0);need+=q;have+=h;if(h<q){const c=BYID.get(id),v=c?valOf(c):null;cost+=(v?v[0]:0)*(q-h);if(c)miss.push([c.k,q-h,v?v[0]:0])}});return {r,need,have,pct:need?have/need:0,cost,miss:miss.sort((a,b)=>b[2]*b[1]-a[2]*a[1])}}).sort((a,b)=>b.pct-a.pct||a.cost-b.cost).slice(0,8);
   box.innerHTML=R.map(x=>'<div class="crrow"><a href="/recipe/'+x.r.sl+'/"><b>'+esc(x.r.ko)+'</b></a><span class="crbar"><i style="width:'+Math.round(x.pct*100)+'%"></i></span><span class="crp">'+Math.round(x.pct*100)+'%</span><small>'+x.have+'/'+x.need+'장 · 모자란 카드 약 '+Math.round(x.cost).toLocaleString('ko-KR')+'원'+(x.miss.length?' · 비싼 순: '+x.miss.slice(0,3).map(m=>esc(m[0])+' '+m[1]+'장').join(', '):'')+'</small></div>').join('')+'<p class="note">레시피의 표준 메인·엑스트라 덱 기준이에요. 덱 이름을 누르면 전체 리스트와 덱 빌더 가져오기가 있어요.</p>'}
 
+
+/* ---- 오늘의 추천 덱 ---- */
+async function todayDeck(){const sec=$('#tdeck');if(!sec)return;let R;try{R=await fetch('/recipes.json').then(r=>r.json())}catch(e){return}if(!R||!R.length)return;
+  if(!ALL.length){loadData();await new Promise(r=>{const t=setInterval(()=>{if(ALL.length){clearInterval(t);r()}},200);setTimeout(()=>{clearInterval(t);r()},9000)})}if(!ALL.length)return;
+  const d=+kday(0),x=R[d%R.length],ids=x.m.map(v=>v[0]).filter(id=>BYID.has(id));const key=ids.filter(id=>![12950,9455,8933,11708,13587,9279,14741,13631,20500,20206].includes(id)).slice(0,4);
+  const tot=x.m.reduce((a,v)=>a+v[1],0)+x.e.reduce((a,v)=>a+v[1],0);let val=0;x.m.concat(x.e).forEach(v=>{const c=BYID.get(v[0]),p=c?valOf(c):null;if(p)val+=p[0]*v[1]});
+  $('#tdeckb').innerHTML='<a class="tdk" href="/recipe/'+x.sl+'/"><span class="tdi">'+key.map(id=>imgTag(BYID.get(id),'cimg')).join('')+'</span><span class="tdt"><b>'+esc(x.ko)+'</b><small>대회 상위권 '+x.n+'덱으로 만든 표준 레시피 · '+tot+'장 · 약 '+W(val)+'원</small><small>핵심: '+key.map(id=>esc(BYID.get(id).k)).join(', ')+'</small><em>레시피 보고 첫 패 뽑아보기 →</em></span></a>';sec.hidden=false}
 /* ---- 오늘의 카드 문제 ---- */
 async function dailyQ(){const box=$('#dq');if(!box)return;let Q;try{Q=await fetch('/quiz.json').then(r=>r.json())}catch(e){box.hidden=true;return}if(!Q||Q.length<10){box.hidden=true;return}
   const today=kday(0),yest=kday(1);let seed=+today;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
@@ -1751,7 +1760,7 @@ async function dailyQ(){const box=$('#dq');if(!box)return;let Q;try{Q=await fetc
   if(done){reveal(null);return}
   $('#dqo').addEventListener('click',ev=>{const b=ev.target.closest('[data-dqa]');if(!b||st.d===today)return;const pick=+b.dataset.dqa,ok=pick===ans[0];
     st.s=ok?((st.d===yest&&st.ok)?st.s+1:1):0;st.b=Math.max(st.b||0,st.s);st.d=today;st.ok=ok?1:0;store.set('yp-dq',st);showSt();reveal(pick)})}
-homeFill();route();homeDecks();setTimeout(dailyQ,600);setTimeout(trendRender,300);
+homeFill();route();homeDecks();setTimeout(dailyQ,600);setTimeout(todayDeck,900);setTimeout(trendRender,300);
 ['#gq','#fq','#dq'].forEach(i=>{const el=$(i);if(el)el.addEventListener('focus',loadData,{once:true})});
 if(!ALL.length){const idle=window.requestIdleCallback||(f=>setTimeout(f,1500));idle(()=>loadData(),{timeout:2500})}
 try{const q0=new URLSearchParams(location.search).get('q');if(q0){$('#fq').value=q0;location.hash='cards'}}catch(e){}

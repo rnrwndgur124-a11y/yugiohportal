@@ -17,6 +17,36 @@ def get(url, binary=False, tries=3):
             if t == tries - 1: raise
             time.sleep(5 * (t + 1))
 
+
+# 시세 기록(price_hist/0~15.json, 카드 번호 % 16): {"d": [날짜...], "p": {konami_id: [날짜별 원 또는 null]}}
+# 기록 대상은 이미 기록 중인 카드. 같은 날 다시 돌면 그날 값만 바꾼다. 최근 400일만 보관.
+def append_hist(prices, day):
+    hd = os.path.join(ROOT, 'price_hist')
+    if not os.path.isdir(hd): return
+    for b in range(16):
+        fp = os.path.join(hd, f'{b}.json')
+        if not os.path.exists(fp): continue
+        H = json.load(open(fp))
+        if H['d'] and H['d'][-1] == day:
+            for k, a in H['p'].items():
+                v = prices.get(k)
+                a[-1] = v[0] if v else a[-1]
+        else:
+            H['d'].append(day)
+            for k, a in H['p'].items():
+                v = prices.get(k)
+                a.append(v[0] if v else None)
+        if len(H['d']) > 400:
+            cut = len(H['d']) - 400
+            H['d'] = H['d'][cut:]
+            for k in H['p']: H['p'][k] = H['p'][k][cut:]
+        json.dump(H, open(fp, 'w'), separators=(',', ':'))
+    print('price_hist', day)
+
+if __name__ == '__main__' and os.environ.get('HIST_ONLY'):
+    P = json.load(open(os.path.join(ROOT, 'prices.json')))
+    append_hist(P['p'], P['d']); raise SystemExit
+
 today = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=9)).strftime('%Y-%m-%d')
 fx = get('https://open.er-api.com/v6/latest/USD')['rates']
 krw, eur = fx['KRW'], fx['EUR']
@@ -48,6 +78,7 @@ for c in data:
 json.dump({'d': today, 'usd': round(krw, 2), 'src': 'YGOPRODeck (TCGplayer, Cardmarket)', 'p': newp},
           open(path, 'w'), separators=(',', ':'))
 print('prices', len(newp))
+append_hist(newp, today)
 
 os.makedirs(os.path.join(ROOT, 'img'), exist_ok=True)
 got = 0

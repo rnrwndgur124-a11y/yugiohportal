@@ -464,8 +464,22 @@ body = f'''<header class="phead"><h1>유희왕 최신 금제 리스트 (OCG)</h1
 write('/ban/', page(f'유희왕 금제 리스트 {DATE[:7].replace("-",".")} 최신 · 금지카드·제한카드 목록 | 유희왕 정보포털', f'유희왕 OCG 최신 금제. 금지 {len(g["금지"])}장, 제한 {len(g["제한"])}장, 준제한 {len(g["준제한"])}장 전체 목록과 카드별 시세.', '/ban/', body, active='deck', crumbs=[('홈','/'),('금제 리스트','/ban/')]))
 
 # ---------- guide ----------
-gl = ''.join(f'<li><a href="/guide/{a["slug"]}/"><b>{e(a["title"])}</b><span>{e(a["desc"])}</span></a></li>' for a in ARTICLES)
-write('/guide/', page('유희왕 가이드: 티어덱·덱 레시피·패트랩·입문·시세·금제 | 유희왕 정보포털', '유희왕 2026년 12월 티어덱, 대회 우승 덱 레시피, 패트랩·범용 카드 채용률, 덱 장수, 입문 규칙, 시세 보는 법, 금제, 중고 거래 안전 수칙까지.', '/guide/', f'<header class="phead"><h1>유희왕 가이드</h1><p class="lead2">처음 시작하는 사람부터 카드를 사고파는 사람까지, 꼭 알아야 할 내용을 직접 정리했어요.</p></header><ul class="alist">{gl}</ul>' + (('<section class="sec"><h2>덱 준비물</h2>' + _gb + '</section>') if (_gb := cp_block([('유희왕 카드 슬리브','카드 슬리브'),('유희왕 덱 케이스','덱 케이스'),('유희왕 플레이매트','플레이매트'),('유희왕 스트럭처 덱','스트럭처 덱')])) else ''), active='guide', crumbs=[('홈','/'),('가이드','/guide/')]))
+_GCAT = [('처음 시작·규칙', ['beginner', 'glossary', 'summon', 'turn-phase', 'card-types', 'chain-rule', 'damage-step', 'banlist', 'probability', 'deck-size']),
+         ('환경·덱 레시피', ['meta-2026-12', 'hand-traps', 'side-deck', 'staple-spell-trap', 'staple-extra-deck']),
+         ('카드 사기·시세·관리', ['price', 'rarity', 'card-number', 'safe-trade', 'condition', 'fake-card', 'sleeve', 'ocg-release-2027'])]
+def _gli(a): return f'<li><a href="/guide/{a["slug"]}/"><b>{e(a["title"])}</b><span>{e(a["desc"])}</span></a></li>'
+_gused = {x for _, L in _GCAT for x in L}
+_gby = {a['slug']: a for a in ARTICLES}
+_gsec = []
+for _gt, _gl in _GCAT:
+    _items = [_gby[x] for x in _gl if x in _gby]
+    if _gt == '환경·덱 레시피': _items += [a for a in ARTICLES if a['slug'] not in _gused and '덱 레시피' in a['title']]
+    if _items: _gsec.append((_gt, _items))
+_grest = [a for a in ARTICLES if a['slug'] not in _gused and '덱 레시피' not in a['title']]
+if _grest: _gsec.insert(0, ('새로 올라온 가이드', _grest))
+gl = '<p class="toc2">' + ' · '.join(f'<a href="#gc{i}">{t} ({len(L)})</a>' for i, (t, L) in enumerate(_gsec)) + '</p>' + ''.join(f'<section class="sec" id="gc{i}"><h2>{t}</h2><ul class="alist">' + ''.join(_gli(a) for a in L) + '</ul></section>' for i, (t, L) in enumerate(_gsec)) + '<section class="sec"><h2>바로 쓰는 도구</h2><ul class="alist"><li><a href="/life-calculator/"><b>라이프 계산기</b><span>실물 듀얼할 때 LP·턴·타이머</span></a></li><li><a href="/hand-calculator/"><b>첫 패 확률 계산기</b><span>넣은 장수로 첫 패에 올 확률</span></a></li><li><a href="/pack-sim/"><b>팩 개봉 시뮬레이터</b><span>최신 부스터 미리 까 보기</span></a></li><li><a href="/deck-recommend/"><b>덱 추천</b><span>대회 성적·덱 가격·한판 발매 여부 비교</span></a></li><li><a href="/ydk/"><b>.ydk 변환</b><span>덱 리스트와 덱 파일 서로 바꾸기</span></a></li></ul></section>'
+
+write('/guide/', page('유희왕 가이드: 티어덱·덱 레시피·패트랩·입문·시세·금제 | 유희왕 정보포털', '유희왕 2026년 12월 티어덱, 대회 우승 덱 레시피, 패트랩·범용 카드 채용률, 덱 장수, 입문 규칙, 시세 보는 법, 금제, 중고 거래 안전 수칙까지.', '/guide/', f'<header class="phead"><h1>유희왕 가이드</h1><p class="lead2">처음 시작하는 사람부터 카드를 사고파는 사람까지, 꼭 알아야 할 내용 {len(ARTICLES)}편을 직접 정리했어요.</p></header>{gl}' + (('<section class="sec"><h2>덱 준비물</h2>' + _gb + '</section>') if (_gb := cp_block([('유희왕 카드 슬리브','카드 슬리브'),('유희왕 덱 케이스','덱 케이스'),('유희왕 플레이매트','플레이매트'),('유희왕 스트럭처 덱','스트럭처 덱')])) else ''), active='guide', crumbs=[('홈','/'),('가이드','/guide/')]))
 # ---------- 기본 가이드에 사이트 데이터로 만든 최신 섹션 덧붙이기 ----------
 from math import comb as _comb
 def _p1(N, K, n):

@@ -886,7 +886,7 @@ input,select,textarea{border-radius:6px}
   </div>
 </div></footer>
 
-<script>
+<script>window.__HT=document.title;
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1380,7 +1380,7 @@ function show(v,sub){
   const changed=CURV!==v+'/'+(sub||'');CURV=v+'/'+(sub||'');
   if(changed)window.scrollTo(0,0);
   const T={home:'유희왕 정보포털',cards:'카드 검색',prices:'카드 시세',deck:'덱 빌더',news:'소식',guide:'가이드',board:'커뮤니티'};
-  document.title=v==='home'?'유희왕 정보포털 · 카드 검색·덱 레시피·티어·금제·시세·라이프 계산기':T[v]+' · 유희왕 정보포털';
+  document.title=v==='home'?(window.__HT||(window.__HT=document.title)):T[v]+' · 유희왕 정보포털';
 }
 function route(){
   const h=location.hash.slice(1);

@@ -147,7 +147,7 @@ def page(title, desc, path, body, active='', jsonld=None, og_type='website', noi
 {ldh}
 </head>
 <body>
-<div class="topbar"><div class="tin"><a class="brand" href="/">유희왕 <b>정보포털</b><small>비공식 팬 포털</small></a><nav class="mainnav" aria-label="메뉴">{nav}</nav></div></div>
+<div class="topbar"><div class="tin"><a class="brand" href="/">유희왕 <b>정보포털</b><small>비공식 팬 포털</small></a><form class="tsearch" role="search" action="/" onsubmit="var v=this.q.value.trim();if(v)location.href='/#s-'+encodeURIComponent(v);return false"><input name="q" type="search" placeholder="카드 검색 (초성 OK)" aria-label="카드 검색" autocomplete="off"></form><nav class="mainnav" aria-label="메뉴">{nav}</nav></div></div>
 <main class="wrap pg">{bc}{body}{adfit_slot() if (not noindex and path not in ("/about/","/privacy/","/terms/","/contact/","/404.html")) else ""}</main>
 <footer><div class="wrap fw"><div class="instb"><button type="button" class="btn" data-install hidden>📱 유희왕 정보포털 앱으로 설치</button><p id="iosinst" class="mute" hidden>아이폰: Safari 아래 공유 버튼 → 「홈 화면에 추가」를 누르세요.</p></div>
 <div><a class="fbrand" href="/">유희왕 정보포털</a><p>카드 검색 · 시세 · 금제 · 덱 빌더 · 팩 발매 정보를 모은 비공식 팬 포털이에요.</p></div>

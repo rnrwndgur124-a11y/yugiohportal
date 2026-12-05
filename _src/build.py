@@ -790,6 +790,7 @@ if TDECKS:
         REC_X[sl] = {'kr': 1 - len(_nokr)/max(1, len(_core)), 'nokr': [BYID[k]['k'] for k in _nokr], 'key': [BYID[k]['k'] for k in keyc[:3]], 'wo': sum(1 for d in wins if d['f']=='O'), 'tot': tot_m}
         RECIPES.append((ko, sl, n, no, len(wins), best, int(price)))
         RJSON.append({'ko': ko, 'sl': sl, 'n': n, 'm': [[k, q] for _, q, k in core_m], 'e': [[k, q] for _, q, k in core_e]})
+    json.dump({k: ' '.join(v) for k, v in TEXTS.items() if int(k) in BYID}, open(os.path.join(OUT, 'ctext.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     if RJSON: json.dump(RJSON, open(os.path.join(OUT, 'recipes.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     if RECIPES:
         li = ''.join(f'<tr><td><a href="/recipe/{sl}/"><b>{e(ko)}</b> 덱 레시피</a></td><td>{n}개 <small>(OCG {no})</small></td><td>{best}{f" · 우승 {w}" if w else ""}</td><td>{f"약 {pr:,}원" if pr else "-"}</td></tr>' for ko, sl, n, no, w, best, pr in RECIPES)

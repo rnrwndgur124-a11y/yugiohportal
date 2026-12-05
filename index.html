@@ -555,6 +555,7 @@ input,select,textarea{border-radius:6px}
 .dsrow{display:flex;gap:6px;align-items:stretch;margin-top:6px}.dsrow .cn{flex:1;text-align:left;display:flex;flex-direction:column;padding:8px 10px;border:1px solid var(--line2,#2a2d35);border-radius:8px;background:rgba(255,255,255,.03);color:inherit;cursor:pointer}.dsrow .cn small{opacity:.7;font-size:12px}.dslots .row2 input{flex:1;min-width:0}
 @media(max-width:600px){.it .ver{overflow-wrap:anywhere;white-space:normal}.it>*{min-width:0}}
 .htools{margin:26px 0 8px}.htools .hh .m{font-size:13px;color:var(--mute,#a39b97)}.htg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.htg a{display:block;padding:14px 16px;border:1px solid var(--line2,#2a2d35);border-radius:12px;background:rgba(255,255,255,.03);text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}.htg a:hover{border-color:#e5484d;transform:translateY(-2px)}.htg b{display:block;font-size:15.5px;margin-bottom:3px}.htg span{font-size:13px;opacity:.75}@media(max-width:720px){.htg{grid-template-columns:repeat(2,minmax(0,1fr))}.htg a{padding:12px}}
+.fefx{display:flex;align-items:center;gap:8px;margin:8px 2px 4px;font-size:14px;cursor:pointer}.fefx small{color:var(--mute,#a39b97);font-size:12.5px}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "유희왕 정보포털", "url": "https://tuzaworld.com/", "inLanguage": "ko", "potentialAction": {"@type": "SearchAction", "target": "https://tuzaworld.com/?q={search_term_string}", "query-input": "required name=search_term_string"}}</script>
 </head>
@@ -632,6 +633,7 @@ input,select,textarea{border-radius:6px}
 <div class="pv" id="v-cards" hidden><section id="search" class="band"><div class="wrap">
   <div class="head"><span class="orn"></span><h2>전체 카드 검색</h2><p>한국어·일본어·영어 이름, 카드 번호, 팩 코드로 찾아보세요. 카드 이름을 누르면 상세 정보와 시세, 공유 링크가 열려요.</p></div>
   <div class="big"><input id="fq" type="search" placeholder="예: 하루 우라라, ㅎㄹㅇㄹㄹ, 青眼の白龍, BETB-KR" autocomplete="off" aria-label="전체 카드 검색"></div>
+  <label class="fefx"><input type="checkbox" id="fefx"> 효과 문장에서도 찾기 <small>(예: 「묘지에서 특수 소환」 「패에서 버리고」)</small></label>
   <div class="tabs" id="ftabs"><button type="button" data-t="" aria-pressed="true">전체</button><button type="button" data-t="M" aria-pressed="false">몬스터</button><button type="button" data-t="S" aria-pressed="false">마법</button><button type="button" data-t="T" aria-pressed="false">함정</button><button type="button" data-t="U" aria-pressed="false">한판 미발매</button><button type="button" data-t="FAV" aria-pressed="false">★ 관심 카드</button></div>
   <div class="flt">
     <select class="sel" id="fkind" aria-label="몬스터 종류"><option value="">모든 종류</option><option>일반</option><option>효과</option><option>의식</option><option>융합</option><option>싱크로</option><option>엑시즈</option><option>링크</option><option>펜듈럼</option><option>튜너</option></select>
@@ -1157,6 +1159,10 @@ function match(c,q,codeLike){
   if(k.includes(q)||j.includes(q)||e.includes(q))return 2;
   return -1;
 }
+
+/* ---- 효과 문장 검색 ---- */
+let EFX=false,CTX=null;
+$('#fefx').addEventListener('change',async e=>{EFX=e.target.checked;if(EFX&&!CTX){$('#fmeta').textContent='효과 문장을 불러오는 중…';try{CTX=await fetch('/ctext.json').then(r=>r.json())}catch(err){toast('효과 문장을 불러오지 못했어요');EFX=false;e.target.checked=false}}fshow=20;fsearch()});
 function fsearch(){
   if(!ALL.length)return;
   const raw=$('#fq').value.trim(),q=norm(raw),kind=$('#fkind').value,attr=$('#fattr').value,ban=$('#fban').value,race=$('#frace').value,lv=$('#flv').value,atk=$('#fatk').value,def=$('#fdef').value,th=THN.get($('#fth').value.trim());
@@ -1166,10 +1172,10 @@ function fsearch(){
     const any=kind||attr||ban||ft||race||lv||atk!==''||def!==''||th;
     FL=any?ALL.filter(pass):(()=>{const seen=new Set();return ALL.filter(c=>CARDS.some(t=>t.n===c.k)&&!seen.has(c.k)&&seen.add(c.k))})();if(ft==='U')FL.sort((a,b)=>b.i-a.i);
   }else{
-    const sc=[];for(const c of ALL){if(!pass(c))continue;const r=match(c,q,codeLike);if(r>=0)sc.push([r,c])}
+    const sc=[];const ws=(EFX&&CTX)?raw.split(/\s+/).filter(Boolean):null;for(const c of ALL){if(!pass(c))continue;let r=match(c,q,codeLike);if(r<0&&ws){const t=CTX[c.i];if(t&&ws.every(w=>t.includes(w)))r=1000}if(r>=0)sc.push([r,c])}
     sc.sort((a,b)=>a[0]-b[0]||a[1].k.length-b[1].k.length);FL=sc.map(x=>x[1]);
   }
-  $('#fmeta').textContent=q?('「'+raw+'」 검색 결과 '+FL.length.toLocaleString('ko-KR')+'장'):(ft==='FAV'?'★ 관심 카드 '+FL.length+'장':ft==='U'&&!(kind||attr||ban)?'일본판으로만 나오고 한글판은 아직 없는 카드 '+FL.length+'장이에요. 최신 카드부터 보여드려요.':(kind||attr||ban||ft||race||lv||atk!==''||def!==''||th)?(th?'카드군 「'+$('#fth').value.trim()+'」 ':'')+'조건에 맞는 카드 '+FL.length.toLocaleString('ko-KR')+'장':'전체 '+ALL.length.toLocaleString('ko-KR')+'장 중 시세 조사가 끝난 인기 카드부터 보여드려요. 아무 카드나 검색해 보세요.');
+  $('#fmeta').textContent=q?('「'+raw+'」 검색 결과 '+FL.length.toLocaleString('ko-KR')+'장'+(EFX&&CTX?' (이름 + 효과 문장)':'')):(ft==='FAV'?'★ 관심 카드 '+FL.length+'장':ft==='U'&&!(kind||attr||ban)?'일본판으로만 나오고 한글판은 아직 없는 카드 '+FL.length+'장이에요. 최신 카드부터 보여드려요.':(kind||attr||ban||ft||race||lv||atk!==''||def!==''||th)?(th?'카드군 「'+$('#fth').value.trim()+'」 ':'')+'조건에 맞는 카드 '+FL.length.toLocaleString('ko-KR')+'장':'전체 '+ALL.length.toLocaleString('ko-KR')+'장 중 시세 조사가 끝난 인기 카드부터 보여드려요. 아무 카드나 검색해 보세요.');
   frender();
 }
 function frender(){

@@ -748,6 +748,11 @@ function draw(n){var a=P.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(
 document.getElementById('thg').innerHTML=a.slice(0,n).map(function(x){return x?'<a class="thc" href="/card/'+x[0]+'/"><img src="/img/'+x[0]+'.jpg" alt="'+esc(x[2])+'" loading="lazy" onerror="this.parentNode.classList.add(\\'noimg\\')"><span>'+esc(x[2])+'</span></a>':'<span class="thc empty"><i>선택 카드 자리</i></span>'}).join('');
 document.getElementById('thi').textContent=(n===5?'선공':'후공')+' '+n+'장을 뽑았어요. 다시 누르면 새로 섞어요.'}
 document.querySelectorAll('[data-th]').forEach(function(b){b.addEventListener('click',function(){draw(+b.dataset.th)})})})();"""
+RECIPE_OWN_JS = """(function(){var C;try{C=JSON.parse(localStorage.getItem('yp-col'))||{}}catch(e){C={}}var ks=Object.keys(C).filter(function(k){return C[k]>0});var box=document.getElementById('thown');if(!box)return;
+if(!ks.length){box.innerHTML='<p class="mute">💡 <a href="/#mycol">내 컬렉션</a>에 가진 카드를 담아 두면, 이 덱을 만들려면 몇 장이 더 필요하고 얼마가 드는지 여기서 바로 계산해 줘요.</p>';return}
+var need=0,have=0,cost=0,miss=[];THD.concat(THE).forEach(function(x){var h=Math.min(x[1],C[x[0]]||0);need+=x[1];have+=h;if(h<x[1]){cost+=(x[1]-h)*x[3];miss.push([x[2],x[1]-h,x[3]])}});
+miss.sort(function(a,b){return b[1]*b[2]-a[1]*a[2]});
+box.innerHTML='<div class="thown"><b>내 컬렉션 기준</b> 표준 덱 '+need+'장 중 <b>'+have+'장</b> 보유 ('+Math.round(have/need*100)+'%) · 모자란 카드 약 <b>'+cost.toLocaleString('ko-KR')+'원</b>'+(miss.length?'<br><small>비싼 순: '+miss.slice(0,4).map(function(m){return m[0]+' '+m[1]+'장'}).join(', ')+'</small>':'')+'</div>'})();"""
 RECIPES = []
 REC_X = {}
 RJSON = []
@@ -806,10 +811,11 @@ if TDECKS:
         _pp5 = (1 - math.comb(_N40 - _htn, 5) / math.comb(_N40, 5)) * 100 if _htn else 0
         _pp6 = (1 - math.comb(_N40 - _htn, 6) / math.comb(_N40, 6)) * 100 if _htn else 0
         _htp = (f'<p>이 레시피의 패트랩은 ' + ', '.join(f'<a href="/card/{k}/">{e(BYID[k]["k"])}</a> {q}장' for k, q in _ht) + f'으로 모두 <b>{_htn}장</b>이에요. {_N40}장 덱 기준으로 첫 패에 패트랩이 1장 이상 올 확률은 선공 <b>{_pp5:.0f}%</b>, 후공 <b>{_pp6:.0f}%</b>예요. <a href="/hand-calculator/">확률 계산기로 직접 계산 →</a></p>') if _ht else ''
-        _thj = json.dumps([[k, q, BYID[k]['k']] for _, q, k in core_m], ensure_ascii=False).replace('</', '<\\/')
+        _thj = json.dumps([[k, q, BYID[k]['k'], int((_pp.get(str(k)) or [0])[0])] for _, q, k in core_m], ensure_ascii=False).replace('</', '<\\/')
+        _thje = json.dumps([[k, q, BYID[k]['k'], int((_pp.get(str(k)) or [0])[0])] for _, q, k in core_e], ensure_ascii=False).replace('</', '<\\/')
         th_html = (f'<section class="sec" id="th"><h2>{e(ko)} 첫 패 뽑아보기</h2><p>표준 메인 덱 {tot_m}장' + (f'(40장에 모자란 {40 - tot_m}장은 「선택 카드 자리」로 두고)' if tot_m < 40 else '') + '에서 무작위로 뽑아요. 몇 번 눌러 보면 이 덱이 첫 패에 무엇을 잘 잡는지 감이 와요.</p>'
                    '<div class="acts"><button type="button" class="btn" data-th="5">선공 5장 뽑기</button><button type="button" class="btn ghost" data-th="6">후공 6장 뽑기</button></div><div class="thg" id="thg"></div><p class="mute" id="thi"></p>'
-                   + _htp + '</section><script>var THD=' + _thj + ';' + RECIPE_TH_JS + '</script>')
+                   + _htp + '<div id="thown"></div></section><script>var THD=' + _thj + ',THE=' + _thje + ';' + RECIPE_TH_JS + RECIPE_OWN_JS + '</script>')
         title = f'유희왕 {ko} 덱 레시피·덱 가격 2026년 12월 · 대회 덱 {n}개로 본 핵심 카드 | 유희왕 정보포털'
         desc = f'유희왕 {ko} 덱 레시피: 최근 대회 상위권 {ko} 덱 {n}개(OCG {no}개{f", 우승 {len(wins)}번" if wins else ""})를 분석한 표준 덱 리스트, 카드별 채용률·매수, 선택 카드, 사이드, 덱 가격.'[:160]
         body = f"""<header class="phead"><p class="kick">덱 레시피 · 대회 데이터</p><h1>{e(ko)} 덱 레시피</h1><p class="lead2">{e(META.get("range",""))} 대회 상위권에 오른 「{e(ko)}」 덱 <b>{n}개</b>(일본·아시아 OCG {no}개 · 해외 TCG {n-no}개)의 카드 리스트를 모아 계산한 레시피예요. 최고 성적 <b>{best}</b>{f", 우승 {len(wins)}번" if wins else ""}.</p>

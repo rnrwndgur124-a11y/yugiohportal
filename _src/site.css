@@ -181,3 +181,4 @@ h2{font-weight:700!important}
 .prose h2[id]{scroll-margin-top:70px}.nf{display:flex;gap:8px;margin:14px 0 20px}.nf input{flex:1;min-height:46px;padding:0 12px;border-radius:8px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:inherit;font-size:15px}
 .toc2{font-size:14px;color:var(--mute);line-height:1.9}.toc2 a{color:#e6e0dd}
 .phist{margin:10px 0;padding:10px 14px;border:1px solid var(--line2);border-radius:10px}.phist svg{display:block;width:100%;height:64px;margin:6px 0}.phist small{color:var(--mute)}
+.tb.tier th{white-space:nowrap;color:var(--red2);width:70px}.tb.tier td{line-height:2}

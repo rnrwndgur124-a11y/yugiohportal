@@ -669,6 +669,16 @@ if TDECKS and META.get('cards'):
         win=_co.Counter(d['arch'][0] for d in L if d['place'].startswith('Winner'))
         mx=max(ac.values()) if ac else 1
         return '<table class="tb mtb"><thead><tr><th>#</th><th>덱</th><th>상위권 진출</th><th>우승</th></tr></thead><tbody>'+''.join(f'<tr><td>{i+1}</td><td>{e(k)}</td><td>{_bar(n,mx)}{n}덱 <small>({n/len(L)*100:.0f}%)</small></td><td>{win.get(k,0) or "-"}</td></tr>' for i,(k,n) in enumerate(ac.most_common(15)))+'</tbody></table>'
+    def _tier_html():
+        L=[d for d in TDECKS if d['f']=='O']
+        if not L: return ''
+        ac=_co.Counter(d['arch'][0] for d in L); win=_co.Counter(d['arch'][0] for d in L if d['place'].startswith('Winner'))
+        rows=[(k, n, win.get(k,0), n/len(L)*100 + win.get(k,0)*4) for k, n in ac.most_common(15) if n >= 2]
+        tiers=[('티어 1', [r for r in rows if r[3] >= 12]), ('티어 2', [r for r in rows if 6 <= r[3] < 12]), ('티어 3', [r for r in rows if r[3] < 6])]
+        def _nm(k): return f'<a href="/recipe/{REC_AVAIL[k]}/">{e(k)}</a>' if k in REC_AVAIL else e(k)
+        body=''.join(f'<tr><th>{t}</th><td>' + ' · '.join(f'{_nm(k)} <small>{n/len(L)*100:.0f}%{f", 우승 {w}" if w else ""}</small>' for k, n, w, _ in R) + '</td></tr>' for t, R in tiers if R)
+        return (f'<section class="sec"><h2>2026년 12월 OCG 티어 정리</h2><table class="tb tier"><tbody>{body}</tbody></table>'
+                f'<p class="mute">이 사이트 계산 기준: OCG 상위권 덱 {len(L)}개 중 점유율(%) + 우승 1번당 4점. 12점 이상 티어 1, 6점 이상 티어 2, 나머지(2덱 이상 입상)는 티어 3이에요. 대회 수가 적은 덱은 순위가 크게 바뀔 수 있어요. 자세한 해설은 <a href="/guide/meta-2026-12/">티어덱 정리 글</a>에 있어요.</p></section>')
     def _card_tbl(k, n):
         rows=sorted(((v[k][0],int(c)) for c,v in META['cards'].items() if k in v and v[k][0]),reverse=True)[:n]
         mx=rows[0][0] if rows else 1
@@ -689,7 +699,7 @@ if TDECKS and META.get('cards'):
       f'최근 대회 상위 덱 {META["total"]}개를 분석한 유희왕 환경 덱 분포와 카드 채용률 순위. YCSJ 도쿄 등 OCG 대회와 해외 TCG 대회 입상 덱.','/meta/',
       f"""<header class="phead"><h1>대회 덱 분포 · 카드 채용률</h1><p class="lead2">{e(META["range"])} 열린 대회 상위권 덱 <b>{META["total"]}개</b>(OCG {N["o"]}개 · TCG {N["t"]}개)의 카드 리스트를 직접 집계했어요. 한국은 OCG 금제를 따르니 <b>OCG 표</b>를 먼저 보세요.</p>
 <div class="acts"><a class="btn" href="/recipe/">테마별 덱 레시피</a><a class="btn ghost" href="/#decks">대회 덱 바로 가져오기</a><a class="btn ghost" href="/ban/">현재 금제</a></div></header>
-<section class="sec"><h2>OCG 대회 (일본·아시아) 상위권 덱</h2><p class="mute">YCSJ 도쿄(약 5,033명) 등 {len(set(d["tn"] for d in TDECKS if d["f"]=="O"))}개 대회</p>{_arch_tbl('O')}</section>
+{_tier_html()}<section class="sec"><h2>OCG 대회 (일본·아시아) 상위권 덱</h2><p class="mute">YCSJ 도쿄(약 5,033명) 등 {len(set(d["tn"] for d in TDECKS if d["f"]=="O"))}개 대회</p>{_arch_tbl('O')}</section>
 <section class="sec"><h2>OCG 카드 채용률 TOP 40</h2><p class="mute">상위권 덱 중 메인·엑스트라에 넣은 덱의 비율이에요. 카드를 누르면 덱 테마별 채용 정보와 같이 쓰는 카드가 나와요.</p>{_card_tbl('o',40)}</section>
 <section class="sec"><h2>OCG 입상 덱 목록</h2>{_deck_tbl('O',60)}</section>
 <section class="sec"><h2>TCG 대회 (미국·유럽) 상위권 덱</h2><p class="mute">YCS·WCQ 지역 예선 {len(set(d["tn"] for d in TDECKS if d["f"]=="T"))}개 대회. TCG는 금제와 카드 발매 순서가 달라 참고용이에요.</p>{_arch_tbl('T')}</section>

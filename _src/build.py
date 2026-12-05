@@ -828,7 +828,7 @@ if KPACKS:
         return '<table class="tb"><thead><tr><th>발매일</th><th>종류</th><th>상품</th></tr></thead><tbody>' + ''.join(
             f'<tr><td>{d.replace("/", ".")}</td><td>{e(cat)}</td><td>' + (f'<a href="/pack/{_ko2code[nm]}/">{e(nm)}</a>' if nm in _ko2code and _ko2code[nm] in packs else e(nm)) + '</td></tr>' for d, cat, nm in L) + '</tbody></table>'
     _latest = [x for x in KPACKS if x[1] in ('정규 부스터 팩', '기타 부스터 팩', '스트럭처 덱', '덱')][:6]
-    _body = f"""<header class="phead"><p class="kick">발매 정보</p><h1>유희왕 한글판 발매 목록</h1><p class="lead2">한국에서 나온 유희왕 OCG 상품 <b>{len(KPACKS)}개</b>를 발매일 순으로 정리했어요(최근 {KPACKS[0][0].replace("/", ".")}). 정규 부스터 {_cnt.get("정규 부스터 팩", 0)}개, 기타 부스터 {_cnt.get("기타 부스터 팩", 0)}개, 대회·프로모션 상품까지 포함해요. 상품을 누르면 수록 카드와 레어도가 나와요.</p></header>
+    _body = f"""<header class="phead"><p class="kick">발매 정보</p><h1>유희왕 한글판 발매 목록</h1><p><a href="/new-cards-2026/"><b>2026년 신규 카드·신규 테마 총정리 →</b></a></p><p class="lead2">한국에서 나온 유희왕 OCG 상품 <b>{len(KPACKS)}개</b>를 발매일 순으로 정리했어요(최근 {KPACKS[0][0].replace("/", ".")}). 정규 부스터 {_cnt.get("정규 부스터 팩", 0)}개, 기타 부스터 {_cnt.get("기타 부스터 팩", 0)}개, 대회·프로모션 상품까지 포함해요. 상품을 누르면 수록 카드와 레어도가 나와요.</p></header>
 <section class="sec"><h2>최근 나온 부스터·덱</h2><ul class="alist">{''.join(f'<li><a href="' + (f'/pack/{_ko2code[nm]}/' if nm in _ko2code and _ko2code[nm] in packs else '/packs/') + f'"><b>{e(nm)}</b><span>{d.replace("/", ".")} · {e(cat)}</span></a></li>' for d, cat, nm in _latest)}</ul></section>
 <section class="sec"><h2>상품 종류 안내</h2><ul><li><b>정규 부스터 팩</b>: 3개월마다 나오는 기본 팩. 새 테마와 카드가 가장 많이 들어 있어요.</li><li><b>기타 부스터 팩</b>: 특정 테마를 모은 팩, 재록 팩, 디럭스 팩 등.</li><li><b>대회·프로모션</b>: 공인 대회 참가 상품이나 이벤트 배포 카드라 일반 판매가 아니에요.</li><li><b>동봉</b>: 다른 상품·잡지·게임에 들어 있는 카드예요.</li></ul></section>
 """ + ''.join(f'<section class="sec"><h2>{y}년 발매 ({len(L)}개)</h2>{_rl(L)}</section>' for y, L in _yrs.items()) + '<p class="mute">발매 정보는 유희왕 공식 카드 데이터베이스의 한국 상품 목록을 기준으로 해요. <a href="/packs/">팩별 수록 카드 전체 보기</a></p>'
@@ -1069,6 +1069,48 @@ _tool('/life-calculator/', '유희왕 라이프 계산기 · LP 계산기 (설�
    ('기록이 사라지지 않나요?', 'LP, 턴, 기록이 이 기기 브라우저에 자동 저장돼요. 새로고침하거나 다른 페이지에 갔다 와도 이어져요. 다른 기기와는 공유되지 않아요.'),
    ('대회 타이머는 몇 분인가요?', '대회마다 달라요. 40·45·50·30분 중 골라 쓰고, 정확한 시간은 대회 운영 안내를 따르세요.')],
   extra=_LPX)
+# ---------- /new-cards-2026/ 2026년 한글판 신규 카드 ----------
+_kcode_date = {}
+for _d, _cat, _nm in (KPACKS or []):
+    _cc = next((c2 for c2, n2 in PCODE_KO.items() if n2 == _nm), None)
+    if _cc: _kcode_date.setdefault(_cc, (_d.replace('/', '.'), _cat, _nm))
+_NC_ROWS = []
+for _code, (_d, _cat, _nm) in sorted(_kcode_date.items(), key=lambda x: x[1][0], reverse=True):
+    if not _d.startswith('2026') or _code not in packs: continue
+    _ids = list(dict.fromkeys(x[1] for x in packs[_code] if x[1] in BYID))
+    _new = []
+    for _cid in _ids:
+        _codes = {(k[0] if isinstance(k, (list, tuple)) else k).split('-')[0] for k in BYID[_cid].get('ks', [])}
+        if all((cc in _kcode_date and _kcode_date[cc][0] >= _d) for cc in _codes): _new.append(_cid)
+    if not _new: continue
+    _thc = __import__('collections').Counter(ko for _cid in _new for ko, _ in THC.get(_cid, []))
+    _ths = [(ko, n2, next((sl2 for _cid in _new for k3, sl2 in THC.get(_cid, []) if k3 == ko), '')) for ko, n2 in _thc.most_common(5) if n2 >= 3]
+    _use = sorted([((META['cards'].get(str(_cid)) or {}).get('o') or [0])[0] for _cid in [0]] and [(((META['cards'].get(str(_cid)) or {}).get('o') or [0])[0], _cid) for _cid in _new], reverse=True)
+    _use = [(u, c3) for u, c3 in _use if u / ((META.get('n') or {}).get('o') or 1) >= 0.03][:6]
+    _pr = sorted([(int(((PRICES.get('p') or {}).get(str(_cid)) or [0])[0]), _cid) for _cid in _new], reverse=True)[:5]
+    _NC_ROWS.append((_code, _d, _cat, _nm, len(_ids), _new, _ths, _use, _pr))
+if _NC_ROWS:
+    _No2 = (META.get('n') or {}).get('o') or 1
+    def _ncsec(r):
+        code, d, cat, nm, tot, new, ths, use, pr = r
+        th = ', '.join((f'<a href="/theme/{sl}/">{e(ko)}</a>' if sl else e(ko)) + f' {n2}장' for ko, n2, sl in ths) or '여러 카드군'
+        us = ''.join(f'<li><a href="/card/{c3}/">{e(BYID[c3]["k"])}</a> <small>OCG 대회 덱 {u / _No2 * 100:.0f}%</small></li>' for u, c3 in use)
+        ps = ''.join(f'<li><a href="/card/{c3}/">{e(BYID[c3]["k"])}</a> <small>해외 약 {v:,}원</small></li>' for v, c3 in pr if v)
+        return (f'<section class="sec" id="p{code}"><h2>{e(nm)} <small>{e(code)} · {d} · {e(cat)}</small></h2>'
+                f'<p>수록 카드 {tot}종 중 <b>한글판으로 처음 나온 카드 {len(new)}종</b>. 많이 들어간 카드군: {th}. <a href="/pack/{code}/">전체 수록 카드 보기 →</a>'
+                + (f' · <a href="/pack-sim/?p={code}">이 팩 까보기</a>' if code in ('BETB', 'CORI', 'BLZD', 'BPRO', 'DOOD', 'DUAD') else '') + '</p>'
+                + (f'<h3 class="eh">대회에서 쓰이는 새 카드</h3><ul class="grid2">{us}</ul>' if us else '')
+                + (f'<h3 class="eh">비싼 새 카드</h3><ul class="grid2">{ps}</ul>' if ps else '') + '</section>')
+    _tot_new = sum(len(r[5]) for r in _NC_ROWS)
+    _sum = '<table class="tb"><thead><tr><th>발매일</th><th>상품</th><th>새 카드</th><th>주요 카드군</th></tr></thead><tbody>' + ''.join(f'<tr><td>{r[1]}</td><td><a href="#p{r[0]}">{e(r[3])}</a></td><td>{len(r[5])}종</td><td>{e(", ".join(ko for ko, _, _ in r[6][:3]) or "-")}</td></tr>' for r in _NC_ROWS) + '</tbody></table>'
+    _bnc = (f'<header class="phead"><p class="kick">발매 정보 · 2026년</p><h1>2026년 유희왕 한글판 신규 카드 총정리</h1><p class="lead2">2026년에 한국에서 나온 상품 {len(_NC_ROWS)}개에서 <b>한글판으로 처음 나온 카드 {_tot_new:,}종</b>을 상품별로 정리했어요. 어떤 카드군이 새로 들어왔는지, 그중 지금 대회에서 쓰이는 카드와 비싼 카드는 무엇인지 한 번에 볼 수 있어요.</p><div class="acts"><a class="btn" href="/release/">한글판 발매 목록</a><a class="btn ghost" href="/unreleased/">아직 한판에 없는 카드</a></div></header>'
+            f'<section class="sec"><h2>상품별 요약</h2>{_sum}<p class="mute">「처음 나온 카드」는 그 상품보다 먼저 나온 한글판 상품에 수록 기록이 없는 카드예요. 같은 해에 다른 상품에도 들어간 카드는 먼저 나온 상품 쪽으로 셌어요.</p></section>'
+            + ''.join(_ncsec(r) for r in _NC_ROWS)
+            + f'<p class="mute">수록 정보는 유희왕 공식 카드 데이터베이스의 한글판 카드 번호 기준, 대회 채용률은 최근 대회 상위 덱 {META.get("total", 0)}개 기준, 시세는 {e(PRICES.get("d", ""))} 해외 시세(원화 환산)예요.</p>')
+    write('/new-cards-2026/', page(f'유희왕 2026년 신규 카드·신규 테마 총정리 (한글판 {len(_NC_ROWS)}개 상품, 새 카드 {_tot_new:,}종) | 유희왕 정보포털',
+      f'2026년 유희왕 한글판 신규 카드 총정리: {", ".join(r[3] for r in _NC_ROWS[:3])} 등 {len(_NC_ROWS)}개 상품에서 처음 나온 카드 {_tot_new:,}종. 상품별 새 카드군, 대회에서 쓰는 새 카드, 비싼 새 카드.',
+      '/new-cards-2026/', _bnc, crumbs=[('홈', '/'), ('발매 목록', '/release/'), ('2026년 신규 카드', '/new-cards-2026/')]))
+
 # ---------- /pack-sim/ 팩 개봉 시뮬레이터 ----------
 _PSC = ['BETB', 'CORI', 'BLZD', 'BPRO', 'DOOD', 'DUAD']
 _PSD = []
@@ -1239,7 +1281,7 @@ for idx, a in enumerate(ARTICLES):
     body = f'<article class="prose"><p class="kick">가이드 · {a.get('date',DATE).replace('-','.')} · 유희왕 정보포털 편집부</p><h1>{e(a["title"])}</h1><p class="rmeta">읽는 데 약 {_amin}분</p>{_atoc}{_abody}{guide_extra(a["slug"])}<aside class="sec"><h2>다른 가이드</h2><ul>{others}</ul></aside></article>'
     write(f'/guide/{a["slug"]}/', page(a['title'] + ' | 유희왕 정보포털', a['desc'], f'/guide/{a["slug"]}/', body, active='guide', jsonld=ld, og_type='article', crumbs=[('홈','/'),('가이드','/guide/'),(a['title'], f'/guide/{a["slug"]}/')]))
 
-main_urls = ['/', '/meta/', '/deck-recommend/', '/structure-deck/', '/deck-builder/', '/hand-calculator/', '/ydk/', '/deck-price/', '/life-calculator/', '/pack-sim/', '/ban/history/', '/release/', '/quiz/', '/rank/'] + [u for u, _, _ in RANKS if u.startswith('/rank/')] + ['/recipe/'] + [f'/recipe/{r[1]}/' for r in RECIPES] + [ '/ban/', '/packs/', '/unreleased/', '/theme/', '/community/', '/updates/', '/guide/'] + [f'/theme/{x[2]}/' for x in THEMES] + [f'/guide/{a["slug"]}/' for a in ARTICLES] + ['/about/', '/contact/', '/privacy/', '/terms/']
+main_urls = ['/', '/meta/', '/deck-recommend/', '/structure-deck/', '/deck-builder/', '/hand-calculator/', '/ydk/', '/deck-price/', '/life-calculator/', '/pack-sim/', '/new-cards-2026/', '/ban/history/', '/release/', '/quiz/', '/rank/'] + [u for u, _, _ in RANKS if u.startswith('/rank/')] + ['/recipe/'] + [f'/recipe/{r[1]}/' for r in RECIPES] + [ '/ban/', '/packs/', '/unreleased/', '/theme/', '/community/', '/updates/', '/guide/'] + [f'/theme/{x[2]}/' for x in THEMES] + [f'/guide/{a["slug"]}/' for a in ARTICLES] + ['/about/', '/contact/', '/privacy/', '/terms/']
 open(os.path.join(OUT,'sitemap-main.xml'),'w').write(urlset(main_urls))
 open(os.path.join(OUT,'sitemap-packs.xml'),'w').write(urlset([f'/pack/{p}/' for p in sorted(packs) if len({r[1] for r in packs[p]}) >= 3]))
 card_urls = [f'/card/{c["i"]}/' for c in cards if c.get('i') and not is_thin(c)]

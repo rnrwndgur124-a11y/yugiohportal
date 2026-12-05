@@ -833,7 +833,14 @@ if TDECKS:
 {f'<section class="sec"><h2>{e(ko)} 핵심 카드 효과</h2>{key_html}</section>' if key_html else ''}
 <section class="sec"><h2>입상 덱 목록</h2>{res_tbl}</section>
 <p class="mute">대회 결과·덱 리스트 출처: YGOPRODeck 대회 기록. 레시피와 채용률은 이 사이트가 직접 계산했어요. <a href="/recipe/">다른 덱 레시피 보기</a> · <a href="/meta/">전체 대회 채용률</a></p>"""
-        write(f'/recipe/{sl}/', page(title, desc, f'/recipe/{sl}/', body, crumbs=[('홈','/'),('덱 레시피','/recipe/'),(ko, f'/recipe/{sl}/')], og_image=(f'{SITE}/img/{keyc[0]}.jpg' if keyc else '')))
+        _nokr2 = [BYID[k]['k'] for _, _, k in core_m + core_e if not BYID[k].get('ks')]
+        _rfaq = [(f'{ko} 덱 가격은 얼마인가요?', (f'대회 상위 덱 절반 이상이 넣은 핵심 카드(메인 {tot_m}장·엑스트라 {tot_e}장)만 더하면 해외 시세 기준 약 {int(price):,}원이에요. 레어도와 한판·일판에 따라 달라지고, 가진 카드가 있으면 <a href="/#mycol">내 컬렉션</a>에 담아 모자란 값만 계산할 수 있어요.' if price else '시세 정보가 부족해서 계산하지 못했어요.')),
+                 (f'{ko} 덱의 핵심 카드는 무엇인가요?', '대회 덱에서 가장 많이 쓰인 카드는 ' + ', '.join(f'<a href="/card/{k}/">{e(BYID[k]["k"])}</a>' for k in keyc[:4]) + '예요. 전체 채용률과 장수는 위 표에 있어요.' if keyc else '위 「표준 메인 덱」 표에서 채용률이 높은 카드부터 보세요.'),
+                 (f'{ko} 덱은 한글판 카드로 만들 수 있나요?', ('네. 표준 레시피의 핵심 카드가 모두 한글판으로 나와 있어요.' if not _nokr2 else f'핵심 카드 중 {len(_nokr2)}장({e(", ".join(_nokr2[:3]))}{" 외" if len(_nokr2) > 3 else ""})은 아직 한글판이 없어요. 한국 공식 대회에서는 한글판만 쓸 수 있으니 <a href="/release/">발매 일정</a>을 확인하세요.')),
+                 (f'{ko} 덱은 대회에서 얼마나 이기나요?', f'최근 대회 상위권에 {n}번 올랐고(일본·아시아 OCG {no}번){f", 그중 우승은 {len(wins)}번" if wins else ""}이에요. 전체 환경은 <a href="/meta/">티어·채용률</a>에서 비교할 수 있어요.')]
+        body = body + '<section class="sec"><h2>자주 묻는 질문</h2>' + ''.join(f'<h3 class="eh">{e(q)}</h3><p>{a2}</p>' for q, a2 in _rfaq) + '</section>'
+        _rjl = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': re.sub(r'<[^>]+>', '', a2)}} for q, a2 in _rfaq]}
+        write(f'/recipe/{sl}/', page(title, desc, f'/recipe/{sl}/', body, crumbs=[('홈','/'),('덱 레시피','/recipe/'),(ko, f'/recipe/{sl}/')], og_image=(f'{SITE}/img/{keyc[0]}.jpg' if keyc else ''), jsonld=_rjl))
         _core = [k for _, _, k in core_m + core_e]
         _nokr = [k for k in _core if not BYID[k].get('ks')]
         REC_X[sl] = {'kr': 1 - len(_nokr)/max(1, len(_core)), 'nokr': [BYID[k]['k'] for k in _nokr], 'key': [BYID[k]['k'] for k in keyc[:3]], 'wo': sum(1 for d in wins if d['f']=='O'), 'tot': tot_m}

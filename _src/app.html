@@ -709,6 +709,7 @@ input,select,textarea{border-radius:6px}
       <div class="box dtools"><h3>첫 패 뽑아보기 <i class="nhot">HOT</i></h3><p class="dsp">지금 메인 덱에서 무작위로 뽑아 봐요. 몇 번 돌려 보면 패 사고가 얼마나 나는지 감이 와요.</p>
         <div class="row2"><button type="button" class="btn" id="th5">선공 5장</button><button type="button" class="mini" id="th6">후공 6장</button><button type="button" class="mini" id="th1">1장 더</button></div>
         <div class="thand" id="thand"></div><p class="dsp" id="thinfo"></p></div>
+      <div class="box dcmpb"><h3>대회 덱과 비교 <i class="nhot">NEW</i></h3><div id="dcmp"><p class="dsp">메인 덱에 20장 이상 담으면 가장 비슷한 대회 덱 레시피와 비교해 드려요.</p></div></div>
       <div class="box dslots"><h3>내 덱 보관함 <i class="nhot">NEW</i></h3><p class="dsp">지금 덱에 이름을 붙여 여러 개 저장해 두고, 눌러서 바로 불러와요. 내 브라우저에만 저장돼요.</p>
         <div class="row2"><input class="line" id="dsname" maxlength="20" placeholder="덱 이름 (예: 삼환마 1월)"><button type="button" class="btn" id="dssave">저장</button></div>
         <div id="dslist"></div></div>
@@ -1297,7 +1298,7 @@ function renderDeck(){
     ids.forEach(id=>{const c=BYID.get(id);if(c&&owned(id)>maxOf(c))probs.push('「'+c.k+'」 '+(c.l||'3장 초과')+' 위반 ('+owned(id)+'/'+maxOf(c)+')')})}
   $('#dchk').innerHTML=!(N||E||S)?'아직 덱이 비어 있어요.':probs.length?'<span style="color:var(--red2)">'+probs.map(esc).join('<br>')+'</span>':'<span style="color:#8fc59b">규칙에 맞는 덱이에요.</span> 메인 '+N+' · 엑스트라 '+E+' · 사이드 '+S;
   {const HTS=[12950,9455,8933,11708,13587,9279,14741,13631,20500,20206];const ht=HTS.reduce((a,id)=>a+(DECK.m[id]||0),0);if(N>=30){$('#dchk').insertAdjacentHTML('beforeend','<br><span class="dht">패트랩 <b>'+ht+'장</b>'+(ht?' · 첫 패에 1장 이상 선공 <b>'+(prob(N,ht,5)*100).toFixed(0)+'%</b> · 후공 <b>'+(prob(N,ht,6)*100).toFixed(0)+'%</b>':' · 대회 덱은 보통 9~15장 넣어요')+' <a href="/guide/hand-traps/">패트랩 정리</a></span>')}}
-  $('#dfirst').textContent=HAND===5?'선공 5장 기준 (누르면 후공)':'후공 6장 기준 (누르면 선공)';
+  $('#dfirst').textContent=HAND===5?'선공 5장 기준 (누르면 후공)':'후공 6장 기준 (누르면 선공)';if(typeof deckCompareSoon==='function')deckCompareSoon();
   if(N>=HAND)$('#pN').value=N;calc();
 }
 document.addEventListener('click',e=>{const m=e.target.closest('[data-dm],[data-dp]');if(!m)return;const [z,id]=(m.dataset.dm||m.dataset.dp).split(':');
@@ -1324,6 +1325,19 @@ function hashDeck(){const m=location.hash.match(/^#d-([0-9a-z._~]*)$/);if(!m)ret
   if(deckCode()!==m[1]){store.set('yp-deck-bak',DECK);DECK=D;saveDeck();$('#dimp').hidden=false}
   renderDeck();show('deck','deck');try{history.replaceState(null,'','#deck')}catch(e){}return true}
 
+
+/* ---- 대회 덱과 비교 ---- */
+var RCP2=null,DCT=0;
+function deckCompareSoon(){clearTimeout(DCT);DCT=setTimeout(deckCompare,250)}
+async function deckCompare(){const box=$('#dcmp');if(!box)return;const N=total('m');if(N<20){box.innerHTML='<p class="dsp">메인 덱에 20장 이상 담으면 가장 비슷한 대회 덱 레시피와 비교해 드려요.</p>';return}
+  if(!RCP2){try{RCP2=await fetch('/recipes.json').then(r=>r.json())}catch(e){return}}
+  const own=id=>(DECK.m[id]||0)+(DECK.e[id]||0);let best=null;
+  RCP2.forEach(r=>{const core=r.m.concat(r.e);let tot=0,hit=0;core.forEach(([id,q])=>{tot+=q;hit+=Math.min(q,own(id))});const sc=tot?hit/tot:0;if(!best||sc>best.sc)best={r,sc,core}});
+  if(!best||best.sc<0.25){box.innerHTML='<p class="dsp">비슷한 대회 덱 레시피가 없어요. 직접 짠 독창적인 덱이네요! <a href="/recipe/">대회 덱 레시피 보기 →</a></p>';return}
+  const miss=best.core.filter(([id,q])=>own(id)<q).map(([id,q])=>[id,q-own(id)]);const cs=new Set(best.core.map(x=>x[0]));const mine=Object.keys(DECK.m).map(Number).filter(id=>DECK.m[id]>0&&!cs.has(id));
+  box.innerHTML='<p>가장 비슷한 대회 덱: <a href="/recipe/'+best.r.sl+'/"><b>'+esc(best.r.ko)+'</b></a> · 핵심 카드 <b>'+Math.round(best.sc*100)+'%</b> 일치</p>'+
+    (miss.length?'<p class="dsp">빠진 핵심 카드: '+miss.slice(0,8).map(([id,q])=>{const c=BYID.get(id);return c?'<button type="button" class="cn" data-open="'+id+'">'+esc(c.k)+'</button> '+q+'장':''}).filter(Boolean).join(', ')+(miss.length>8?' 외 '+(miss.length-8)+'종':'')+'</p>':'<p class="dsp">대회 레시피의 핵심 카드를 모두 넣었어요. 👍</p>')+
+    (mine.length?'<p class="dsp">레시피에 없는 카드 '+mine.length+'종: 직접 고른 카드예요. 대회 덱이 무엇을 넣는지는 <a href="/recipe/'+best.r.sl+'/">레시피의 「선택 카드」</a>에서 비교해 보세요.</p>':'')}
 /* ---- 내 덱 보관함 ---- */
 let DSL=store.get('yp-decks',[]);
 function dsRender(){const box=$('#dslist');if(!box)return;if(!DSL.length){box.innerHTML='<p class="dsp">아직 저장한 덱이 없어요.</p>';return}

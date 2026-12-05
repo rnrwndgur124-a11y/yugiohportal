@@ -433,7 +433,7 @@ for c in cards:
     if c.get('l') in g: g[c['l']].append(c)
 cols = ''.join(f'<section class="bcol"><h2>{k} <small>{len(v)}장 · {"0장" if k=="금지" else ("1장까지" if k=="제한" else "2장까지")}</small></h2><ul>' + ''.join(f'<li><a href="/card/{c["i"]}/">{e(c["k"])}</a></li>' for c in sorted(v, key=lambda x: x['k'])) + '</ul></section>' for k, v in g.items())
 body = f'''<header class="phead"><h1>유희왕 최신 금제 리스트 (OCG)</h1><p class="lead2">한국과 일본에서 쓰는 OCG 기준 금지 {len(g["금지"])}장, 제한 {len(g["제한"])}장, 준제한 {len(g["준제한"])}장이에요. 카드 이름을 누르면 시세와 수록 버전을 볼 수 있어요. 데이터 {DATE_DOT} 기준이며, 대회 전에는 공식 발표를 꼭 확인하세요.</p>
-<p><a href="/guide/banlist/">금제 읽는 법 보기 →</a> · <a href="/#deck">덱 빌더에서 금제 자동 확인 →</a></p></header>
+<p><a href="/ban/history/">2026년 금제 변경 이력 →</a> · <a href="/guide/banlist/">금제 읽는 법 보기 →</a> · <a href="/#deck">덱 빌더에서 금제 자동 확인 →</a></p></header>
 <div class="ban3">{cols}</div>'''
 write('/ban/', page(f'유희왕 금제 리스트 {DATE[:7].replace("-",".")} 최신 · 금지카드·제한카드 목록 | 유희왕 정보포털', f'유희왕 OCG 최신 금제. 금지 {len(g["금지"])}장, 제한 {len(g["제한"])}장, 준제한 {len(g["준제한"])}장 전체 목록과 카드별 시세.', '/ban/', body, active='deck', crumbs=[('홈','/'),('금제 리스트','/ban/')]))
 
@@ -938,6 +938,50 @@ _tool('/deck-price/', '유희왕 덱 가격 계산 · 내 덱 시세 합계와 �
   [('가진 카드는 빼고 계산할 수 있나요?', '<a href="/#mycol">내 컬렉션</a>에 가진 카드를 담으면, 덱 레시피마다 이미 가진 비율과 더 사야 하는 카드 값만 따로 보여줘요.'),
    ('시세는 얼마나 자주 바뀌나요?', '해외 시세는 매일 새벽 자동으로 갱신돼요. 카드 페이지에서 어제 대비 변동도 볼 수 있어요.')])
 
+# ---------- /ban/history/ 금제 변경 이력 (공식 리미트 레귤레이션) ----------
+_BH = json.load(open(os.path.join(BUILD, 'ban_history.json'))) if os.path.exists(os.path.join(BUILD, 'ban_history.json')) else None
+if _BH:
+    import unicodedata as _ud
+    _nkj = lambda x: re.sub(r'[\s・･\-－―‐=＝]', '', _ud.normalize('NFKC', x or '')).lower()
+    _JB = {}
+    for c in cards:
+        if c.get('j'): _JB.setdefault(_nkj(c['j']), c)
+    _KO = {'準制限': '준제한', '禁止': '금지', '制限': '제한', '解除': '해제', '新規': '새로'}
+    def _tr(t):
+        t = t.replace('新規・', '새로 ').replace('⇒', ' → ')
+        for a2, b2 in _KO.items(): t = t.replace(a2, b2)
+        return t.replace('제한 → 해제', '제한 → 무제한').replace('준제한 → 해제', '준제한 → 무제한')
+    def _cl(n):
+        c = _JB.get(_nkj(n))
+        return f'<a href="/card/{c["i"]}/">{e(c["k"])}</a>' if c else e(n)
+    _hist = {}
+    for L in reversed(_BH['lists']):
+        for sec, n, t in L['ch']: _hist.setdefault(n, []).append((L['date'], _tr(t)))
+    _multi = [(n, v) for n, v in _hist.items() if len(v) >= 2]
+    def _md(d): return f'{int(d[:4])}년 {int(d[5:7])}월'
+    _secs = ''
+    for L in _BH['lists']:
+        grp = {}
+        for sec, n, t in L['ch']: grp.setdefault(_KO.get(sec, sec), []).append((n, t))
+        rows = ''.join(f'<tr><th>{k}</th><td>' + '<br>'.join(f'{_cl(n)} <small>{e(_tr(t))}</small>' for n, t in grp[k]) + '</td></tr>' for k in ['금지', '제한', '준제한', '해제'] if k in grp)
+        _secs += f'<section class="sec" id="l{L["id"]}"><h2>{_md(L["date"])} 1일 적용 금제 <small>금지 {L["cnt"][0]} · 제한 {L["cnt"][1]} · 준제한 {L["cnt"][2]}</small></h2><p>이번에 바뀐 카드 {len(L["ch"])}장이에요. <a href="{_BH["src"]}{L["id"]}" target="_blank" rel="noopener">공식 리스트 원문 ↗</a></p><table class="tb"><tbody>{rows}</tbody></table></section>'
+    _cnt = '<table class="tb"><thead><tr><th>적용일</th><th>금지</th><th>제한</th><th>준제한</th><th>바뀐 카드</th></tr></thead><tbody>' + ''.join(f'<tr><td><a href="#l{L["id"]}">{L["date"].replace("-", ".")}</a></td><td>{L["cnt"][0]}장</td><td>{L["cnt"][1]}장</td><td>{L["cnt"][2]}장</td><td>{len(L["ch"])}장</td></tr>' for L in _BH['lists']) + '</tbody></table>'
+    _mt = '<table class="tb"><thead><tr><th>카드</th><th>2026년 변화</th></tr></thead><tbody>' + ''.join(f'<tr><td>{_cl(n)}</td><td>' + ' ⟶ '.join(f'<small>{_md(d)}</small> {e(t)}' for d, t in v) + '</td></tr>' for n, v in _multi) + '</tbody></table>'
+    _faqb = [('유희왕 금제는 언제 바뀌나요?', '유희왕 OCG 금제(리미트 레귤레이션)는 보통 1월·4월·7월·10월 1일에 바뀌어요. 새 리스트는 적용 몇 주 전에 코나미가 발표해요. 예를 들어 2023년 1월 1일 적용 리스트는 2022년 12월 12일에 발표됐어요.'),
+             ('다음 금제는 언제인가요?', '2026년 10월 리스트 다음은 2027년 1월 1일 적용 리스트예요. 발표되면 이 페이지와 <a href="/ban/">금제 리스트</a>, 카드 페이지의 금제 표시를 바로 바꿀게요.'),
+             ('한국 대회도 같은 금제를 쓰나요?', '한국은 일본과 같은 OCG 카드풀을 쓰고, 공식 대회는 OCG 리미트 레귤레이션을 따라요. 해외 TCG(영문판) 금제와는 달라요.'),
+             ('지금 내 덱이 금제에 걸리는지 확인하려면?', '<a href="/#deck">덱 빌더</a>에 덱을 담으면 현재 금제 기준으로 장수를 넘긴 카드를 바로 표시해 줘요. 다른 곳의 덱 리스트도 붙여넣어 확인할 수 있어요.')]
+    _jlb = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': re.sub(r'<[^>]+>', '', a)}} for q, a in _faqb]}
+    _bb = f"""<header class="phead"><p class="kick">금제 · 공식 리스트 기준</p><h1>유희왕 금제 변경 이력 2026</h1><p class="lead2">2026년에 적용된 OCG 금제(리미트 레귤레이션) {len(_BH['lists'])}번의 변경 내용을 한 페이지에 모았어요. 어떤 카드가 새로 금지·제한됐고 어떤 카드가 풀렸는지, 1년 동안 오르내린 카드까지 한눈에 볼 수 있어요.</p><div class="acts"><a class="btn" href="/ban/">현재 금제 리스트</a><a class="btn ghost" href="/#deck">내 덱 금제 확인</a></div></header>
+<section class="sec"><h2>2026년 금제 한눈에</h2>{_cnt}<p class="mute">금지 카드는 해마다 조금씩 늘어나는 흐름이에요. 장수는 공식 리스트 기준이에요.</p></section>
+{f'<section class="sec"><h2>1년 동안 여러 번 바뀐 카드</h2><p>같은 해에 두 번 이상 금제가 바뀐 카드예요. 환경에서 계속 주목받은 카드라는 뜻이에요.</p>{_mt}</section>' if _multi else ''}
+{_secs}
+<section class="sec"><h2>자주 묻는 질문</h2>{''.join(f'<h3 class="eh">{e(q)}</h3><p>{a}</p>' for q, a in _faqb)}</section>
+<p class="mute">출처: 코나미 유희왕 OCG 공식 리미트 레귤레이션(각 적용일 리스트의 「今回追加」 표시 카드). 카드 이름은 한글판 공식 이름으로 바꿨어요. 금제 읽는 법은 <a href="/guide/banlist/">여기</a>.</p>"""
+    write('/ban/history/', page('유희왕 금제 변경 이력 2026 · 1월·4월·7월·10월 금지·제한 바뀐 카드 총정리 | 유희왕 정보포털',
+      f'유희왕 OCG 금제 변경 이력 2026: 1월·4월·7월·10월 리미트 레귤레이션에서 새로 금지·제한·준제한된 카드와 풀린 카드 {sum(len(L["ch"]) for L in _BH["lists"])}장을 한글 이름으로 정리. 다음 금제는 2027년 1월.',
+      '/ban/history/', _bb, jsonld=_jlb, crumbs=[('홈', '/'), ('금제 리스트', '/ban/'), ('변경 이력', '/ban/history/')]))
+
 # ---------- /rank/ 랭킹 (매일 시세로 다시 만들어짐) ----------
 RANKS = []
 if PRICES.get('p') and META.get('cards'):
@@ -992,7 +1036,7 @@ for idx, a in enumerate(ARTICLES):
     body = f'<article class="prose"><p class="kick">가이드 · {a.get('date',DATE).replace('-','.')} · 유희왕 정보포털 편집부</p><h1>{e(a["title"])}</h1>{a["body"]}{guide_extra(a["slug"])}<aside class="sec"><h2>다른 가이드</h2><ul>{others}</ul></aside></article>'
     write(f'/guide/{a["slug"]}/', page(a['title'] + ' | 유희왕 정보포털', a['desc'], f'/guide/{a["slug"]}/', body, active='guide', jsonld=ld, og_type='article', crumbs=[('홈','/'),('가이드','/guide/'),(a['title'], f'/guide/{a["slug"]}/')]))
 
-main_urls = ['/', '/meta/', '/deck-recommend/', '/structure-deck/', '/deck-builder/', '/hand-calculator/', '/ydk/', '/deck-price/', '/release/', '/quiz/', '/rank/'] + [u for u, _, _ in RANKS if u.startswith('/rank/')] + ['/recipe/'] + [f'/recipe/{r[1]}/' for r in RECIPES] + [ '/ban/', '/packs/', '/unreleased/', '/theme/', '/community/', '/updates/', '/guide/'] + [f'/theme/{x[2]}/' for x in THEMES] + [f'/guide/{a["slug"]}/' for a in ARTICLES] + ['/about/', '/contact/', '/privacy/', '/terms/']
+main_urls = ['/', '/meta/', '/deck-recommend/', '/structure-deck/', '/deck-builder/', '/hand-calculator/', '/ydk/', '/deck-price/', '/ban/history/', '/release/', '/quiz/', '/rank/'] + [u for u, _, _ in RANKS if u.startswith('/rank/')] + ['/recipe/'] + [f'/recipe/{r[1]}/' for r in RECIPES] + [ '/ban/', '/packs/', '/unreleased/', '/theme/', '/community/', '/updates/', '/guide/'] + [f'/theme/{x[2]}/' for x in THEMES] + [f'/guide/{a["slug"]}/' for a in ARTICLES] + ['/about/', '/contact/', '/privacy/', '/terms/']
 open(os.path.join(OUT,'sitemap-main.xml'),'w').write(urlset(main_urls))
 open(os.path.join(OUT,'sitemap-packs.xml'),'w').write(urlset([f'/pack/{p}/' for p in sorted(packs) if len({r[1] for r in packs[p]}) >= 3]))
 card_urls = [f'/card/{c["i"]}/' for c in cards if c.get('i') and not is_thin(c)]

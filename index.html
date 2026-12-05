@@ -578,7 +578,7 @@ input,select,textarea{border-radius:6px}
   <div class="in">
     <div class="hl1"><span class="emb" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="12" y="5" width="24" height="38" rx="3"/><rect x="16" y="9" width="16" height="30" rx="1.5" class="i"/><path d="M24 15 26.6 21.4 33 24 26.6 26.6 24 33 21.4 26.6 15 24 21.4 21.4Z" class="s"/></svg></span>
       <div><p class="eyebrow">한국 듀얼리스트를 위한 데이터 포털</p><h1>유희왕 정보포털</h1></div></div>
-    <p class="lead">카드 14,000여 장의 그림·시세·금제, 덱 빌더와 덱 공유, 카드 거래까지 한곳에서.</p>
+    <p class="lead">카드 14,000여 장의 효과·시세·금제, 대회 덱 레시피와 덱 빌더, 듀얼할 때 쓰는 라이프 계산기까지 한곳에서.</p>
     <form class="gsearch" id="gform" role="search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
       <input id="gq" type="search" placeholder="카드 이름, 초성, 카드 번호, 팩 이름으로 검색" aria-label="통합 검색" autocomplete="off">
@@ -1394,7 +1394,7 @@ function show(v,sub){
   const changed=CURV!==v+'/'+(sub||'');CURV=v+'/'+(sub||'');
   if(changed)window.scrollTo(0,0);
   const T={home:'유희왕 정보포털',cards:'카드 검색',prices:'카드 시세',deck:'덱 빌더',news:'소식',guide:'가이드',board:'커뮤니티'};
-  document.title=(v==='home'?'':T[v]+' · ')+'유희왕 정보포털';
+  document.title=v==='home'?'유희왕 정보포털 · 카드 검색·덱 레시피·티어·금제·시세·라이프 계산기':T[v]+' · 유희왕 정보포털';
 }
 function route(){
   const h=location.hash.slice(1);

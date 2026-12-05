@@ -407,6 +407,17 @@ for c in cards:
     if not c.get('i'): continue
     write(f'/card/{c["i"]}/', card_page(c)); n_cards += 1
 
+def _tbuy(ko, mem):
+    ids = {c['i'] for c in mem}
+    cnt = __import__('collections').Counter()
+    for c in mem:
+        for k in c.get('ks', []):
+            code = (k[0] if isinstance(k, (list, tuple)) else k).split('-')[0]
+            cnt[code] += 1
+    top = [(code, n2) for code, n2 in cnt.most_common(8) if code in packs][:6]
+    if len(top) < 2: return ''
+    rows = ''.join(f'<tr><td><a href="/pack/{e(code)}/">{e(pname(code))}</a> <small>{e(code)}</small></td><td>{n2}장</td></tr>' for code, n2 in top)
+    return f'<section class="sec"><h2>{e(ko)} 카드가 많이 든 한글판 상품</h2><p>「{e(ko)}」 카드를 모으려면 아래 상품부터 보세요. 같은 카드가 여러 상품에 다시 들어간 경우가 많아서, 수록 장수가 많은 상품이 효율적이에요. 미개봉 상품 대신 필요한 카드만 싱글로 사는 게 쌀 때도 있으니 카드 페이지의 시세도 같이 확인하세요.</p><table class="tb"><thead><tr><th>상품</th><th>{e(ko)} 카드</th></tr></thead><tbody>{rows}</tbody></table></section>'
 def _tmeta(ko):
     L = [d for d in TDECKS if ko in d.get('arch', [])] if 'TDECKS' in globals() else []
     if not L: return ''
@@ -602,7 +613,7 @@ for ko, en, sl, ids in THEMES:
     nb = sum(1 for c in mem if c.get('l')); nu = sum(1 for c in mem if c.get('u'))
     body = f'''<header class="phead"><p class="kick">카드군 · {e(en)}</p><h1>{e(ko)} 카드 목록</h1>
 <p class="lead2">「{e(ko)}」 카드군({e(en)})에 속한 카드 {len(mem)}장을 몬스터·마법·함정으로 나눠 정리했어요. 금제에 걸린 카드는 {nb}장{f", 한글판이 아직 없는 카드는 {nu}장" if nu else ""}이에요. 카드 이름을 누르면 한판·일판 시세와 수록 팩을 볼 수 있어요. 데이터 {DATE_DOT} 기준.</p>
-<p><a href="/#cards">앱에서 카드군 「{e(ko)}」로 검색·덱 짜기 →</a>{(' · <a href="/recipe/' + REC_AVAIL[ko] + '/"><b>대회 덱 레시피 보기 →</b></a>') if ko in REC_AVAIL else ''}</p></header>{secs}{_tmeta(ko)}{('<section class="sec"><h2>' + e(ko) + ' 카드 효과 한눈에</h2><p class="mute">한글판 공식 텍스트 앞부분이에요. 카드를 누르면 전체 효과와 시세가 나와요.</p>' + eff_list(mem) + '</section>') if eff_list(mem) else ''}'''
+<p><a href="/#cards">앱에서 카드군 「{e(ko)}」로 검색·덱 짜기 →</a>{(' · <a href="/recipe/' + REC_AVAIL[ko] + '/"><b>대회 덱 레시피 보기 →</b></a>') if ko in REC_AVAIL else ''}</p></header>{secs}{_tmeta(ko)}{_tbuy(ko, mem)}{('<section class="sec"><h2>' + e(ko) + ' 카드 효과 한눈에</h2><p class="mute">한글판 공식 텍스트 앞부분이에요. 카드를 누르면 전체 효과와 시세가 나와요.</p>' + eff_list(mem) + '</section>') if eff_list(mem) else ''}'''
     write(f'/theme/{sl}/', page(f'유희왕 {ko} 덱 카드 목록·덱 레시피 ({en}) {len(mem)}장 | 유희왕 정보포털', f'유희왕 {ko}({en}) 카드군 {len(mem)}장 전체 목록. 금제, 한글판 카드 번호, 한판·일판 시세 바로가기.', f'/theme/{sl}/', body, active='cards', crumbs=[('홈','/'),('카드군','/theme/'),(ko, f'/theme/{sl}/')]))
 TH_SORT = sorted(THEMES, key=lambda x: x[0])
 tl = ''.join(f'<li><a href="/theme/{sl}/"><b>{e(ko)}</b> {e(en)}</a><small>{len(ids)}장</small></li>' for ko, en, sl, ids in TH_SORT)

@@ -22,16 +22,16 @@
 <meta name="naver-site-verification" content="3bb7f87cf041d67bbc07923ec51094adbf264216">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=065dde53">
+<link rel="stylesheet" href="/assets/site.css?v=b9ea1d82">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "홈", "item": "https://tuzaworld.com/"}, {"@type": "ListItem", "position": 2, "name": "가이드", "item": "https://tuzaworld.com/guide/"}, {"@type": "ListItem", "position": 3, "name": "유희왕 데미지 스텝 규칙 정리: 데미지 계산 전·시·후에 발동할 수 있는 효과", "item": "https://tuzaworld.com/guide/damage-step/"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "유희왕 데미지 스텝 규칙 정리: 데미지 계산 전·시·후에 발동할 수 있는 효과", "description": "유희왕 데미지 스텝은 다섯 구간으로 나뉘어요. 데미지 스텝 개시 시, 데미지 계산 전·시·후, 종료 시에 일어나는 일과 발동할 수 있는 효과, 전투로 파괴된 몬스터가 묘지로 가는 시점을 코나미 공식 표 기준으로 정리했어요.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "inLanguage": "ko", "author": {"@type": "Organization", "name": "유희왕 정보포털 편집부"}, "publisher": {"@type": "Organization", "name": "유희왕 정보포털"}, "mainEntityOfPage": "https://tuzaworld.com/guide/damage-step/"}</script>
 </head>
 <body>
 <div class="topbar"><div class="tin"><a class="brand" href="/">유희왕 <b>정보포털</b><small>비공식 팬 포털</small></a><form class="tsearch" role="search" action="/" onsubmit="var v=this.q.value.trim();if(v)location.href='/#s-'+encodeURIComponent(v);return false"><input name="q" type="search" placeholder="카드 검색 (초성 OK)" aria-label="카드 검색" autocomplete="off"></form><nav class="mainnav" aria-label="메뉴"><a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>홈</span></a><a href="/#cards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="1.5"/><circle cx="12" cy="12" r="3"/></svg><span>카드</span></a><a href="/#prices"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M6 15l4-4 3 3 5-6"/></svg><span>시세</span></a><a href="/#deck"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="11" height="14" rx="1.5"/><path d="M9 3h9a1.5 1.5 0 0 1 1.5 1.5V17"/></svg><span>덱</span></a><a href="/packs/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>소식</span></a><a href="/guide/" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H5zM19 4h-4a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h4z"/></svg><span>가이드</span></a></nav></div></div>
-<main class="wrap pg"><nav class="bc" aria-label="현재 위치"><a href="/">홈</a> <span>›</span> <a href="/guide/">가이드</a> <span>›</span> <span aria-current="page">유희왕 데미지 스텝 규칙 정리: 데미지 계산 전·시·후에 발동할 수 있는 효과</span></nav><article class="prose"><p class="kick">가이드 · 2026.12.04 · 유희왕 정보포털 편집부</p><h1>유희왕 데미지 스텝 규칙 정리: 데미지 계산 전·시·후에 발동할 수 있는 효과</h1>
+<main class="wrap pg"><nav class="bc" aria-label="현재 위치"><a href="/">홈</a> <span>›</span> <a href="/guide/">가이드</a> <span>›</span> <span aria-current="page">유희왕 데미지 스텝 규칙 정리: 데미지 계산 전·시·후에 발동할 수 있는 효과</span></nav><article class="prose"><p class="kick">가이드 · 2026.12.04 · 유희왕 정보포털 편집부</p><h1>유희왕 데미지 스텝 규칙 정리: 데미지 계산 전·시·후에 발동할 수 있는 효과</h1><p class="rmeta">읽는 데 약 4분</p><nav class="toc" aria-label="목차"><b>목차</b><ol><li><a href="#s1">배틀 페이즈 안에서 데미지 스텝의 위치</a></li><li><a href="#s2">데미지 스텝 다섯 구간 한눈에</a></li><li><a href="#s3">구간별로 자세히</a></li><li><a href="#s4">자주 하는 실수</a></li></ol></nav>
 <p>유희왕에서 몬스터끼리 싸울 때 가장 헷갈리는 구간이 <b>데미지 스텝</b>이에요. 공격 선언 뒤 실제로 공격력·수비력을 비교하고 데미지를 주는 구간인데, 이 안에서는 아무 카드나 발동할 수 없고 「언제」 발동하는 효과인지에 따라 쓸 수 있는 시점이 정해져 있어요. 이 글은 코나미 공식 사이트의 「Damage Step Rules」 표를 기준으로, 데미지 스텝을 다섯 구간으로 나눠 각 구간에서 일어나는 일과 발동할 수 있는 효과를 정리했어요.</p>
-<h2>배틀 페이즈 안에서 데미지 스텝의 위치</h2>
+<h2 id="s1">배틀 페이즈 안에서 데미지 스텝의 위치</h2>
 <p>배틀 페이즈는 스타트 스텝, 배틀 스텝, 데미지 스텝, 엔드 스텝으로 나뉘어요. 배틀 스텝에서 공격할 몬스터와 공격 대상을 정해 공격을 선언하고, 그 공격이 실제로 진행되면 데미지 스텝으로 들어가요. 데미지 스텝이 끝나면 다시 배틀 스텝으로 돌아와 다른 몬스터로 공격할지 정하고, 더 공격하지 않으면 엔드 스텝으로 넘어가요. 한 턴의 큰 흐름은 <a href="/guide/beginner/">입문 가이드</a>에 정리했어요.</p>
-<h2>데미지 스텝 다섯 구간 한눈에</h2>
+<h2 id="s2">데미지 스텝 다섯 구간 한눈에</h2>
 <table><thead><tr><th>순서</th><th>구간</th><th>이때 일어나는 일</th><th>발동할 수 있는 효과(텍스트 표현)</th></tr></thead><tbody>
 <tr><td>1</td><td>데미지 스텝 개시 시</td><td>턴 플레이어가 데미지 스텝에 들어간다고 선언해요.</td><td>「데미지 스텝 개시 시」 발동하는 효과</td></tr>
 <tr><td>2</td><td>데미지 계산 전</td><td>공격받은 몬스터가 뒷면이면 앞면으로 뒤집어요. 그 뒤 공격력·수비력을 바꾸는 카드나 효과를 발동할 수 있어요.</td><td>「데미지 계산 전」 발동하는 효과, 공격력·수비력을 바꾸는 효과</td></tr>
@@ -39,7 +39,7 @@
 <tr><td>4</td><td>데미지 계산 후</td><td>전투 결과로 생기는 효과가 발동해요. 2번 구간에서 앞면이 된 리버스 몬스터의 효과도 여기서 발동해요. 파괴가 정해진 몬스터는 여전히 필드에 있어요.</td><td>「전투를 실행했을 때」, 「전투 데미지를 주었을 때」, 「데미지 계산 후」, 리버스 효과</td></tr>
 <tr><td>5</td><td>데미지 스텝 종료 시</td><td>파괴가 정해진 몬스터를 묘지로 보내고, 「전투로 파괴되어 묘지로 보내졌을 때」 효과가 발동해요. 모두 처리되면 「데미지 스텝 종료 시까지」 효과가 끝나요.</td><td>「전투로 파괴되었을 때」, 「전투로 파괴되어 묘지로 보내졌을 때」, 「데미지 스텝 종료 시」 발동하는 효과</td></tr>
 </tbody></table>
-<h2>구간별로 자세히</h2>
+<h2 id="s3">구간별로 자세히</h2>
 <h3>1. 데미지 스텝 개시 시</h3>
 <p>데미지 스텝에 들어가자마자 오는 구간이에요. 이때는 「데미지 스텝 개시 시」라고 적힌 효과처럼 이 시점을 지정한 효과가 발동해요. 아직 뒷면 몬스터는 뒤집히지 않았어요.</p>
 <h3>2. 데미지 계산 전</h3>
@@ -56,7 +56,7 @@
 <li>모든 효과가 처리되고 데미지 스텝이 끝날 때, 「데미지 스텝 종료 시까지」 적용되던 효과가 끝나요.</li>
 <li>배틀 스텝으로 돌아가요. 더 공격하지 않으면 엔드 스텝으로 넘어가요.</li>
 </ol>
-<h2>자주 하는 실수</h2>
+<h2 id="s4">자주 하는 실수</h2>
 <ul>
 <li><b>전투로 파괴된 몬스터가 바로 묘지로 간다고 착각</b>: 파괴는 3번에서 정해지지만 묘지로 가는 건 5번이에요. 그래서 「묘지로 보내졌을 때」 효과는 5번 구간에서 발동해요.</li>
 <li><b>뒷면 몬스터를 뒤집자마자 리버스 효과를 처리</b>: 공격받아 앞면이 된 리버스 몬스터의 효과는 4번 「데미지 계산 후」에 발동해요.</li>

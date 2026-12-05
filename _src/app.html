@@ -542,6 +542,7 @@ input,select,textarea{border-radius:6px}
 .dq .dqt{background:rgba(255,255,255,.04);border-left:3px solid #e5484d;padding:12px 14px;border-radius:6px;line-height:1.7;font-size:14.5px}.dqo{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}.dqo .btn{white-space:normal;text-align:left}.dqo .btn.ok{border-color:#2fbf71;background:rgba(47,191,113,.15)}.dqo .btn.ng{border-color:#e5484d;background:rgba(229,72,77,.15)}.dqr b.ok{color:#2fbf71}.dqr b.ng{color:#e5484d}.dqst{font-weight:700;color:#ffb224}@media(max-width:720px){.dqo{grid-template-columns:1fr}}
 .dsrow{display:flex;gap:6px;align-items:stretch;margin-top:6px}.dsrow .cn{flex:1;text-align:left;display:flex;flex-direction:column;padding:8px 10px;border:1px solid var(--line2,#2a2d35);border-radius:8px;background:rgba(255,255,255,.03);color:inherit;cursor:pointer}.dsrow .cn small{opacity:.7;font-size:12px}.dslots .row2 input{flex:1;min-width:0}
 @media(max-width:600px){.it .ver{overflow-wrap:anywhere;white-space:normal}.it>*{min-width:0}}
+.htools{margin:26px 0 8px}.htools .hh .m{font-size:13px;color:var(--mute,#a39b97)}.htg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.htg a{display:block;padding:14px 16px;border:1px solid var(--line2,#2a2d35);border-radius:12px;background:rgba(255,255,255,.03);text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}.htg a:hover{border-color:#e5484d;transform:translateY(-2px)}.htg b{display:block;font-size:15.5px;margin-bottom:3px}.htg span{font-size:13px;opacity:.75}@media(max-width:720px){.htg{grid-template-columns:repeat(2,minmax(0,1fr))}.htg a{padding:12px}}
 </style>
 </head>
 <body>
@@ -567,7 +568,7 @@ input,select,textarea{border-radius:6px}
       <a href="#deck" class="ha2"><b>🃏 덱 짜고 첫 패 뽑기</b><span>덱 리스트 붙여넣기·.ydk 가져오기 지원</span></a>
       <a href="#mycol" class="ha3"><b>💰 내 카드 얼마?</b><span>가진 카드 총 가치·만들 수 있는 덱</span></a>
     </div>
-    <div class="qlinks"><a href="/recipe/" class="qhot">덱 레시피 <i class="nhot">HOT</i></a><a href="/deck-recommend/" class="qhot">덱 추천 <i class="nhot">NEW</i></a><a href="/meta/">티어·채용률</a><a href="#deck">덱 빌더</a><a href="#price">카드 시세</a><a href="/rank/">랭킹 <i class="nhot n2">인기</i></a><a href="#decks">덱 공유</a><a href="#ban">금제 리스트</a><a href="#trade">카드 거래</a><a href="/quiz/">카드 퀴즈</a><a href="/guide/">가이드</a><a href="#" data-install hidden class="qhot">📱 앱 설치</a></div><p id="iosinst" class="note" hidden>아이폰: Safari 아래 공유 버튼 → 「홈 화면에 추가」를 누르세요.</p>
+    <div class="qlinks"><a href="/recipe/" class="qhot">덱 레시피 <i class="nhot">HOT</i></a><a href="/deck-recommend/" class="qhot">덱 추천 <i class="nhot">NEW</i></a><a href="/meta/">티어·채용률</a><a href="#deck">덱 빌더</a><a href="#price">카드 시세</a><a href="/rank/">랭킹 <i class="nhot n2">인기</i></a><a href="#decks">덱 공유</a><a href="#ban">금제 리스트</a><a href="#trade">카드 거래</a><a href="/life-calculator/" class="qhot">라이프 계산기 <i class="nhot">NEW</i></a><a href="/pack-sim/">팩 까기</a><a href="/quiz/">카드 퀴즈</a><a href="/guide/">가이드</a><a href="#" data-install hidden class="qhot">📱 앱 설치</a></div><p id="iosinst" class="note" hidden>아이폰: Safari 아래 공유 버튼 → 「홈 화면에 추가」를 누르세요.</p>
   </div>
 </header>
 <section class="band home"><div class="wrap">
@@ -579,6 +580,14 @@ input,select,textarea{border-radius:6px}
     <a class="tile" href="#packs"><span class="tk">팩 발매</span><b id="t-pack">최근 발매</b><span class="td" id="t-packd">한글판 발매 연대표</span></a>
     <a class="tile" href="/guide/"><span class="tk">가이드</span><b>입문·시세·금제</b><span class="td">규칙·덱 레시피·시세, 처음부터 차근차근</span></a>
   </div>
+  <div class="htools"><div class="hh"><h2>듀얼리스트 도구</h2><span class="m">가입 없이 바로 써요</span></div><div class="htg">
+    <a href="/life-calculator/"><b>❤️ 라이프 계산기</b><span>실물 듀얼 LP·턴·타이머</span></a>
+    <a href="/pack-sim/"><b>🎁 팩 개봉 시뮬레이터</b><span>최신 부스터 미리 까 보기</span></a>
+    <a href="/hand-calculator/"><b>🎲 첫 패 확률 계산기</b><span>패트랩 몇 장 넣을까</span></a>
+    <a href="/deck-recommend/"><b>🧭 덱 추천</b><span>대회 성적·가격·한판 발매</span></a>
+    <a href="/ban/history/"><b>📜 금제 변경 이력</b><span>2026년 바뀐 카드 85장</span></a>
+    <a href="/ydk/"><b>📄 .ydk 변환</b><span>덱 리스트 ↔ 덱 파일</span></a>
+  </div></div>
   <div class="hbox hfav" id="h-fav-box" hidden><div class="hh"><h2>⭐ 내 관심 카드 시세</h2><a href="#cards" id="h-fav-all">관심 카드 전체 →</a></div><p class="hsub" id="h-fav-sub"></p><div id="h-fav"></div></div>
   <div class="hbox hrecent" id="h-recent-box" hidden><div class="hh"><h2>최근 본 카드</h2><button type="button" class="lnk" id="h-recent-clr">기록 지우기</button></div><div class="chips" id="h-recent"></div></div>
   <div class="hgrid">

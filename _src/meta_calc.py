@@ -52,7 +52,7 @@ withs=collections.defaultdict(list)
 for (a,b),n in pair.items():
     if b in staple or n<2: continue
     withs[a].append((n/cnt[a],n,b))
-META={'n':N,'total':tot,'range':'2026.11.8~11.29','cards':{},'staple':sorted(staple)}
+META={'n':N,'total':tot,'range':'2026.11.8~12.5','cards':{},'staple':sorted(staple)}
 for c,v in use.items():
     if c not in cards: continue
     ent={}
